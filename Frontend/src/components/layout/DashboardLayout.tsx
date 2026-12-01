@@ -127,19 +127,19 @@ export function DashboardLayout({
                 <CampanaAlertas onNavigate={onSelect} />
               </div>
             </div>
-            <div className="bg-slate-200/80 pt-1.5 pr-3 pl-1 backdrop-blur sm:pr-5">{pestanas}</div>
+            <div className="bg-slate-200/80 pt-1 pr-3 pl-1 backdrop-blur sm:pr-5">{pestanas}</div>
           </header>
         ) : (
           /* La franja de arriba: las pestañas abiertas a la izquierda; la cuenta y la campana a la derecha. */
-        <header className="sticky top-0 z-30 bg-slate-200/80 pt-1.5 pr-3 pl-1 backdrop-blur sm:pr-5">
+        <header className="sticky top-0 z-30 bg-slate-200/80 pt-1 pr-3 pl-1 backdrop-blur sm:pr-5">
           <div className="flex items-end gap-2">
             {lateral && (
-              <div className="mb-1 flex shrink-0 items-center">
+              <div className="mb-0.5 flex shrink-0 items-center">
                 <button
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   aria-label="Abrir menú"
-                  className="cursor-pointer rounded-lg p-2 text-ink-muted transition-colors hover:bg-white lg:hidden"
+                  className="cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-white lg:hidden"
                 >
                   <Menu size={20} />
                 </button>
@@ -150,7 +150,7 @@ export function DashboardLayout({
                     onClick={() => setOculto(false)}
                     aria-label="Mostrar menú"
                     title="Mostrar menú"
-                    className="hidden cursor-pointer rounded-lg p-2 text-ink-muted transition-colors hover:bg-white hover:text-ink lg:block"
+                    className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-white hover:text-ink lg:block"
                   >
                     <PanelLeftOpen size={20} />
                   </button>
@@ -160,14 +160,14 @@ export function DashboardLayout({
 
             <div className="min-w-0 flex-1">{pestanas}</div>
 
-            <div className="mb-1 flex shrink-0 items-center gap-2">
+            <div className="mb-0.5 flex shrink-0 items-center gap-2">
               {lateral && oculto && derecha && (
                 <button
                   type="button"
                   onClick={() => setOculto(false)}
                   aria-label="Mostrar menú"
                   title="Mostrar menú"
-                  className="hidden cursor-pointer rounded-lg p-2 text-ink-muted transition-colors hover:bg-white hover:text-ink lg:block"
+                  className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-white hover:text-ink lg:block"
                 >
                   <PanelRightOpen size={20} />
                 </button>

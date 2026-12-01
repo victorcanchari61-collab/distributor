@@ -106,8 +106,8 @@ function Pestana({
       }}
       className={cn(
         // Todas parten del mismo ancho y se encogen juntas cuando no entran; no crecen más allá de 13rem.
-        '@container group relative flex h-8 max-w-[13rem] flex-[0_1_13rem] cursor-pointer items-center rounded-t-xl',
-        'text-[13px] text-[rgb(var(--sys-ink-rgb))] outline-none select-none',
+        '@container group relative flex h-7 max-w-[13rem] flex-[0_1_13rem] cursor-pointer items-center rounded-t-xl',
+        'text-[12.5px] text-[rgb(var(--sys-ink-rgb))] outline-none select-none',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[rgb(var(--sys-rgb))]',
         activa ? ACTIVA : INACTIVA,
       )}
