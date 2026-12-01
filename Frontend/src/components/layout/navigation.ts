@@ -23,6 +23,7 @@ import {
   TrendingDown,
   TrendingUp,
   LayoutDashboard,
+  BarChart3,
   Hash,
   IdCard,
   Landmark,
@@ -107,29 +108,15 @@ export interface NavGroup {
  * donde crearlos y editarlos, los demas modulos solo los seleccionan.
  */
 export const NAV_GROUPS: NavGroup[] = [
-  // Los tableros van primero: son lo que se mira antes de entrar a operar.
-  {
-    id: 'dashboard',
-    label: 'Dashboard',
-    sys: 'dashboard',
-    icon: LayoutDashboard,
-    items: [
-      { id: 'dashboard.ventas', label: 'Ventas', icon: ShoppingCart },
-      { id: 'dashboard.rentabilidad', label: 'Rentabilidad', icon: TrendingUp },
-      { id: 'dashboard.cobranza', label: 'Cobranza', icon: Wallet },
-      { id: 'dashboard.compras', label: 'Compras', icon: ShoppingBag },
-      { id: 'dashboard.inventario', label: 'Inventario', icon: Boxes },
-      { id: 'dashboard.reparto', label: 'Pedidos y reparto', icon: PackageCheck },
-      { id: 'dashboard.sinventas', label: 'Productos sin ventas', icon: PackageX },
-      { id: 'dashboard.zonas', label: 'Mercados y rutas', icon: Store },
-    ],
-  },
+  // Cada módulo empieza por su tablero ("Resumen"): lo que se mira antes de entrar a operar. Los ids siguen siendo
+  // dashboard.* (son los submódulos de permisos), aunque ya no haya un grupo Dashboard aparte.
   {
     id: 'maestros',
     label: 'Maestros',
     sys: 'maestros',
     icon: LayoutGrid,
     items: [
+      { id: 'dashboard.maestros', label: 'Resumen', icon: LayoutDashboard },
       { id: 'maestros.clientes', label: 'Clientes', icon: Contact },
       { id: 'maestros.proveedores', label: 'Proveedores', icon: Building2 },
       { id: 'maestros.productos', label: 'Productos', icon: Package },
@@ -145,6 +132,8 @@ export const NAV_GROUPS: NavGroup[] = [
     // la confirma se convierte en compra, y al llegar la mercaderia se
     // registra la recepcion.
     items: [
+      // El tablero del módulo va primero: lo que se mira antes de entrar a operar.
+      { id: 'dashboard.compras', label: 'Resumen', icon: LayoutDashboard },
       { id: 'compras.solicitudes', label: 'Solicitudes de compra', icon: ClipboardPen },
       { id: 'compras.ordenes', label: 'Órdenes de compra', icon: ClipboardList },
       { id: 'compras.compras', label: 'Mis compras', icon: ShoppingBag },
@@ -158,6 +147,8 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'inv',
     icon: Boxes,
     items: [
+      { id: 'dashboard.inventario', label: 'Resumen', icon: LayoutDashboard },
+      { id: 'dashboard.sinventas', label: 'Productos sin ventas', icon: PackageX },
       { id: 'inv.almacenes', label: 'Almacenes', icon: Warehouse },
       { id: 'inv.ubicaciones', label: 'Ubicación de productos', icon: MapPin },
       { id: 'inv.plano', label: 'Plano del almacén', icon: LayoutGrid },
@@ -178,6 +169,7 @@ export const NAV_GROUPS: NavGroup[] = [
     // Los comprobantes electronicos (factura, boleta, notas de credito y debito) se emiten desde la nota de venta
     // y cada tipo se consulta en su propia vista. Las series se configuran en Configuracion > Empresas.
     items: [
+      { id: 'dashboard.ventas', label: 'Resumen', icon: LayoutDashboard },
       { id: 'fact.pedidos', label: 'Pedidos', icon: ClipboardList },
       // Lo que mandan los clientes desde el portal: se atienden jalándolas al crear el pedido.
       { id: 'fact.cotizaciones', label: 'Cotizaciones', icon: MessageSquareQuote },
@@ -195,6 +187,8 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'finanzas',
     icon: Landmark,
     items: [
+      { id: 'dashboard.cobranza', label: 'Resumen', icon: LayoutDashboard },
+      { id: 'dashboard.rentabilidad', label: 'Rentabilidad', icon: TrendingUp },
       { id: 'finanzas.caja', label: 'Mi Caja', icon: HandCoins },
       { id: 'finanzas.cajas', label: 'Cajas', icon: Users },
       { id: 'finanzas.cierres', label: 'Cierres de caja', icon: ClipboardCheck },
@@ -216,6 +210,8 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'tms',
     icon: Truck,
     items: [
+      { id: 'dashboard.reparto', label: 'Resumen', icon: LayoutDashboard },
+      { id: 'dashboard.zonas', label: 'Mercados y rutas', icon: BarChart3 },
       { id: 'tms.mercados', label: 'Mercados', icon: Store },
       { id: 'tms.rutas', label: 'Rutas', icon: Route },
       { id: 'tms.flota', label: 'Flota', icon: Truck },
@@ -231,6 +227,7 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'dms',
     icon: Store,
     items: [
+      { id: 'dashboard.visitas', label: 'Resumen', icon: LayoutDashboard },
       { id: 'dms.visitas', label: 'Visitas', icon: Store },
       { id: 'dms.devoluciones', label: 'Devoluciones', icon: Undo2 },
       { id: 'dms.evidencias', label: 'Evidencias', icon: ClipboardCheck, pending: true, hidden: true },
@@ -242,6 +239,7 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'crm',
     icon: HeartHandshake,
     items: [
+      { id: 'dashboard.crm', label: 'Resumen', icon: LayoutDashboard },
       { id: 'crm.seguimiento', label: 'Gestión y seguimiento', icon: UserSearch },
       { id: 'crm.caida', label: 'Clientes con caída', icon: TrendingDown },
       { id: 'crm.vendedores', label: 'Vendedores con caída', icon: UsersRound },
@@ -253,6 +251,7 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'rrhh',
     icon: Users,
     items: [
+      { id: 'dashboard.rrhh', label: 'Resumen', icon: LayoutDashboard },
       { id: 'rrhh.empleados', label: 'Empleados', icon: Users },
       { id: 'rrhh.asistencia', label: 'Asistencia', icon: CalendarCheck },
       { id: 'rrhh.planilla', label: 'Planilla semanal', icon: Wallet },

@@ -110,6 +110,11 @@ public static class CatalogoPermisos
             // anterior. Solo lectura; zonas respeta el alcance de clientes del CRM.
             ["dashboard.sinventas"] = [Accion.Ver],
             ["dashboard.zonas"] = [Accion.Ver],
+            // El "Resumen" de los módulos que no tenían tablero. Solo lectura, como los demás.
+            ["dashboard.maestros"] = [Accion.Ver],
+            ["dashboard.visitas"] = [Accion.Ver],
+            ["dashboard.crm"] = [Accion.Ver],
+            ["dashboard.rrhh"] = [Accion.Ver],
 
             // --- CRM ---
             // Gestión y seguimiento: la ficha de un cliente y los contactos que se le hacen (llamadas, visitas,

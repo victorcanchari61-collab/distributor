@@ -139,8 +139,9 @@ export function BarChart({
             </text>
           ))}
 
+        {/* La última siempre; las demás cada `cadaX`, pero no pegadas a la última ("31–60 d" encima de "Más de 60"). */}
         {etiquetas.map((e, i) =>
-          i % cadaX === 0 || i === n - 1 ? (
+          i === n - 1 || (i % cadaX === 0 && n - 1 - i >= cadaX) ? (
             <text key={i} x={xCentro(i)} y={alto - 6} textAnchor="middle" fontSize="10.5" fill={TINTA_SUAVE}>
               {e}
             </text>
@@ -186,8 +187,11 @@ export function BarChart({
                     y={arriba}
                     width={Math.max(2, grosorBarra - (apilado ? 0 : 1.5))}
                     height={alturaBarra}
-                    rx={Math.min(3, grosorBarra / 3)}
+                    rx={Math.min(4, grosorBarra / 2.5)}
                     fill={color}
+                    // Crecen desde el piso, una tras otra (el tope de retraso evita esperar en series largas).
+                    className="anim-barra"
+                    style={{ animationDelay: `${Math.min(i * 22, 450)}ms` }}
                   />
                 )
               })}
@@ -197,7 +201,16 @@ export function BarChart({
 
         {linea && (
           <g>
-            <path d={trazoLinea} fill="none" stroke={linea.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+            <path
+              d={trazoLinea}
+              pathLength={1}
+              className="anim-trazo"
+              fill="none"
+              stroke={linea.color}
+              strokeWidth={2}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
             {linea.valores.map((v, i) =>
               v === null ? null : <circle key={i} cx={xCentro(i)} cy={yLinea(v)} r={2.8} fill="#fff" stroke={linea.color} strokeWidth={1.8} />,
             )}

@@ -46,6 +46,10 @@ const VIEWS: Record<string, ComponentType> = {
   'dashboard.compras': pantalla(() => import('./features/dashboard'), 'ComprasDashboard'),
   'dashboard.inventario': pantalla(() => import('./features/dashboard'), 'InventarioDashboard'),
   'dashboard.reparto': pantalla(() => import('./features/dashboard'), 'RepartoDashboard'),
+  'dashboard.maestros': pantalla(() => import('./features/dashboard'), 'MaestrosDashboard'),
+  'dashboard.visitas': pantalla(() => import('./features/dashboard'), 'VisitasDashboard'),
+  'dashboard.crm': pantalla(() => import('./features/dashboard'), 'CrmDashboard'),
+  'dashboard.rrhh': pantalla(() => import('./features/dashboard'), 'RrhhDashboard'),
   'fact.facturas': pantalla(() => import('./features/facturacion'), 'FacturasPage'),
   'fact.boletas': pantalla(() => import('./features/facturacion'), 'BoletasPage'),
   'fact.notascredito': pantalla(() => import('./features/facturacion'), 'NotasCreditoPage'),
@@ -245,7 +249,8 @@ function Panel({ usuario, onSalir }: { usuario: UsuarioResponse; onSalir: () => 
     const { group, item } = resolveNav(clave)
     return {
       clave,
-      etiqueta: item?.label ?? clave,
+      // "Resumen" se repite en cada módulo: en la pestaña dice de cuál ("Resumen de compras").
+      etiqueta: item?.label === 'Resumen' && group ? `Resumen de ${group.label.toLowerCase()}` : (item?.label ?? clave),
       titulo: group ? `${group.label} › ${item?.label ?? ''}` : item?.label,
       icono: item?.icon ?? LayoutDashboard,
       sys: group?.sys ?? 'brand',

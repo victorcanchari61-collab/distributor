@@ -44,8 +44,8 @@ export function HBarChart({ items, formato = compacto, maximo, referencias = [],
 
             <span className="relative h-5 rounded-full bg-surface-alt">
               <span
-                className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
-                style={{ width: `${ancho}%`, background: color }}
+                className="anim-barra-h absolute inset-y-0 left-0 rounded-full transition-[width] duration-500"
+                style={{ width: `${ancho}%`, background: color, animationDelay: `${Math.min(i * 60, 480)}ms` }}
               />
               {referencias.map((r) => (
                 <span

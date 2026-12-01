@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react'
 import { cn } from '../ui/cn'
+import { NumeroAnimado } from './NumeroAnimado'
 import { PALETA, SEMAFORO, pct } from './util'
 
 // ---------------------------------------------------------------- Embudo
@@ -50,7 +51,15 @@ export function FunnelChart({ etapas }: { etapas: EtapaEmbudo[] }) {
 // ------------------------------------------------------------ Sparkline
 
 /** Una línea mínima sin ejes, para acompañar un número. */
-export function Sparkline({ valores, color = '#2563eb', alto = 34 }: { valores: number[]; color?: string; alto?: number }) {
+export function Sparkline({
+  valores,
+  color = 'rgb(var(--sys-rgb))',
+  alto = 34,
+}: {
+  valores: number[]
+  color?: string
+  alto?: number
+}) {
   if (valores.length < 2) return <div style={{ height: alto }} />
 
   const ancho = 120
@@ -62,8 +71,18 @@ export function Sparkline({ valores, color = '#2563eb', alto = 34 }: { valores: 
 
   return (
     <svg viewBox={`0 0 ${ancho} ${alto}`} preserveAspectRatio="none" className="w-full" style={{ height: alto }} aria-hidden="true">
-      <path d={`${linea} L${ancho},${alto} L0,${alto} Z`} fill={color} opacity="0.12" />
-      <path d={linea} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      {/* Por style y no por atributo: así el color puede ser el del módulo (una variable CSS). */}
+      <path d={`${linea} L${ancho},${alto} L0,${alto} Z`} style={{ fill: color }} opacity="0.12" className="anim-funde" />
+      <path
+        d={linea}
+        pathLength={1}
+        className="anim-trazo"
+        style={{ stroke: color }}
+        fill="none"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   )
 }
@@ -124,7 +143,7 @@ export function Kpi({
   cambio,
   bajarEsBueno = false,
   serie,
-  color = '#2563eb',
+  color = 'rgb(var(--sys-rgb))',
   nota,
   icono,
 }: {
@@ -134,6 +153,7 @@ export function Kpi({
   cambio?: number | null
   bajarEsBueno?: boolean
   serie?: number[]
+  /** El color del indicador (ícono, línea y acento). Sin él, el del módulo. */
   color?: string
   nota?: ReactNode
   icono?: ReactNode
@@ -144,14 +164,34 @@ export function Kpi({
   const malo = bajarEsBueno ? sube : baja
 
   return (
-    <div className="flex min-w-0 flex-col justify-between gap-2 rounded-panel border border-line bg-white p-4">
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-xs font-semibold text-ink-muted">{titulo}</span>
-        {icono && <span className="text-ink-soft">{icono}</span>}
+    // @container: la cifra achica su letra en una tarjeta angosta en vez de cortarse ("S/ 3...").
+    <div
+      className="group/kpi @container relative flex min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-panel border border-line bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-12px_rgba(15,23,42,0.25)]"
+      style={{ ['--kpi' as string]: color }}
+    >
+      {/* Un halo del color del indicador en la esquina: da identidad sin recargar. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-[0.09] transition-opacity duration-300 group-hover/kpi:opacity-[0.16]"
+        style={{ background: 'var(--kpi)' }}
+      />
+
+      <div className="relative flex items-start gap-2.5">
+        {icono && (
+          <span
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl"
+            style={{ color: 'var(--kpi)', background: 'color-mix(in srgb, var(--kpi) 12%, transparent)' }}
+          >
+            {icono}
+          </span>
+        )}
+        <span className="line-clamp-2 pt-0.5 text-xs leading-snug font-semibold text-ink-muted">{titulo}</span>
       </div>
 
-      <div className="flex items-end justify-between gap-2">
-        <span className="truncate text-2xl leading-none font-extrabold text-ink tabular-nums">{valor}</span>
+      <div className="relative flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
+        <span className="text-[26px] leading-none font-extrabold whitespace-nowrap text-ink tabular-nums @max-[15rem]:text-[22px] @max-[12rem]:text-lg">
+          <NumeroAnimado texto={valor} />
+        </span>
 
         {cambio !== undefined && cambio !== null && (
           <span
@@ -169,7 +209,10 @@ export function Kpi({
       </div>
 
       {serie && <Sparkline valores={serie} color={color} />}
-      {nota && <p className="text-[11px] text-ink-soft">{nota}</p>}
+      {nota && <p className="relative text-[11px] leading-snug text-ink-soft">{nota}</p>}
+
+      {/* La franja de abajo, del color del indicador, crece al aparecer. */}
+      <span aria-hidden className="anim-barra-h absolute inset-x-0 bottom-0 h-[3px]" style={{ background: 'var(--kpi)' }} />
     </div>
   )
 }

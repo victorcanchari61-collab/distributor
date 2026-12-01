@@ -62,65 +62,17 @@ class MenuGrupo {
 /// menu salen con un punto gris.
 const menuGrupos = <MenuGrupo>[
   MenuGrupo(
-    id: 'dashboard',
-    titulo: 'Dashboard',
-    icono: Icons.dashboard_outlined,
-    items: [
-      MenuItem(
-        id: 'dashboard.ventas',
-        pendiente: false,
-        titulo: 'Ventas',
-        icono: Icons.shopping_cart_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.rentabilidad',
-        pendiente: false,
-        titulo: 'Rentabilidad',
-        icono: Icons.trending_up,
-      ),
-      MenuItem(
-        id: 'dashboard.cobranza',
-        pendiente: false,
-        titulo: 'Cobranza',
-        icono: Icons.account_balance_wallet_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.compras',
-        pendiente: false,
-        titulo: 'Compras',
-        icono: Icons.shopping_bag_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.inventario',
-        pendiente: false,
-        titulo: 'Inventario',
-        icono: Icons.inventory_2_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.reparto',
-        pendiente: false,
-        titulo: 'Pedidos y reparto',
-        icono: Icons.assignment_turned_in_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.sinventas',
-        pendiente: false,
-        titulo: 'Productos sin ventas',
-        icono: Icons.inventory_2_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.zonas',
-        pendiente: false,
-        titulo: 'Mercados y rutas',
-        icono: Icons.storefront_outlined,
-      ),
-    ],
-  ),
-  MenuGrupo(
     id: 'maestros',
     titulo: 'Maestros',
     icono: Icons.grid_view_outlined,
     items: [
+      MenuItem(
+        id: 'dashboard.maestros',
+        // El tablero del módulo: por ahora solo en el panel web.
+        pendiente: true,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
       MenuItem(
         id: 'maestros.clientes',
         pendiente: false,
@@ -146,6 +98,13 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'Compras',
     icono: Icons.shopping_cart_outlined,
     items: [
+      // El tablero del modulo va primero, como en el panel web.
+      MenuItem(
+        id: 'dashboard.compras',
+        pendiente: false,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
       // El almacenero pide desde aquí lo que hace falta comprar; Compras arma con ella la orden de compra.
       MenuItem(
         id: 'compras.solicitudes',
@@ -184,6 +143,19 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'Inventario',
     icono: Icons.inventory_outlined,
     items: [
+      // El tablero del modulo va primero, como en el panel web.
+      MenuItem(
+        id: 'dashboard.inventario',
+        pendiente: false,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
+      MenuItem(
+        id: 'dashboard.sinventas',
+        pendiente: false,
+        titulo: 'Productos sin ventas',
+        icono: Icons.inventory_2_outlined,
+      ),
       MenuItem(
         id: 'inv.almacenes',
         pendiente: false,
@@ -251,6 +223,13 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'Facturación',
     icono: Icons.receipt_long_outlined,
     items: [
+      // El tablero del modulo va primero, como en el panel web.
+      MenuItem(
+        id: 'dashboard.ventas',
+        pendiente: false,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
       MenuItem(
         id: 'fact.pedidos',
         pendiente: false,
@@ -308,6 +287,19 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'Finanzas',
     icono: Icons.account_balance_outlined,
     items: [
+      // El tablero del modulo va primero, como en el panel web.
+      MenuItem(
+        id: 'dashboard.cobranza',
+        pendiente: false,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
+      MenuItem(
+        id: 'dashboard.rentabilidad',
+        pendiente: false,
+        titulo: 'Rentabilidad',
+        icono: Icons.trending_up,
+      ),
       MenuItem(
         id: 'finanzas.caja',
         pendiente: false,
@@ -384,6 +376,19 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'TMS',
     icono: Icons.local_shipping_outlined,
     items: [
+      // El tablero del modulo va primero, como en el panel web.
+      MenuItem(
+        id: 'dashboard.reparto',
+        pendiente: false,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
+      MenuItem(
+        id: 'dashboard.zonas',
+        pendiente: false,
+        titulo: 'Mercados y rutas',
+        icono: Icons.bar_chart,
+      ),
       MenuItem(
         id: 'tms.mercados',
         pendiente: false,
@@ -434,6 +439,13 @@ const menuGrupos = <MenuGrupo>[
     icono: Icons.storefront_outlined,
     items: [
       MenuItem(
+        id: 'dashboard.visitas',
+        // El tablero del módulo: por ahora solo en el panel web.
+        pendiente: true,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
+      MenuItem(
         id: 'dms.visitas',
         titulo: 'Visitas',
         icono: Icons.storefront_outlined,
@@ -452,6 +464,13 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'CRM',
     icono: Icons.handshake_outlined,
     items: [
+      MenuItem(
+        id: 'dashboard.crm',
+        // El tablero del módulo: por ahora solo en el panel web.
+        pendiente: true,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
       MenuItem(
         id: 'crm.seguimiento',
         pendiente: false,
@@ -477,6 +496,13 @@ const menuGrupos = <MenuGrupo>[
     titulo: 'RR. HH.',
     icono: Icons.people_outline,
     items: [
+      MenuItem(
+        id: 'dashboard.rrhh',
+        // El tablero del módulo: por ahora solo en el panel web.
+        pendiente: true,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
       MenuItem(
         id: 'rrhh.empleados',
         pendiente: false,

@@ -9,7 +9,6 @@ import 'package:titanic/core/almacenamiento/sesion_almacen.dart';
 import 'package:titanic/core/navegacion/menu.dart';
 import 'package:titanic/core/red/cliente_api.dart';
 import 'package:titanic/core/red/excepciones.dart';
-import 'package:titanic/core/tema/colores.dart';
 import 'package:titanic/core/tema/tema.dart';
 import 'package:titanic/features/auth/estado/auth_controlador.dart';
 import 'package:titanic/features/dashboard/datos/dashboard_api.dart';
@@ -934,24 +933,49 @@ void main() {
 
   // ----------------------------------------------------------------- Menú
 
-  test('el grupo Dashboard va primero, en índigo, con sus ocho vistas', () {
-    final grupo = menuGrupos.first;
+  test('cada módulo empieza por su tablero, y ya no hay grupo Dashboard', () {
+    final primero = {for (final g in menuGrupos) g.id: g.items.first};
 
-    expect(grupo.id, 'dashboard');
-    expect(grupo.color, const Color(0xFF4F46E5));
-    expect(grupo.items.map((i) => i.id), [
-      'dashboard.ventas',
-      'dashboard.rentabilidad',
-      'dashboard.cobranza',
-      'dashboard.compras',
-      'dashboard.inventario',
-      'dashboard.reparto',
-      'dashboard.sinventas',
-      'dashboard.zonas',
-    ]);
-    // Todas tienen pantalla: ninguna sale con el punto gris de "pendiente".
-    expect(grupo.items.every((i) => !i.pendiente), isTrue);
-    expect(Colores.modulos['dashboard'], grupo.color);
+    expect(primero['compras']!.id, 'dashboard.compras');
+    expect(primero['inv']!.id, 'dashboard.inventario');
+    expect(primero['fact']!.id, 'dashboard.ventas');
+    expect(primero['finanzas']!.id, 'dashboard.cobranza');
+    expect(primero['tms']!.id, 'dashboard.reparto');
+    expect(primero['maestros']!.id, 'dashboard.maestros');
+    expect(primero['dms']!.id, 'dashboard.visitas');
+    expect(primero['crm']!.id, 'dashboard.crm');
+    expect(primero['rrhh']!.id, 'dashboard.rrhh');
+    for (final id in [
+      'compras',
+      'inv',
+      'fact',
+      'finanzas',
+      'tms',
+      'maestros',
+      'dms',
+      'crm',
+      'rrhh',
+    ]) {
+      expect(primero[id]!.titulo, 'Resumen');
+    }
+
+    // Los ocho de siempre tienen pantalla en la app; los cuatro nuevos, por ahora, solo en el panel web.
+    final tableros = menuGrupos
+        .expand((g) => g.items)
+        .where((i) => i.id.startsWith('dashboard.'))
+        .toList();
+    expect(tableros, hasLength(12));
+    const soloWeb = {
+      'dashboard.maestros',
+      'dashboard.visitas',
+      'dashboard.crm',
+      'dashboard.rrhh',
+    };
+    expect(
+      tableros.where((i) => i.pendiente).map((i) => i.id).toSet(),
+      soloWeb,
+    );
+    expect(menuGrupos.any((g) => g.id == 'dashboard'), isFalse);
   });
 
   // ------------------------------------------------------- Los 6 tableros

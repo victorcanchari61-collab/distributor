@@ -174,7 +174,7 @@ export function Encabezado({
 /** La fila de indicadores de arriba, con su esqueleto mientras carga. */
 export function FilaKpi({ cargando, children }: { cargando: boolean; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className={cn('grid grid-cols-2 gap-3 lg:grid-cols-4', !cargando && 'anim-escalonado')}>
       {cargando
         ? Array.from({ length: 4 }, (_, i) => (
             <div key={i} className="h-[132px] animate-pulse rounded-panel bg-surface-alt" aria-busy="true" />
@@ -184,7 +184,9 @@ export function FilaKpi({ cargando, children }: { cargando: boolean; children: R
   )
 }
 
-export const rejilla = (columnas: 2 | 3) => cn('grid gap-4', columnas === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2')
+// anim-escalonado: los graficos de cada fila entran uno tras otro.
+export const rejilla = (columnas: 2 | 3) =>
+  cn('anim-escalonado grid gap-4', columnas === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2')
 
 /** "+12% frente a los 30 días anteriores": la conclusión de un gráfico en palabras. */
 export function frase(cambio: number | null, contra: string): string {

@@ -1,4 +1,5 @@
 export { Marco, Burbuja } from './Marco'
+export { NumeroAnimado } from './NumeroAnimado'
 export type { MarcoProps } from './Marco'
 export { LineChart } from './LineChart'
 export type { LineChartProps, MarcaLinea, SerieLinea } from './LineChart'

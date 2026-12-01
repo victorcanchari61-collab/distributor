@@ -252,7 +252,13 @@ export interface Reporte {
   filas: Record<string, unknown>[]
   totales: Record<string, unknown>
   filtros: { clave: string; titulo: string; opciones: OpcionReporte[] }[]
-  resumen: { titulo: string; valor: number; tipo: TipoDato; nota: string | null; tono: 'sys' | 'neutral' | 'success' | 'warning' | 'danger' }[]
+  resumen: {
+    titulo: string
+    valor: number
+    tipo: TipoDato
+    nota: string | null
+    tono: 'sys' | 'neutral' | 'success' | 'warning' | 'danger'
+  }[]
   aviso: string | null
   nota: string | null
 }
@@ -267,6 +273,116 @@ export interface ConsultaReporte {
   filtros: Record<string, string | undefined>
 }
 
+// ------------------------------------------------- Tableros de los módulos
+// Maestros, DMS, CRM y RR. HH. Un bloque en null es uno que quien mira no puede ver (le falta el permiso de ese módulo).
+
+export interface DashItemColor {
+  nombre: string
+  valor: number
+  color: string | null
+}
+
+export interface DashboardMaestros {
+  desde: string
+  hasta: string
+  soloPropio: boolean
+  clientesActivos: number
+  clientesInactivos: number
+  clientesNuevos: number
+  clientesSinRuta: number
+  nuevosPorMes: DashItem[]
+  clientesPorRuta: DashItem[]
+  clientesPorDia: DashItem[]
+  /** % de clientes activos con cada dato; cantidad = cuántos lo tienen. */
+  completitud: DashItem[]
+  productosActivos: number | null
+  presentaciones: number | null
+  productosSinPrecio: number | null
+  productosSinFoto: number | null
+  productosPorCategoria: DashItem[] | null
+  productosPorMarca: DashItem[] | null
+  proveedoresActivos: number | null
+}
+
+export interface DashDiaVisitas {
+  fecha: string
+  programadas: number
+  atendidas: number
+}
+
+export interface DashboardVisitas {
+  desde: string
+  hasta: string
+  soloPropio: boolean
+  programadas: number
+  atendidas: number
+  importe: number
+  serie: DashDiaVisitas[]
+  /** valor = % atendido, cantidad = visitas programadas. */
+  porRuta: DashItem[]
+  porDiaSemana: DashItem[]
+  devolucionesAprobadas: number | null
+  cantidadAprobadas: number | null
+  porAprobar: number | null
+  devolucionesPorMotivo: DashItem[] | null
+  devolucionesDestino: DashItem[] | null
+}
+
+export interface DashDiaGestiones {
+  fecha: string
+  gestiones: number
+  oportunidades: number
+}
+
+export interface DashboardCrm {
+  desde: string
+  hasta: string
+  soloPropio: boolean
+  gestiones: number
+  clientesGestionados: number
+  serie: DashDiaGestiones[]
+  porResultado: DashItem[]
+  porTipo: DashItem[]
+  seguimientosVencidos: number
+  seguimientosHoy: number
+  estadosCaida: DashItem[] | null
+  clientesEnCaida: number | null
+  montoEnRiesgo: number | null
+  /** valor = clientes en caída, cantidad = clientes de su cartera. */
+  vendedoresCaida: DashItem[] | null
+  porCategoria: DashItemColor[] | null
+  subieron: number | null
+  bajaron: number | null
+}
+
+export interface DashDiaAsistencia {
+  fecha: string
+  presentes: number
+  tardanzas: number
+  faltas: number
+  permisos: number
+}
+
+export interface DashboardRrhh {
+  desde: string
+  hasta: string
+  empleadosActivos: number
+  ingresos: number
+  ceses: number
+  serie: DashDiaAsistencia[] | null
+  porEstado: DashItem[] | null
+  asistencia: number | null
+  puntualidad: number | null
+  /** valor = faltas + tardanzas, cantidad = faltas. */
+  incidencias: DashItem[] | null
+  porArea: DashItem[]
+  /** cantidad = 1 si la semana ya se pagó. */
+  planillaPorSemana: DashItem[] | null
+  planillaPagada: number | null
+  adelantosPendientes: number | null
+  empleadosConAdelanto: number | null
+}
+
 const queryReporte = (c: ConsultaReporte) => {
   const q = new URLSearchParams()
   for (const [k, v] of Object.entries({ desde: c.desde, hasta: c.hasta, vista: c.vista, buscar: c.buscar }))
@@ -279,13 +395,19 @@ const rango = (desde: string, hasta: string) => `?desde=${desde}&hasta=${hasta}`
 
 export const dashboardApi = {
   ventas: (desde: string, hasta: string) => api.get<DashboardVentas>(`/dashboard/ventas${rango(desde, hasta)}`),
-  ganancias: (desde: string, hasta: string) => api.get<DashboardGanancias>(`/dashboard/ganancias${rango(desde, hasta)}`),
+  ganancias: (desde: string, hasta: string) =>
+    api.get<DashboardGanancias>(`/dashboard/ganancias${rango(desde, hasta)}`),
   cobranza: (desde: string, hasta: string) => api.get<DashboardCobranza>(`/dashboard/cobranza${rango(desde, hasta)}`),
   compras: (desde: string, hasta: string) => api.get<DashboardCompras>(`/dashboard/compras${rango(desde, hasta)}`),
   inventario: () => api.get<DashboardInventario>('/dashboard/inventario'),
   reparto: (desde: string, hasta: string) => api.get<DashboardReparto>(`/dashboard/reparto${rango(desde, hasta)}`),
+  maestros: (desde: string, hasta: string) => api.get<DashboardMaestros>(`/dashboard/maestros${rango(desde, hasta)}`),
+  visitas: (desde: string, hasta: string) => api.get<DashboardVisitas>(`/dashboard/visitas${rango(desde, hasta)}`),
+  crm: (desde: string, hasta: string) => api.get<DashboardCrm>(`/dashboard/crm${rango(desde, hasta)}`),
+  rrhh: (desde: string, hasta: string) => api.get<DashboardRrhh>(`/dashboard/rrhh${rango(desde, hasta)}`),
 
-  reporte: (tablero: Tablero, c: ConsultaReporte) => api.get<Reporte>(`/dashboard/${tablero}/reporte${queryReporte(c)}`),
+  reporte: (tablero: Tablero, c: ConsultaReporte) =>
+    api.get<Reporte>(`/dashboard/${tablero}/reporte${queryReporte(c)}`),
   /** El mismo reporte en PDF, con la búsqueda de la tabla incluida. */
   rutaReportePdf: (tablero: Tablero, c: ConsultaReporte) => `/dashboard/${tablero}/reporte/pdf${queryReporte(c)}`,
 }

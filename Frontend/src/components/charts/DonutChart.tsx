@@ -41,7 +41,7 @@ export function DonutChart({ porciones, formato = compacto, centro, tamano = 168
   return (
     <div className={cn('flex flex-wrap items-center justify-center gap-x-6 gap-y-3', className)}>
       <div className="relative shrink-0" style={{ width: tamano, height: tamano }}>
-        <svg width={tamano} height={tamano} role="img" aria-label={`Reparto de ${porciones.map((p) => p.nombre).join(', ')}`}>
+        <svg className="anim-dona" width={tamano} height={tamano} role="img" aria-label={`Reparto de ${porciones.map((p) => p.nombre).join(', ')}`}>
           <circle cx={tamano / 2} cy={tamano / 2} r={r} fill="none" stroke="#f1f5f9" strokeWidth={20} />
           <g transform={`rotate(-90 ${tamano / 2} ${tamano / 2})`}>
             {porciones.map((p, i) => {

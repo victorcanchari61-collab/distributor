@@ -163,6 +163,7 @@ builder.Services.AddScoped<IConciliacionBancariaService, ConciliacionBancariaSer
 builder.Services.AddScoped<IGastoOperativoService, GastoOperativoService>();
 builder.Services.AddScoped<IGananciaService, GananciaService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IDashboardModulosService, DashboardModulosService>();
 builder.Services.AddScoped<IReportesService, ReportesService>();
 builder.Services.AddScoped<ICrmProductosService, CrmProductosService>();
 builder.Services.AddScoped<IProductosCaidaService, ProductosCaidaService>();

@@ -123,7 +123,7 @@ export function LineChart({
         ))}
 
         {etiquetas.map((e, i) =>
-          i % cadaX === 0 || i === n - 1 ? (
+          i === n - 1 || (i % cadaX === 0 && n - 1 - i >= cadaX) ? (
             <text key={i} x={x(i)} y={alto - 6} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'} fontSize="10.5" fill={TINTA_SUAVE}>
               {e}
             </text>
@@ -132,9 +132,12 @@ export function LineChart({
 
         {series.map((s) => (
           <g key={s.id}>
-            {s.area && <path d={area(s.valores)} fill={`url(#${idBase}-${s.id})`} />}
+            {s.area && <path d={area(s.valores)} fill={`url(#${idBase}-${s.id})`} className="anim-funde" />}
             <path
               d={trazo(s.valores)}
+              // Se dibuja sola al aparecer; la punteada no (su patron de guiones se romperia).
+              pathLength={s.punteada ? undefined : 1}
+              className={s.punteada ? 'anim-funde' : 'anim-trazo'}
               fill="none"
               stroke={s.color}
               strokeWidth={s.grosor ?? 2}

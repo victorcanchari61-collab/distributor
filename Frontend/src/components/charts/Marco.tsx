@@ -37,7 +37,12 @@ export function Marco({
   children,
 }: MarcoProps) {
   return (
-    <section className={cn('flex min-w-0 flex-col rounded-panel border border-line bg-white p-4', className)}>
+    <section
+      className={cn(
+        'flex min-w-0 flex-col rounded-panel border border-line bg-white p-4 transition duration-200 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.28)]',
+        className,
+      )}
+    >
       <header className="mb-3 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-bold text-ink">{titulo}</h3>

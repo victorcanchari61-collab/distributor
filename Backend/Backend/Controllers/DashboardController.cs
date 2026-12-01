@@ -23,11 +23,13 @@ public class DashboardController : ControllerBase
     private readonly ICrmProductosService _productos;
     private readonly ICaidaService _caida;
     private readonly IProductosCaidaService _productosCaida;
+    private readonly IDashboardModulosService _modulos;
 
     public DashboardController(
         IDashboardService dashboard, IReportesService reportes, ICrmProductosService productos, ICaidaService caida,
-        IProductosCaidaService productosCaida)
+        IProductosCaidaService productosCaida, IDashboardModulosService modulos)
     {
+        _modulos = modulos;
         _dashboard = dashboard;
         _reportes = reportes;
         _productos = productos;
@@ -126,6 +128,28 @@ public class DashboardController : ControllerBase
     [HttpGet("inventario")]
     [Permiso("dashboard.inventario", Accion.Ver)]
     public async Task<IActionResult> Inventario() => Ok(await _dashboard.InventarioAsync());
+
+    // Los tableros de los módulos que no tenían uno (sin reporte en tabla: solo gráficos).
+
+    [HttpGet("maestros")]
+    [Permiso("dashboard.maestros", Accion.Ver)]
+    public async Task<IActionResult> Maestros([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>
+        Ok(await _modulos.MaestrosAsync(desde, hasta));
+
+    [HttpGet("visitas")]
+    [Permiso("dashboard.visitas", Accion.Ver)]
+    public async Task<IActionResult> Visitas([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>
+        Ok(await _modulos.VisitasAsync(desde, hasta));
+
+    [HttpGet("crm")]
+    [Permiso("dashboard.crm", Accion.Ver)]
+    public async Task<IActionResult> Crm([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>
+        Ok(await _modulos.CrmAsync(desde, hasta));
+
+    [HttpGet("rrhh")]
+    [Permiso("dashboard.rrhh", Accion.Ver)]
+    public async Task<IActionResult> Rrhh([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>
+        Ok(await _modulos.RrhhAsync(desde, hasta));
 
     [HttpGet("reparto")]
     [Permiso("dashboard.reparto", Accion.Ver)]
