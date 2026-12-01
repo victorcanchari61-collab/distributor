@@ -108,8 +108,19 @@ export interface NavGroup {
  * donde crearlos y editarlos, los demas modulos solo los seleccionan.
  */
 export const NAV_GROUPS: NavGroup[] = [
-  // Cada módulo empieza por su tablero ("Resumen"): lo que se mira antes de entrar a operar. Los ids siguen siendo
-  // dashboard.* (son los submódulos de permisos), aunque ya no haya un grupo Dashboard aparte.
+  // Cada módulo empieza por su tablero ("Resumen"): lo que se mira antes de entrar a operar. Los indicadores que cruzan
+  // módulos (rentabilidad, productos sin ventas, mercados y rutas) se agrupan aparte, en Dashboard.
+  {
+    id: 'dashboard',
+    label: 'Dashboard',
+    sys: 'dashboard',
+    icon: LayoutDashboard,
+    items: [
+      { id: 'dashboard.rentabilidad', label: 'Rentabilidad', icon: TrendingUp },
+      { id: 'dashboard.sinventas', label: 'Productos sin ventas', icon: PackageX },
+      { id: 'dashboard.zonas', label: 'Mercados y rutas', icon: BarChart3 },
+    ],
+  },
   {
     id: 'maestros',
     label: 'Maestros',
@@ -148,7 +159,6 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Boxes,
     items: [
       { id: 'dashboard.inventario', label: 'Resumen', icon: LayoutDashboard },
-      { id: 'dashboard.sinventas', label: 'Productos sin ventas', icon: PackageX },
       { id: 'inv.almacenes', label: 'Almacenes', icon: Warehouse },
       { id: 'inv.ubicaciones', label: 'Ubicación de productos', icon: MapPin },
       { id: 'inv.plano', label: 'Plano del almacén', icon: LayoutGrid },
@@ -188,7 +198,6 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Landmark,
     items: [
       { id: 'dashboard.cobranza', label: 'Resumen', icon: LayoutDashboard },
-      { id: 'dashboard.rentabilidad', label: 'Rentabilidad', icon: TrendingUp },
       { id: 'finanzas.caja', label: 'Mi Caja', icon: HandCoins },
       { id: 'finanzas.cajas', label: 'Cajas', icon: Users },
       { id: 'finanzas.cierres', label: 'Cierres de caja', icon: ClipboardCheck },
@@ -211,7 +220,6 @@ export const NAV_GROUPS: NavGroup[] = [
     icon: Truck,
     items: [
       { id: 'dashboard.reparto', label: 'Resumen', icon: LayoutDashboard },
-      { id: 'dashboard.zonas', label: 'Mercados y rutas', icon: BarChart3 },
       { id: 'tms.mercados', label: 'Mercados', icon: Store },
       { id: 'tms.rutas', label: 'Rutas', icon: Route },
       { id: 'tms.flota', label: 'Flota', icon: Truck },

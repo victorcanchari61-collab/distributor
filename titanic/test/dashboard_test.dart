@@ -933,50 +933,59 @@ void main() {
 
   // ----------------------------------------------------------------- Menú
 
-  test('cada módulo empieza por su tablero, y ya no hay grupo Dashboard', () {
-    final primero = {for (final g in menuGrupos) g.id: g.items.first};
+  test(
+    'cada módulo empieza por su tablero, y los indicadores van en Dashboard',
+    () {
+      final primero = {for (final g in menuGrupos) g.id: g.items.first};
 
-    expect(primero['compras']!.id, 'dashboard.compras');
-    expect(primero['inv']!.id, 'dashboard.inventario');
-    expect(primero['fact']!.id, 'dashboard.ventas');
-    expect(primero['finanzas']!.id, 'dashboard.cobranza');
-    expect(primero['tms']!.id, 'dashboard.reparto');
-    expect(primero['maestros']!.id, 'dashboard.maestros');
-    expect(primero['dms']!.id, 'dashboard.visitas');
-    expect(primero['crm']!.id, 'dashboard.crm');
-    expect(primero['rrhh']!.id, 'dashboard.rrhh');
-    for (final id in [
-      'compras',
-      'inv',
-      'fact',
-      'finanzas',
-      'tms',
-      'maestros',
-      'dms',
-      'crm',
-      'rrhh',
-    ]) {
-      expect(primero[id]!.titulo, 'Resumen');
-    }
+      expect(primero['compras']!.id, 'dashboard.compras');
+      expect(primero['inv']!.id, 'dashboard.inventario');
+      expect(primero['fact']!.id, 'dashboard.ventas');
+      expect(primero['finanzas']!.id, 'dashboard.cobranza');
+      expect(primero['tms']!.id, 'dashboard.reparto');
+      expect(primero['maestros']!.id, 'dashboard.maestros');
+      expect(primero['dms']!.id, 'dashboard.visitas');
+      expect(primero['crm']!.id, 'dashboard.crm');
+      expect(primero['rrhh']!.id, 'dashboard.rrhh');
+      for (final id in [
+        'compras',
+        'inv',
+        'fact',
+        'finanzas',
+        'tms',
+        'maestros',
+        'dms',
+        'crm',
+        'rrhh',
+      ]) {
+        expect(primero[id]!.titulo, 'Resumen');
+      }
 
-    // Los ocho de siempre tienen pantalla en la app; los cuatro nuevos, por ahora, solo en el panel web.
-    final tableros = menuGrupos
-        .expand((g) => g.items)
-        .where((i) => i.id.startsWith('dashboard.'))
-        .toList();
-    expect(tableros, hasLength(12));
-    const soloWeb = {
-      'dashboard.maestros',
-      'dashboard.visitas',
-      'dashboard.crm',
-      'dashboard.rrhh',
-    };
-    expect(
-      tableros.where((i) => i.pendiente).map((i) => i.id).toSet(),
-      soloWeb,
-    );
-    expect(menuGrupos.any((g) => g.id == 'dashboard'), isFalse);
-  });
+      // Los ocho de siempre tienen pantalla en la app; los cuatro nuevos, por ahora, solo en el panel web.
+      final tableros = menuGrupos
+          .expand((g) => g.items)
+          .where((i) => i.id.startsWith('dashboard.'))
+          .toList();
+      expect(tableros, hasLength(12));
+      const soloWeb = {
+        'dashboard.maestros',
+        'dashboard.visitas',
+        'dashboard.crm',
+        'dashboard.rrhh',
+      };
+      expect(
+        tableros.where((i) => i.pendiente).map((i) => i.id).toSet(),
+        soloWeb,
+      );
+      // Los indicadores que cruzan módulos siguen en su grupo Dashboard.
+      final dashboard = menuGrupos.firstWhere((g) => g.id == 'dashboard');
+      expect(dashboard.items.map((i) => i.id), [
+        'dashboard.rentabilidad',
+        'dashboard.sinventas',
+        'dashboard.zonas',
+      ]);
+    },
+  );
 
   // ------------------------------------------------------- Los 6 tableros
 

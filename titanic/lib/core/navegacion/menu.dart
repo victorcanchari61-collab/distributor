@@ -61,6 +61,32 @@ class MenuGrupo {
 /// `pendiente` marca las vistas que aun no tienen pantalla en la app: en el
 /// menu salen con un punto gris.
 const menuGrupos = <MenuGrupo>[
+  // Los indicadores que cruzan módulos; el tablero de cada módulo va primero dentro de su grupo.
+  MenuGrupo(
+    id: 'dashboard',
+    titulo: 'Dashboard',
+    icono: Icons.dashboard_outlined,
+    items: [
+      MenuItem(
+        id: 'dashboard.rentabilidad',
+        pendiente: false,
+        titulo: 'Rentabilidad',
+        icono: Icons.trending_up,
+      ),
+      MenuItem(
+        id: 'dashboard.sinventas',
+        pendiente: false,
+        titulo: 'Productos sin ventas',
+        icono: Icons.inventory_2_outlined,
+      ),
+      MenuItem(
+        id: 'dashboard.zonas',
+        pendiente: false,
+        titulo: 'Mercados y rutas',
+        icono: Icons.bar_chart,
+      ),
+    ],
+  ),
   MenuGrupo(
     id: 'maestros',
     titulo: 'Maestros',
@@ -149,12 +175,6 @@ const menuGrupos = <MenuGrupo>[
         pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.sinventas',
-        pendiente: false,
-        titulo: 'Productos sin ventas',
-        icono: Icons.inventory_2_outlined,
       ),
       MenuItem(
         id: 'inv.almacenes',
@@ -295,12 +315,6 @@ const menuGrupos = <MenuGrupo>[
         icono: Icons.dashboard_outlined,
       ),
       MenuItem(
-        id: 'dashboard.rentabilidad',
-        pendiente: false,
-        titulo: 'Rentabilidad',
-        icono: Icons.trending_up,
-      ),
-      MenuItem(
         id: 'finanzas.caja',
         pendiente: false,
         titulo: 'Mi Caja',
@@ -382,12 +396,6 @@ const menuGrupos = <MenuGrupo>[
         pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
-      ),
-      MenuItem(
-        id: 'dashboard.zonas',
-        pendiente: false,
-        titulo: 'Mercados y rutas',
-        icono: Icons.bar_chart,
       ),
       MenuItem(
         id: 'tms.mercados',
