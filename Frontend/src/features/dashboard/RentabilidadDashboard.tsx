@@ -1,7 +1,7 @@
 import { Coins, Percent, TrendingUp } from 'lucide-react'
 import {
   BarChart,
-  HBarChart,
+  Cascada,
   Kpi,
   Marco,
   PALETA,
@@ -102,8 +102,18 @@ function GraficosRentabilidad({ t }: { t: Tablero }) {
           />
         </Marco>
 
-        <Marco titulo="Ganancia por categoría" subtitulo="Cuánto deja cada rubro" cargando={b.cargando} error={b.error} vacio={!b.cargando && !b.error && !g?.porCategoria.length} alto={250}>
-          <HBarChart items={(g?.porCategoria ?? []).map((i) => ({ nombre: i.nombre, valor: i.valor, color: i.valor < 0 ? SEMAFORO.mal : undefined }))} formato={(n) => moneda(n)} />
+        {/* Cascada: cada rubro suma (o resta, si se vendió a pérdida) hasta la ganancia del período. */}
+        <Marco titulo="De dónde sale la ganancia" subtitulo="Lo que suma o resta cada rubro" cargando={b.cargando} error={b.error} vacio={!b.cargando && !b.error && !g?.porCategoria.length} alto={250}>
+          <Cascada
+            alto={250}
+            formato={(n) => moneda(n)}
+            pasos={[
+              ...[...(g?.porCategoria ?? [])]
+                .sort((a, z) => z.valor - a.valor)
+                .map((c) => ({ nombre: c.nombre, valor: Math.abs(c.valor), tipo: c.valor < 0 ? ('resta' as const) : ('suma' as const) })),
+              { nombre: 'Ganancia', valor: g?.ganancia ?? 0, tipo: 'total' as const },
+            ]}
+          />
         </Marco>
 
         <Marco

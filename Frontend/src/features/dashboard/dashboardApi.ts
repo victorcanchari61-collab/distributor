@@ -371,6 +371,9 @@ export interface DashboardRrhh {
   ceses: number
   serie: DashDiaAsistencia[] | null
   porEstado: DashItem[] | null
+  /** Los días de la matriz (31 como mucho) y una fila por empleado: P, T, F, E (permiso) o null. */
+  matrizFechas: string[] | null
+  matriz: { empleado: string; marcas: (string | null)[] }[] | null
   asistencia: number | null
   puntualidad: number | null
   /** valor = faltas + tardanzas, cantidad = faltas. */
@@ -379,6 +382,8 @@ export interface DashboardRrhh {
   /** cantidad = 1 si la semana ya se pagó. */
   planillaPorSemana: DashItem[] | null
   planillaPagada: number | null
+  /** Sueldos, feriados y bonos, inasistencias y otros, faltantes, adelantos y neto. */
+  planillaCascada: DashItem[] | null
   adelantosPendientes: number | null
   empleadosConAdelanto: number | null
 }

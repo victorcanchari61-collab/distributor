@@ -415,8 +415,9 @@ public class DashboardModulosService : IDashboardModulosService
         {
             var vendedores = await _caida.VendedoresAsync(primero, ultimo);
             respuesta.VendedoresCaida = vendedores.Items
-                .Where(v => v.ClientesEnCaida > 0)
-                .OrderByDescending(v => v.ClientesEnCaida)
+                // Todos los que tienen cartera: el tablero muestra qué parte de ella está sana.
+                .Where(v => v.Clientes > 0)
+                .OrderByDescending(v => (decimal)v.ClientesEnCaida / v.Clientes)
                 .ThenByDescending(v => v.MontoRiesgo)
                 .Take(TopBarras)
                 .Select(v => new DashItem { Nombre = v.Vendedor, Valor = v.ClientesEnCaida, Cantidad = v.Clientes })
@@ -516,6 +517,34 @@ public class DashboardModulosService : IDashboardModulosService
                 .ThenByDescending(i => i.Cantidad)
                 .Take(TopBarras)
                 .ToList();
+
+            // La matriz: los últimos 31 días del período (más no se lee) y una fila por empleado activo, con su marca.
+            var inicioMatriz = (ultimo - primero).TotalDays >= 31 ? ultimo.AddDays(-30) : primero;
+            var fechas = Enumerable.Range(0, (int)(ultimo - inicioMatriz).TotalDays + 1).Select(i => inicioMatriz.AddDays(i)).ToList();
+            var activos = await _context.Empleados.AsNoTracking()
+                .Where(e => e.Activo)
+                .OrderBy(e => e.Nombres).ThenBy(e => e.Apellidos)
+                .Select(e => new { e.Id, Nombre = e.Nombres + " " + e.Apellidos })
+                .ToListAsync();
+            var marcaDe = marcas
+                .Where(m => m.Dia >= inicioMatriz)
+                .GroupBy(m => (m.EmpleadoId, m.Dia))
+                .ToDictionary(g => g.Key, g => g.Last().Estado);
+            static string Codigo(string estado) => estado switch
+            {
+                EstadoAsistencia.Presente => "P",
+                EstadoAsistencia.Tardanza => "T",
+                EstadoAsistencia.Falta => "F",
+                _ => "E",
+            };
+            respuesta.MatrizFechas = fechas;
+            respuesta.Matriz = activos
+                .Select(e => new DashFilaAsistencia
+                {
+                    Empleado = e.Nombre.Trim(),
+                    Marcas = fechas.Select(f => marcaDe.TryGetValue((e.Id, f), out var est) ? Codigo(est) : null).ToList(),
+                })
+                .ToList();
         }
 
         if (await PuedeVerAsync("rrhh.planilla"))
@@ -535,6 +564,25 @@ public class DashboardModulosService : IDashboardModulosService
                 })
                 .ToList();
             respuesta.PlanillaPagada = R2(semanas.Where(p => p.Estado == EstadoPlanilla.Pagada).Sum(p => p.TotalNeto));
+
+            // La cascada sale de las líneas de esas mismas planillas. "Inasistencias y otros" se saca por diferencia con
+            // el costo laboral, que no baja de cero por persona: así los pasos siempre llegan al neto.
+            var ids = semanas.Select(p => p.Id).ToList();
+            var lineas = await _context.PlanillaDetalles.AsNoTracking()
+                .Where(d => ids.Contains(d.PlanillaSemanalId))
+                .ToListAsync();
+            var sueldos = lineas.Sum(d => d.SueldoSemanal);
+            var extras = lineas.Sum(d => d.ExtraFeriados + d.Bonos);
+            var costo = lineas.Sum(d => d.CostoLaboral);
+            respuesta.PlanillaCascada =
+            [
+                new() { Nombre = "Sueldos", Valor = R2(sueldos) },
+                new() { Nombre = "Feriados y bonos", Valor = R2(extras) },
+                new() { Nombre = "Inasistencias y otros", Valor = R2(sueldos + extras - costo) },
+                new() { Nombre = "Faltantes", Valor = R2(lineas.Sum(d => d.DescuentoFaltantes)) },
+                new() { Nombre = "Adelantos", Valor = R2(lineas.Sum(d => d.DescuentoAdelantos)) },
+                new() { Nombre = "Neto", Valor = R2(lineas.Sum(d => d.Neto)) },
+            ];
         }
 
         if (await PuedeVerAsync("rrhh.adelantos"))

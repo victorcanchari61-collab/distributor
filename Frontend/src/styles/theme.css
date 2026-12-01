@@ -143,6 +143,9 @@
 @keyframes tablero-funde {
   from { opacity: 0; }
 }
+@keyframes tablero-celda {
+  from { opacity: 0; transform: scale(0.4); }
+}
 @keyframes tablero-dona {
   from { opacity: 0; transform: rotate(-110deg) scale(0.75); }
 }
@@ -173,6 +176,10 @@
 .anim-funde {
   animation: tablero-funde 900ms ease-out 250ms both;
 }
+/* Los cuadros de un calendario, una matriz o un mosaico aparecen uno tras otro. */
+.anim-celda {
+  animation: tablero-celda 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 .anim-dona {
   transform-origin: center;
   animation: tablero-dona 850ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -185,5 +192,6 @@
   .anim-barra-h,
   .anim-trazo,
   .anim-funde,
+  .anim-celda,
   .anim-dona { animation: none; }
 }

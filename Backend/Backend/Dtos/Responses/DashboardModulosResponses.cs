@@ -139,6 +139,13 @@ public class DashDiaAsistencia
     public int Permisos { get; set; }
 }
 
+/// <summary>Una persona en la matriz de asistencia: su marca de cada día (P, T, F, E = permiso) o null si no marcó.</summary>
+public class DashFilaAsistencia
+{
+    public string Empleado { get; set; } = string.Empty;
+    public List<string?> Marcas { get; set; } = [];
+}
+
 public class DashboardRrhhResponse
 {
     public DateTime Desde { get; set; }
@@ -151,6 +158,10 @@ public class DashboardRrhhResponse
     /// <summary>Lo de asistencia. Null si quien mira no puede ver Asistencia.</summary>
     public List<DashDiaAsistencia>? Serie { get; set; }
     public List<DashItem>? PorEstado { get; set; }
+
+    /// <summary>Los días de la matriz (los últimos 31 del período como mucho) y una fila por empleado activo.</summary>
+    public List<DateTime>? MatrizFechas { get; set; }
+    public List<DashFilaAsistencia>? Matriz { get; set; }
 
     /// <summary>De las marcas del período, % de presentes y tardanzas. Null si no hay marcas.</summary>
     public decimal? Asistencia { get; set; }
@@ -166,6 +177,9 @@ public class DashboardRrhhResponse
     /// <summary>Lo de planillas. Null si quien mira no puede ver Planilla.</summary>
     public List<DashItem>? PlanillaPorSemana { get; set; }
     public decimal? PlanillaPagada { get; set; }
+
+    /// <summary>Del sueldo al neto, sumando las planillas del período: sueldos, extras, descuentos y neto.</summary>
+    public List<DashItem>? PlanillaCascada { get; set; }
 
     /// <summary>Null si quien mira no puede ver Adelantos.</summary>
     public decimal? AdelantosPendientes { get; set; }

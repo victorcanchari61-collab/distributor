@@ -1,6 +1,9 @@
 import { CalendarCheck, CheckCircle2, ShoppingCart, Store, Undo2 } from 'lucide-react'
 import {
   BarChart,
+  BarrasMeta,
+  CalendarioCalor,
+  colorMeta,
   DonutChart,
   Gauge,
   HBarChart,
@@ -9,8 +12,6 @@ import {
   PALETA,
   SEMAFORO,
   compacto,
-  diaCorto,
-  diaLargo,
   moneda,
   pct,
 } from '../../components/charts'
@@ -18,7 +19,9 @@ import { dashboardApi } from './dashboardApi'
 import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
 
 const entero = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 0 })
-const semaforo = (p: number) => (p >= 80 ? SEMAFORO.bien : p >= 50 ? SEMAFORO.alerta : SEMAFORO.mal)
+/** La meta de cumplimiento: de cada 10 visitas, 8 deberían terminar en pedido. */
+const META = 80
+const semaforo = (p: number) => colorMeta(p, META)
 
 /** Las visitas de la calle: cuántas tocaban, cuántas terminaron en pedido y qué se devolvió. */
 export function VisitasDashboard() {
@@ -85,29 +88,29 @@ export function VisitasDashboard() {
       <div className={rejilla(3)}>
         <Marco
           className="lg:col-span-2"
-          titulo="Visitas por día"
-          subtitulo="Las que terminaron en pedido y las que no"
+          titulo="Cumplimiento día por día"
+          subtitulo="Cada cuadro es un día: el color dice qué parte de las visitas terminó en pedido"
           cargando={b.cargando}
           error={b.error}
           vacio={vacio(serie.every((d) => d.programadas === 0))}
           alto={240}
         >
-          <BarChart
-            alto={240}
-            apilado
-            etiquetas={serie.map((d) => diaCorto(d.fecha))}
-            etiquetasLargas={serie.map((d) => diaLargo(d.fecha))}
-            series={[
-              { id: 'con', nombre: 'Con pedido', color: SEMAFORO.bien, valores: serie.map((d) => d.atendidas) },
-              {
-                id: 'sin',
-                nombre: 'Sin pedido',
-                color: '#cbd5e1',
-                valores: serie.map((d) => d.programadas - d.atendidas),
-              },
+          <CalendarioCalor
+            dias={serie.map((d) => ({
+              fecha: d.fecha,
+              valor: d.programadas > 0 ? (d.atendidas / d.programadas) * 100 : null,
+              detalle:
+                d.programadas > 0
+                  ? `${entero(d.atendidas)} de ${entero(d.programadas)} con pedido (${pct((d.atendidas / d.programadas) * 100, 0)})`
+                  : 'Sin visitas programadas',
+            }))}
+            colorDe={(v) => colorMeta(v, META)}
+            leyenda={[
+              { nombre: `${META}% o más`, color: SEMAFORO.bien },
+              { nombre: `${META * 0.6}% a ${META}%`, color: SEMAFORO.alerta },
+              { nombre: `Menos de ${META * 0.6}%`, color: SEMAFORO.mal },
+              { nombre: 'Sin visitas', color: '#e2e8f0' },
             ]}
-            formato={entero}
-            formatoEje={entero}
           />
         </Marco>
 
@@ -119,7 +122,7 @@ export function VisitasDashboard() {
           alto={240}
         >
           <div className="flex h-[240px] items-center justify-center">
-            <Gauge valor={cumplimiento} titulo="de las visitas con pedido" meta={80} tamano={220} />
+            <Gauge valor={cumplimiento} titulo="de las visitas con pedido" meta={META} tamano={220} />
           </div>
         </Marco>
       </div>
@@ -127,21 +130,15 @@ export function VisitasDashboard() {
       <div className={rejilla(2)}>
         <Marco
           titulo="Cumplimiento por ruta"
-          subtitulo="A la derecha, cuántas visitas tocaban"
+          subtitulo={`Contra la meta de ${META}%; a la derecha, cuántas visitas tocaban`}
           cargando={b.cargando}
           error={b.error}
           vacio={vacio(!r?.porRuta.length)}
           alto={230}
         >
-          <HBarChart
-            maximo={100}
-            formato={(n) => pct(n, 0)}
-            items={(r?.porRuta ?? []).map((x) => ({
-              nombre: x.nombre,
-              valor: x.valor,
-              color: semaforo(x.valor),
-              detalle: entero(x.cantidad),
-            }))}
+          <BarrasMeta
+            meta={META}
+            items={(r?.porRuta ?? []).map((x) => ({ nombre: x.nombre, valor: x.valor, detalle: entero(x.cantidad) }))}
           />
         </Marco>
 

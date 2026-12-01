@@ -1,14 +1,13 @@
 import { CalendarCheck, Clock, HandCoins, Users, Wallet } from 'lucide-react'
 import {
-  BarChart,
+  Cascada,
   DonutChart,
   HBarChart,
   Kpi,
   Marco,
+  MatrizEstados,
   PALETA,
   SEMAFORO,
-  diaCorto,
-  diaLargo,
   moneda,
   pct,
 } from '../../components/charts'
@@ -24,6 +23,17 @@ const COLOR_ESTADO: Record<string, string> = {
   Permiso: PALETA[0],
 }
 
+/** Los códigos de la matriz (P, T, F, E) con su nombre y color. */
+const ESTADOS_MATRIZ = {
+  P: { nombre: 'Presente', color: COLOR_ESTADO.Presente },
+  T: { nombre: 'Tardanza', color: COLOR_ESTADO.Tardanza },
+  F: { nombre: 'Falta', color: COLOR_ESTADO.Falta },
+  E: { nombre: 'Permiso', color: COLOR_ESTADO.Permiso },
+}
+
+/** Los pasos de la planilla: los dos primeros suman, los del medio restan y el último es el neto. */
+const TIPO_PASO = ['total', 'suma', 'resta', 'resta', 'resta', 'total'] as const
+
 /** El personal: cuántos son, cómo asisten y cuánto se les paga. */
 export function RrhhDashboard() {
   const t = useTablero()
@@ -31,11 +41,11 @@ export function RrhhDashboard() {
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
 
-  const serie = r?.serie ?? []
   const marcas = (r?.porEstado ?? []).reduce((s, e) => s + e.valor, 0)
   const conAsistencia = r?.serie != null
-  const conPlanilla = r?.planillaPorSemana != null
-  const semanas = r?.planillaPorSemana ?? []
+  const conPlanilla = r?.planillaCascada != null
+  const cascada = r?.planillaCascada ?? []
+  const fechas = r?.matrizFechas ?? []
 
   return (
     <div className="space-y-5">
@@ -68,9 +78,7 @@ export function RrhhDashboard() {
                 <Kpi
                   titulo="Puntualidad"
                   valor={r.puntualidad !== null ? pct(r.puntualidad, 0) : '—'}
-                  color={
-                    r.puntualidad === null ? SEMAFORO.neutro : r.puntualidad >= 90 ? SEMAFORO.bien : SEMAFORO.alerta
-                  }
+                  color={r.puntualidad === null ? SEMAFORO.neutro : r.puntualidad >= 90 ? SEMAFORO.bien : SEMAFORO.alerta}
                   icono={<Clock size={15} />}
                   nota="De los que vinieron, los que llegaron a tiempo"
                 />
@@ -104,43 +112,50 @@ export function RrhhDashboard() {
       </FilaKpi>
 
       {(b.cargando || conAsistencia) && (
-        <div className={rejilla(3)}>
+        <div className="anim-escalonado">
           <Marco
-            className="lg:col-span-2"
-            titulo="Asistencia por día"
-            subtitulo="Cómo marcó el personal cada día"
+            titulo="Asistencia de cada persona"
+            subtitulo={
+              fechas.length
+                ? `Un cuadro por día, del ${Number(fechas[0].slice(8, 10))} al ${Number(fechas[fechas.length - 1].slice(8, 10))}: se ve quién falta y qué días`
+                : 'Un cuadro por día'
+            }
             cargando={b.cargando}
             error={b.error}
-            vacio={vacio(marcas === 0)}
-            mensajeVacio="Sin asistencias marcadas en el período"
+            vacio={vacio(!r?.matriz?.length)}
+            mensajeVacio="Sin empleados activos"
             alto={240}
           >
-            <BarChart
-              alto={240}
-              apilado
-              etiquetas={serie.map((d) => diaCorto(d.fecha))}
-              etiquetasLargas={serie.map((d) => diaLargo(d.fecha))}
-              series={[
-                {
-                  id: 'pre',
-                  nombre: 'Presentes',
-                  color: COLOR_ESTADO.Presente,
-                  valores: serie.map((d) => d.presentes),
-                },
-                {
-                  id: 'tar',
-                  nombre: 'Tardanzas',
-                  color: COLOR_ESTADO.Tardanza,
-                  valores: serie.map((d) => d.tardanzas),
-                },
-                { id: 'fal', nombre: 'Faltas', color: COLOR_ESTADO.Falta, valores: serie.map((d) => d.faltas) },
-                { id: 'per', nombre: 'Permisos', color: COLOR_ESTADO.Permiso, valores: serie.map((d) => d.permisos) },
-              ]}
-              formato={entero}
-              formatoEje={entero}
+            <MatrizEstados
+              columnas={fechas}
+              filas={(r?.matriz ?? []).map((f) => ({ nombre: f.empleado, celdas: f.marcas }))}
+              estados={ESTADOS_MATRIZ}
             />
           </Marco>
+        </div>
+      )}
 
+      <div className={rejilla(3)}>
+        {(b.cargando || conPlanilla) && (
+          <Marco
+            className="lg:col-span-2"
+            titulo="Del sueldo al neto"
+            subtitulo="Las planillas del período: lo que se suma y lo que se descuenta"
+            cargando={b.cargando}
+            error={b.error}
+            vacio={vacio(!cascada.some((p) => p.valor !== 0))}
+            mensajeVacio="Sin planillas en el período"
+            alto={240}
+          >
+            <Cascada
+              alto={240}
+              formato={(n) => moneda(n)}
+              pasos={cascada.map((p, i) => ({ nombre: p.nombre, valor: p.valor, tipo: TIPO_PASO[i] ?? 'resta' }))}
+            />
+          </Marco>
+        )}
+
+        {(b.cargando || conAsistencia) && (
           <Marco
             titulo="Marcas del período"
             subtitulo="Presentes, tardanzas, faltas y permisos"
@@ -158,35 +173,10 @@ export function RrhhDashboard() {
               centro={{ titulo: 'Marcas', valor: entero(marcas) }}
             />
           </Marco>
-        </div>
-      )}
-
-      <div className={rejilla(3)}>
-        {(b.cargando || conPlanilla) && (
-          <Marco
-            titulo="Planilla por semana"
-            subtitulo={
-              semanas.some((s) => s.cantidad === 0)
-                ? 'En ámbar, las semanas que faltan pagar'
-                : 'Neto pagado cada semana'
-            }
-            cargando={b.cargando}
-            error={b.error}
-            vacio={vacio(!semanas.length)}
-            mensajeVacio="Sin planillas en el período"
-            alto={220}
-          >
-            <BarChart
-              alto={220}
-              etiquetas={semanas.map((s) => s.nombre)}
-              etiquetasLargas={semanas.map((s) => `Semana del ${s.nombre}${s.cantidad ? '' : ' (sin pagar)'}`)}
-              series={[{ id: 'neto', nombre: 'Neto', color: PALETA[4], valores: semanas.map((s) => s.valor) }]}
-              colorDe={(_, i) => (semanas[i]?.cantidad ? PALETA[4] : SEMAFORO.alerta)}
-              formato={moneda}
-            />
-          </Marco>
         )}
+      </div>
 
+      <div className={rejilla(2)}>
         {(b.cargando || conAsistencia) && (
           <Marco
             titulo="Faltas y tardanzas"
@@ -195,14 +185,10 @@ export function RrhhDashboard() {
             error={b.error}
             vacio={vacio(!r?.incidencias?.length)}
             mensajeVacio="Nadie faltó ni llegó tarde"
-            alto={220}
+            alto={200}
           >
             <HBarChart
-              items={(r?.incidencias ?? []).map((x) => ({
-                nombre: x.nombre,
-                valor: x.valor,
-                detalle: `${x.cantidad} F`,
-              }))}
+              items={(r?.incidencias ?? []).map((x) => ({ nombre: x.nombre, valor: x.valor, detalle: `${x.cantidad} F` }))}
               formato={entero}
               unColor={SEMAFORO.alerta}
             />
@@ -215,7 +201,7 @@ export function RrhhDashboard() {
           cargando={b.cargando}
           error={b.error}
           vacio={vacio(!r?.porArea.length)}
-          alto={220}
+          alto={200}
         >
           <HBarChart items={(r?.porArea ?? []).map((x) => ({ nombre: x.nombre, valor: x.valor }))} formato={entero} />
         </Marco>
