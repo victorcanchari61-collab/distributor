@@ -42,7 +42,7 @@ export function ListaPendientes({ items }: { items: Pendiente[] }) {
               {hecho ? <CheckCircle2 size={15} /> : p.icono}
             </span>
             <span className="min-w-0 flex-1">
-              <span className={cn('block truncate text-sm', hecho ? 'text-ink-soft' : 'text-ink')}>
+              <span className={cn('block text-[13px] leading-snug', hecho ? 'text-ink-soft' : 'text-ink')}>
                 <span className="font-bold tabular-nums" style={{ color: hecho ? undefined : color }}>
                   {p.cantidad.toLocaleString('es-PE')}
                 </span>{' '}
@@ -50,7 +50,9 @@ export function ListaPendientes({ items }: { items: Pendiente[] }) {
               </span>
               {p.detalle && !hecho && <span className="block truncate text-[11px] text-ink-soft">{p.detalle}</span>}
             </span>
-            {puedeIr && <ChevronRight size={15} className="shrink-0 text-ink-soft transition group-hover:translate-x-0.5" />}
+            {puedeIr && (
+              <ChevronRight size={15} className="shrink-0 text-ink-soft transition group-hover:translate-x-0.5" />
+            )}
           </>
         )
 

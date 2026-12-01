@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { cn } from '../ui/cn'
-import { PALETA, SEMAFORO, compacto, diaCorto, diaLargo, useAncho } from './util'
+import { PALETA, SEMAFORO, colorMeta, compacto, diaCorto, diaLargo, useAncho } from './util'
 
 /*
  * Formatos de tablero que no son barras ni donas: calendario de calor, matriz de estados, cascada, mosaico y barras de
@@ -15,10 +15,6 @@ function diaSemana(iso: string): number {
   return (new Date(y, m - 1, d).getDay() + 6) % 7
 }
 
-/** Semáforo de una meta: verde si la alcanza, ámbar si va por más de la mitad, rojo si no. */
-export const colorMeta = (valor: number, meta: number) =>
-  valor >= meta ? SEMAFORO.bien : valor >= meta * 0.6 ? SEMAFORO.alerta : SEMAFORO.mal
-
 // ------------------------------------------------------- Calendario de calor
 
 export interface DiaCalor {
@@ -30,8 +26,8 @@ export interface DiaCalor {
 }
 
 /**
- * Un cuadro por día, en semanas (columnas) de lunes a domingo (filas), como un calendario. Sirve para ver de un vistazo
- * qué días fallan: el color sale de `colorDe` o, si no se da, de la intensidad sobre el máximo.
+ * Un cuadro por día, como una hoja de calendario: los días de la semana en columnas y las semanas en filas. Sirve para
+ * ver de un vistazo qué días fallan. El color sale de `colorDe` o, si no se da, de la intensidad sobre el máximo.
  */
 export function CalendarioCalor({
   dias,
@@ -49,56 +45,50 @@ export function CalendarioCalor({
   const pintar = (v: number) =>
     colorDe ? colorDe(v) : `color-mix(in srgb, ${color} ${Math.round(12 + (88 * v) / maximo)}%, white)`
 
-  // Las semanas: el primer día cae en su fila y los huecos antes de él quedan vacíos.
+  // El primer día cae en su columna y los huecos antes de él quedan vacíos.
   const desfase = dias.length ? diaSemana(dias[0].fecha) : 0
   const celdas: (DiaCalor | null)[] = [...Array(desfase).fill(null), ...dias]
   const semanas = Math.max(1, Math.ceil(celdas.length / 7))
   // Domingo solo si alguno tiene dato: la mayoría no trabaja ese día.
   const conDomingo = dias.some((d) => diaSemana(d.fecha) === 6 && d.valor !== null)
-  const filas = conDomingo ? 7 : 6
+  const columnas = conDomingo ? 7 : 6
+  // Con pocas semanas, cuadros altos con el número del día; con muchas, tiras finas para que quepa el trimestre.
+  const alto = semanas <= 6 ? 30 : semanas <= 9 ? 22 : 13
+  const conNumero = alto >= 22
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div
-        className="grid w-full gap-1"
-        style={{
-          gridTemplateColumns: `2rem repeat(${semanas}, minmax(0, 1fr))`,
-          maxWidth: `calc(2rem + ${semanas} * 2.6rem)`,
-        }}
-      >
-        <span />
-        {Array.from({ length: semanas }, (_, s) => {
-          const primero = celdas.slice(s * 7, s * 7 + 7).find(Boolean)
-          return (
-            <span key={s} className="truncate text-center text-[10px] text-ink-soft">
-              {primero && (s === 0 || semanas <= 8 || s % 2 === 0) ? diaCorto(primero.fecha) : ''}
-            </span>
-          )
-        })}
-
-        {Array.from({ length: filas }, (_, f) => (
-          <div key={f} className="contents">
-            <span className="self-center text-[10px] text-ink-soft">{f % 2 === 0 ? DIAS_CORTOS[f] : ''}</span>
-            {Array.from({ length: semanas }, (_, s) => {
-              const d = celdas[s * 7 + f]
-              if (!d) return <span key={s} />
-              return (
-                <span
-                  key={s}
-                  title={`${diaLargo(d.fecha)}${d.detalle ? ` · ${d.detalle}` : ''}`}
-                  className={cn(
-                    'anim-celda aspect-square rounded-[5px] ring-1 ring-black/5 transition-transform hover:scale-110',
-                    d.valor === null && 'bg-surface-alt',
-                  )}
-                  style={{
-                    background: d.valor === null ? undefined : pintar(d.valor),
-                    animationDelay: `${Math.min((s * filas + f) * 12, 600)}ms`,
-                  }}
-                />
-              )
-            })}
-          </div>
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${columnas}, minmax(0, 1fr))` }}>
+        {DIAS_CORTOS.slice(0, columnas).map((d) => (
+          <span key={d} className="text-center text-[10px] font-semibold text-ink-soft">
+            {d}
+          </span>
         ))}
+
+        {Array.from({ length: semanas }, (_, s) =>
+          Array.from({ length: columnas }, (_, c) => {
+            const d = celdas[s * 7 + c]
+            if (!d) return <span key={`${s}-${c}`} />
+            const dia = Number(d.fecha.slice(8, 10))
+            return (
+              <span
+                key={`${s}-${c}`}
+                title={`${diaLargo(d.fecha)}${d.detalle ? ` · ${d.detalle}` : ''}`}
+                className={cn(
+                  'anim-celda flex items-start justify-end rounded-[5px] px-1 pt-0.5 text-[10px] leading-none font-semibold tabular-nums ring-1 ring-black/5 transition-transform hover:scale-105',
+                  d.valor === null ? 'bg-surface-alt text-ink-soft' : 'text-white',
+                )}
+                style={{
+                  height: alto,
+                  background: d.valor === null ? undefined : pintar(d.valor),
+                  animationDelay: `${Math.min((s * columnas + c) * 12, 600)}ms`,
+                }}
+              >
+                {conNumero && (dia === 1 ? diaCorto(d.fecha) : dia)}
+              </span>
+            )
+          }),
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-ink-muted">
@@ -220,26 +210,37 @@ export function Cascada({
   formato?: (n: number) => string
   alto?: number
 }) {
-  let corriente = 0
-  const barras = pasos.map((p) => {
-    const desde = p.tipo === 'total' ? 0 : corriente
-    const hasta = p.tipo === 'total' ? p.valor : p.tipo === 'resta' ? corriente - p.valor : corriente + p.valor
-    corriente = hasta
+  // Dónde termina cada paso: el siguiente arranca ahí.
+  const finales = pasos.reduce<number[]>((acc, p) => {
+    const antes = acc.length ? acc[acc.length - 1] : 0
+    return [...acc, p.tipo === 'total' ? p.valor : p.tipo === 'resta' ? antes - p.valor : antes + p.valor]
+  }, [])
+  const barras = pasos.map((p, i) => {
+    const desde = p.tipo === 'total' ? 0 : i > 0 ? finales[i - 1] : 0
+    const hasta = finales[i]
     return { ...p, bajo: Math.min(desde, hasta), arriba: Math.max(desde, hasta), final: hasta }
   })
   const min = Math.min(0, ...barras.map((b) => b.bajo))
   const max = Math.max(1, ...barras.map((b) => b.arriba))
   const rango = max - min || 1
   const y = (v: number) => ((v - min) / rango) * 100
-  const area = alto - 44
+  // Abajo los nombres; arriba, aire para la cifra de la barra más alta.
+  const area = alto - 64
 
   return (
     <div style={{ height: alto }} className="flex flex-col">
-      <div className="relative flex flex-1 items-stretch gap-2" style={{ height: area }}>
+      <div className="relative mt-5 flex items-stretch gap-2" style={{ height: area }}>
         {/* La línea del cero: con pérdida, lo que queda debajo se lee como negativo. */}
         <span className="absolute inset-x-0 border-t border-dashed border-line" style={{ bottom: `${y(0)}%` }} />
         {barras.map((b, i) => {
-          const color = b.tipo === 'total' ? (b.final < 0 ? SEMAFORO.mal : PALETA[0]) : b.tipo === 'resta' ? SEMAFORO.mal : SEMAFORO.bien
+          const color =
+            b.tipo === 'total'
+              ? b.final < 0
+                ? SEMAFORO.mal
+                : PALETA[0]
+              : b.tipo === 'resta'
+                ? SEMAFORO.mal
+                : SEMAFORO.bien
           return (
             <div key={b.nombre} className="relative min-w-0 flex-1">
               <span
@@ -257,7 +258,7 @@ export function Cascada({
                 className="anim-funde absolute inset-x-0 text-center text-[11px] font-semibold whitespace-nowrap text-ink tabular-nums"
                 style={{ bottom: `calc(${y(b.arriba)}% + 3px)` }}
               >
-                {b.tipo === 'resta' ? '−' : b.tipo === 'suma' ? '+' : ''}
+                {b.tipo === 'resta' || (b.tipo === 'total' && b.final < 0) ? '−' : b.tipo === 'suma' ? '+' : ''}
                 {formato(Math.abs(b.tipo === 'total' ? b.final : b.valor))}
               </span>
             </div>
@@ -266,7 +267,10 @@ export function Cascada({
       </div>
       <div className="mt-2 flex gap-2">
         {barras.map((b) => (
-          <span key={b.nombre} className="line-clamp-2 min-w-0 flex-1 text-center text-[11px] leading-tight text-ink-muted">
+          <span
+            key={b.nombre}
+            className="line-clamp-2 min-w-0 flex-1 text-center text-[11px] leading-tight text-ink-muted"
+          >
             {b.nombre}
           </span>
         ))}
@@ -381,7 +385,9 @@ export function Mosaico({
                   <span className="truncate text-xs leading-tight font-semibold">{it.nombre}</span>
                   <span className="text-sm leading-none font-extrabold tabular-nums">
                     {formato(it.valor)}
-                    <span className="ml-1 text-[10px] font-semibold opacity-80">{Math.round((it.valor / total) * 100)}%</span>
+                    <span className="ml-1 text-[10px] font-semibold opacity-80">
+                      {Math.round((it.valor / total) * 100)}%
+                    </span>
                   </span>
                 </>
               )}
@@ -420,27 +426,34 @@ export function BarrasMeta({
   const pos = (v: number) => `${Math.min(100, Math.max(0, (v / maximo) * 100))}%`
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       {items.map((it, i) => (
-        <div key={it.nombre} className="grid grid-cols-[minmax(5rem,8rem)_1fr_auto] items-center gap-3">
-          <span className="truncate text-xs text-ink-muted" title={it.nombre}>
-            {it.nombre}
-          </span>
-          <span className="relative h-4 rounded-full bg-surface-alt">
+        // Nombre y cifra arriba, la barra debajo a todo el ancho: así se lee igual en una tarjeta angosta.
+        <div key={it.nombre} className="space-y-1">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="truncate text-xs text-ink-muted" title={it.nombre}>
+              {it.nombre}
+            </span>
+            <span className="flex shrink-0 items-baseline gap-1.5">
+              <span className="text-xs font-bold text-ink tabular-nums">{formato(it.valor)}</span>
+              {it.detalle && <span className="text-[10px] text-ink-soft tabular-nums">{it.detalle}</span>}
+            </span>
+          </div>
+          <span className="relative block h-2.5 rounded-full bg-surface-alt">
             <span
-              className="anim-barra-h absolute inset-y-[3px] left-[3px] rounded-full"
+              className="anim-barra-h absolute inset-y-0 left-0 rounded-full"
               style={{
-                width: `calc(${pos(it.valor)} - 6px)`,
+                width: pos(it.valor),
                 minWidth: it.valor > 0 ? 6 : 0,
                 background: colorMeta(it.valor, meta),
                 animationDelay: `${Math.min(i * 60, 480)}ms`,
               }}
             />
-            <span className="absolute -inset-y-1 w-0.5 rounded-full bg-ink/70" style={{ left: pos(meta) }} title={`Meta: ${formato(meta)}`} />
-          </span>
-          <span className="flex items-baseline gap-1.5 text-right">
-            <span className="text-xs font-bold text-ink tabular-nums">{formato(it.valor)}</span>
-            {it.detalle && <span className="text-[10px] text-ink-soft tabular-nums">{it.detalle}</span>}
+            <span
+              className="absolute -inset-y-1 w-0.5 rounded-full bg-ink/70"
+              style={{ left: pos(meta) }}
+              title={`Meta: ${formato(meta)}`}
+            />
           </span>
         </div>
       ))}

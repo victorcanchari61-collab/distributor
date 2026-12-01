@@ -78,7 +78,9 @@ export function RrhhDashboard() {
                 <Kpi
                   titulo="Puntualidad"
                   valor={r.puntualidad !== null ? pct(r.puntualidad, 0) : '—'}
-                  color={r.puntualidad === null ? SEMAFORO.neutro : r.puntualidad >= 90 ? SEMAFORO.bien : SEMAFORO.alerta}
+                  color={
+                    r.puntualidad === null ? SEMAFORO.neutro : r.puntualidad >= 90 ? SEMAFORO.bien : SEMAFORO.alerta
+                  }
                   icono={<Clock size={15} />}
                   nota="De los que vinieron, los que llegaron a tiempo"
                 />
@@ -188,7 +190,11 @@ export function RrhhDashboard() {
             alto={200}
           >
             <HBarChart
-              items={(r?.incidencias ?? []).map((x) => ({ nombre: x.nombre, valor: x.valor, detalle: `${x.cantidad} F` }))}
+              items={(r?.incidencias ?? []).map((x) => ({
+                nombre: x.nombre,
+                valor: x.valor,
+                detalle: `${x.cantidad} F`,
+              }))}
               formato={entero}
               unColor={SEMAFORO.alerta}
             />

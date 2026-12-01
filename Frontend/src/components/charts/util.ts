@@ -6,6 +6,10 @@ export const PALETA = ['#2563eb', '#0e9f6e', '#f59e0b', '#db2777', '#7c3aed', '#
 /** Lo bueno, lo dudoso y lo malo: los tres semáforos que usan varios gráficos. */
 export const SEMAFORO = { bien: '#0e9f6e', alerta: '#f59e0b', mal: '#dc2626', neutro: '#94a3b8' }
 
+/** Semáforo de una meta: verde si la alcanza, ámbar si va por más de la mitad, rojo si no. */
+export const colorMeta = (valor: number, meta: number) =>
+  valor >= meta ? SEMAFORO.bien : valor >= meta * 0.6 ? SEMAFORO.alerta : SEMAFORO.mal
+
 export const TINTA = '#0f172a'
 export const TINTA_SUAVE = '#94a3b8'
 export const LINEA = '#e2e8f0'

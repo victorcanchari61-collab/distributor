@@ -1,10 +1,26 @@
-import { CircleDollarSign, Contact, LayoutGrid, MapPinOff, Package, Truck } from 'lucide-react'
-import { BarChart, HBarChart, Kpi, Marco, PALETA, SEMAFORO, pct } from '../../components/charts'
+import {
+  CalendarX,
+  CircleDollarSign,
+  ClipboardCheck,
+  Contact,
+  ImageOff,
+  LayoutGrid,
+  MapPinOff,
+  Package,
+  PhoneOff,
+  Truck,
+} from 'lucide-react'
+import { BarChart, BarrasMeta, HBarChart, Kpi, Marco, Mosaico, PALETA, SEMAFORO, pct } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
 import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { ListaPendientes } from './ListaPendientes'
+import type { Pendiente } from './ListaPendientes'
 
 const entero = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 0 })
 const plural = (n: number, uno: string, varios: string) => `${entero(n)} ${n === 1 ? uno : varios}`
+
+/** Una ficha "completa" tiene el dato en 9 de cada 10 clientes. */
+const META_FICHA = 90
 
 /** El estado del padrón: cuántos clientes, productos y proveedores hay y qué tan completas están sus fichas. */
 export function MaestrosDashboard() {
@@ -13,6 +29,60 @@ export function MaestrosDashboard() {
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
   const conProductos = r?.productosActivos != null
+
+  const dato = (nombre: string) => r?.completitud.find((c) => c.nombre === nombre)
+  const promedioFicha = r?.completitud.length
+    ? r.completitud.reduce((s, c) => s + c.valor, 0) / r.completitud.length
+    : null
+
+  const pendientes: Pendiente[] = r
+    ? [
+        ...(conProductos
+          ? [
+              {
+                icono: <CircleDollarSign size={15} />,
+                cantidad: r.productosSinPrecio ?? 0,
+                texto: 'productos sin precio',
+                detalle: 'Sin lista ni precio de referencia: no se pueden vender',
+                tono: 'mal' as const,
+                destino: 'fact.precios',
+              },
+              {
+                icono: <ImageOff size={15} />,
+                cantidad: r.productosSinFoto ?? 0,
+                texto: 'productos sin foto',
+                detalle: 'Salen sin imagen en el catálogo',
+                tono: 'alerta' as const,
+                destino: 'maestros.productos',
+              },
+            ]
+          : []),
+        {
+          icono: <MapPinOff size={15} />,
+          cantidad: r.clientesSinRuta,
+          texto: 'clientes sin ruta',
+          detalle: 'Nadie los visita',
+          tono: 'mal',
+          destino: 'maestros.clientes',
+        },
+        {
+          icono: <CalendarX size={15} />,
+          cantidad: r.clientesActivos - (dato('Con día de visita')?.cantidad ?? r.clientesActivos),
+          texto: 'clientes sin día de visita',
+          detalle: 'No aparecen en la lista de visitas',
+          tono: 'alerta',
+          destino: 'maestros.clientes',
+        },
+        {
+          icono: <PhoneOff size={15} />,
+          cantidad: r.clientesActivos - (dato('Con teléfono')?.cantidad ?? r.clientesActivos),
+          texto: 'clientes sin teléfono',
+          detalle: 'No se les puede mandar el comprobante por WhatsApp',
+          tono: 'alerta',
+          destino: 'maestros.clientes',
+        },
+      ]
+    : []
 
   return (
     <div className="space-y-5">
@@ -37,38 +107,30 @@ export function MaestrosDashboard() {
               icono={<Contact size={15} />}
               nota={`${plural(r.clientesNuevos, 'nuevo', 'nuevos')} en el período`}
             />
-            <Kpi
-              titulo="Clientes sin ruta"
-              valor={entero(r.clientesSinRuta)}
-              color={r.clientesSinRuta > 0 ? SEMAFORO.alerta : SEMAFORO.bien}
-              icono={<MapPinOff size={15} />}
-              nota="No aparecen en las visitas"
-            />
-            {conProductos ? (
-              <>
-                <Kpi
-                  titulo="Productos activos"
-                  valor={entero(r.productosActivos ?? 0)}
-                  color={PALETA[4]}
-                  icono={<Package size={15} />}
-                  nota={`${plural(r.presentaciones ?? 0, 'presentación', 'presentaciones')}`}
-                />
-                <Kpi
-                  titulo="Productos sin precio"
-                  valor={entero(r.productosSinPrecio ?? 0)}
-                  color={(r.productosSinPrecio ?? 0) > 0 ? SEMAFORO.mal : SEMAFORO.bien}
-                  icono={<CircleDollarSign size={15} />}
-                  nota="Sin lista ni precio de referencia"
-                />
-              </>
-            ) : (
+            {conProductos && (
               <Kpi
-                titulo="Clientes desactivados"
-                valor={entero(r.clientesInactivos)}
-                color={SEMAFORO.neutro}
-                icono={<Contact size={15} />}
+                titulo="Productos activos"
+                valor={entero(r.productosActivos ?? 0)}
+                color={PALETA[4]}
+                icono={<Package size={15} />}
+                nota={plural(r.presentaciones ?? 0, 'presentación', 'presentaciones')}
               />
             )}
+            {r.proveedoresActivos != null && (
+              <Kpi
+                titulo="Proveedores activos"
+                valor={entero(r.proveedoresActivos)}
+                color={PALETA[5]}
+                icono={<Truck size={15} />}
+              />
+            )}
+            <Kpi
+              titulo="Fichas completas"
+              valor={promedioFicha !== null ? pct(promedioFicha, 0) : '—'}
+              color={promedioFicha !== null && promedioFicha >= META_FICHA ? SEMAFORO.bien : SEMAFORO.alerta}
+              icono={<ClipboardCheck size={15} />}
+              nota="Promedio de los datos de cada cliente"
+            />
           </>
         )}
       </FilaKpi>
@@ -100,43 +162,33 @@ export function MaestrosDashboard() {
         </Marco>
 
         <Marco
-          titulo="Fichas completas"
-          subtitulo="Qué parte de los clientes activos tiene cada dato"
+          titulo="Por atender"
+          subtitulo="Lo que falta en los maestros"
           cargando={b.cargando}
           error={b.error}
-          vacio={vacio(!r?.clientesActivos)}
           alto={240}
         >
-          <HBarChart
-            maximo={100}
-            formato={(n) => pct(n, 0)}
-            items={(r?.completitud ?? []).map((c) => ({
-              nombre: c.nombre,
-              valor: c.valor,
-              detalle: entero(c.cantidad),
-              color: c.valor >= 90 ? SEMAFORO.bien : c.valor >= 60 ? SEMAFORO.alerta : SEMAFORO.mal,
-            }))}
-          />
+          <ListaPendientes items={pendientes} />
         </Marco>
       </div>
 
       <div className={rejilla(2)}>
         <Marco
           titulo="Clientes por ruta"
-          subtitulo={
-            r && r.clientesSinRuta > 0
-              ? `${plural(r.clientesSinRuta, 'cliente', 'clientes')} sin ruta`
-              : 'Clientes activos de cada ruta'
-          }
+          subtitulo="El tamaño de cada cuadro es la cantidad de clientes activos"
           cargando={b.cargando}
           error={b.error}
           vacio={vacio(!r?.clientesPorRuta.length)}
           alto={230}
         >
-          <HBarChart
-            items={(r?.clientesPorRuta ?? []).map((c) => ({ nombre: c.nombre, valor: c.valor }))}
+          <Mosaico
+            alto={230}
             formato={entero}
-            unColor={PALETA[0]}
+            items={(r?.clientesPorRuta ?? []).map((c) => ({
+              nombre: c.nombre === 'Sin ruta' || c.nombre.startsWith('Otros') ? c.nombre : `Ruta ${c.nombre}`,
+              valor: c.valor,
+              color: c.nombre === 'Sin ruta' ? SEMAFORO.neutro : undefined,
+            }))}
           />
         </Marco>
 
@@ -167,47 +219,55 @@ export function MaestrosDashboard() {
         </Marco>
       </div>
 
-      {(b.cargando || conProductos) && (
-        <div className={rejilla(2)}>
-          <Marco
-            titulo="Productos por categoría"
-            subtitulo={
-              r && r.productosSinFoto
-                ? `${plural(r.productosSinFoto, 'producto', 'productos')} sin foto en el catálogo`
-                : undefined
-            }
-            cargando={b.cargando}
-            error={b.error}
-            vacio={vacio(!r?.productosPorCategoria?.length)}
-            alto={230}
-          >
-            <HBarChart
-              items={(r?.productosPorCategoria ?? []).map((c) => ({ nombre: c.nombre, valor: c.valor }))}
-              formato={entero}
-            />
-          </Marco>
+      <div className={rejilla(3)}>
+        <Marco
+          titulo="Fichas de clientes"
+          subtitulo={`Qué parte tiene cada dato, contra la meta de ${META_FICHA}%`}
+          cargando={b.cargando}
+          error={b.error}
+          vacio={vacio(!r?.clientesActivos)}
+          alto={230}
+        >
+          <BarrasMeta
+            meta={META_FICHA}
+            items={(r?.completitud ?? []).map((c) => ({ nombre: c.nombre, valor: c.valor }))}
+          />
+        </Marco>
 
-          <Marco
-            titulo="Productos por marca"
-            subtitulo={
-              r?.proveedoresActivos != null
-                ? `${plural(r.proveedoresActivos, 'proveedor activo', 'proveedores activos')}`
-                : undefined
-            }
-            derecha={<Truck size={15} className="text-ink-soft" />}
-            cargando={b.cargando}
-            error={b.error}
-            vacio={vacio(!r?.productosPorMarca?.length)}
-            alto={230}
-          >
-            <HBarChart
-              items={(r?.productosPorMarca ?? []).map((c) => ({ nombre: c.nombre, valor: c.valor }))}
-              formato={entero}
-              unColor={PALETA[4]}
-            />
-          </Marco>
-        </div>
-      )}
+        {(b.cargando || conProductos) && (
+          <>
+            <Marco
+              titulo="Productos por categoría"
+              subtitulo="Productos activos de cada categoría"
+              cargando={b.cargando}
+              error={b.error}
+              vacio={vacio(!r?.productosPorCategoria?.length)}
+              alto={230}
+            >
+              <Mosaico
+                alto={230}
+                formato={entero}
+                items={(r?.productosPorCategoria ?? []).map((c) => ({ nombre: c.nombre, valor: c.valor }))}
+              />
+            </Marco>
+
+            <Marco
+              titulo="Productos por marca"
+              subtitulo="Las marcas con más productos"
+              cargando={b.cargando}
+              error={b.error}
+              vacio={vacio(!r?.productosPorMarca?.length)}
+              alto={230}
+            >
+              <HBarChart
+                items={(r?.productosPorMarca ?? []).map((c) => ({ nombre: c.nombre, valor: c.valor }))}
+                formato={entero}
+                unColor={PALETA[4]}
+              />
+            </Marco>
+          </>
+        )}
+      </div>
     </div>
   )
 }
