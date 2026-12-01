@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import type { InputHTMLAttributes, ReactNode } from 'react'
 import { cn } from './cn'
+import { iconoDeCampo } from './iconoCampo'
 
 /**
  * Campo de texto del sistema.
@@ -62,6 +63,10 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
   /** Contenido a la derecha de la etiqueta (por ejemplo un enlace de ayuda). */
   hint?: ReactNode
   error?: string
+  /**
+   * El ícono de la izquierda. Sin pasarlo, un campo con etiqueta lleva uno según lo que dice su etiqueta (ver
+   * iconoDeCampo); `null` lo quita.
+   */
   icon?: ReactNode
   /** Muestra el boton ver/ocultar cuando type="password". */
   revealable?: boolean
@@ -88,6 +93,9 @@ export function Input({
   const inputId = id ?? autoId
   const [visible, setVisible] = useState(false)
   const resolvedType = revealable && type === 'password' && visible ? 'text' : type
+  // Los campos de formulario (con etiqueta) llevan su ícono aunque la pantalla no lo pase. Los sueltos sin etiqueta
+  // (una cantidad dentro de una tabla, por ejemplo) no: ahí el ancho no alcanza y el ícono no dice nada.
+  const icono = icon === undefined && label ? iconoDeCampo(label, type, size) : icon
 
   return (
     <div className={cn('w-full', className)}>
@@ -116,7 +124,7 @@ export function Input({
           buscador && !error ? claseBuscador() : claseCampo(Boolean(error)),
         )}
       >
-        {icon && <span className="shrink-0 text-[rgb(var(--sys-rgb))]">{icon}</span>}
+        {icono && <span className="shrink-0 text-[rgb(var(--sys-rgb))]">{icono}</span>}
         <input
           id={inputId}
           type={resolvedType}

@@ -3,6 +3,7 @@ import type { ReactNode, SelectHTMLAttributes } from 'react'
 import { FIELD_HEIGHT, claseCampo } from './Input'
 import type { FieldSize } from './Input'
 import { cn } from './cn'
+import { iconoDeCampo } from './iconoCampo'
 
 export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   label?: string
@@ -49,19 +50,28 @@ export function Select({
         </div>
       )}
 
-      <select
-        id={id}
-        aria-invalid={Boolean(error)}
-        className={cn(
-          'w-full cursor-pointer rounded-field px-3 text-ink outline-none',
-          claseCampo(Boolean(error), 'propio'),
-          FIELD_HEIGHT[size],
-          size === 'sm' ? 'text-[13px]' : 'text-sm',
+      {/* Con etiqueta lleva su ícono, como Input y Desplegable: encima del select y sin recibir clics. */}
+      <div className="relative">
+        {label && (
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[rgb(var(--sys-rgb))]">
+            {iconoDeCampo(label, undefined, size)}
+          </span>
         )}
-        {...rest}
-      >
-        {children}
-      </select>
+        <select
+          id={id}
+          aria-invalid={Boolean(error)}
+          className={cn(
+            'w-full cursor-pointer rounded-field pr-3 text-ink outline-none',
+            label ? 'pl-9' : 'pl-3',
+            claseCampo(Boolean(error), 'propio'),
+            FIELD_HEIGHT[size],
+            size === 'sm' ? 'text-[13px]' : 'text-sm',
+          )}
+          {...rest}
+        >
+          {children}
+        </select>
+      </div>
 
       {error && <p className="mt-1.5 text-xs text-red-600">{error}</p>}
     </div>

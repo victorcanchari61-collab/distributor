@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ListaDesplegable } from './ListaDesplegable'
 import { cn } from './cn'
+import { iconoDeCampo } from './iconoCampo'
 import type { FieldSize } from './Input'
 
 export interface OpcionDesplegable {
@@ -29,6 +30,8 @@ export interface DesplegableProps {
   /** Alto del campo, igual que en un Input. En una celda de tabla, 'sm'. */
   size?: FieldSize
   className?: string
+  /** El ícono de la izquierda. Sin pasarlo, uno según la etiqueta (como en Input); `null` lo quita. */
+  icono?: ReactNode
 }
 
 /**
@@ -51,6 +54,7 @@ export function Desplegable({
   disabled,
   size = 'md',
   className,
+  icono,
 }: DesplegableProps) {
   const elegida = options.find((o) => o.value === value)
 
@@ -73,6 +77,13 @@ export function Desplegable({
       <ListaDesplegable
         variante="campo"
         size={size}
+        icono={
+          icono === undefined && label ? (
+            <span className="shrink-0 text-[rgb(var(--sys-rgb))]">{iconoDeCampo(label, undefined, size)}</span>
+          ) : (
+            (icono ?? undefined)
+          )
+        }
         resumen={elegida?.label ?? placeholder}
         seleccionado={value}
         deshabilitado={disabled}
