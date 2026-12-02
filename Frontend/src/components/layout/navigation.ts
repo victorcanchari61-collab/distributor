@@ -272,6 +272,7 @@ export const NAV_GROUPS: NavGroup[] = [
     sys: 'config',
     icon: Settings,
     items: [
+      { id: 'dashboard.config', label: 'Resumen', icon: LayoutDashboard },
       { id: 'config.usuarios', label: 'Usuarios', icon: UserCog },
       { id: 'config.roles', label: 'Roles', icon: IdCard },
       { id: 'config.accesos', label: 'Accesos', icon: ShieldCheck },

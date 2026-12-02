@@ -20,4 +20,7 @@ public interface IDashboardModulosService
 
     /// <summary>Personal, asistencia, planillas pagadas y adelantos por descontar.</summary>
     Task<DashboardRrhhResponse> RrhhAsync(DateTime? desde, DateTime? hasta);
+
+    /// <summary>Usuarios y roles, permisos pedidos o sueltos, y quién cambia qué (auditoría).</summary>
+    Task<DashboardConfigResponse> ConfigAsync(DateTime? desde, DateTime? hasta);
 }

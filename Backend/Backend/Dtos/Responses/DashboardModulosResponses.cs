@@ -185,3 +185,38 @@ public class DashboardRrhhResponse
     public decimal? AdelantosPendientes { get; set; }
     public int? EmpleadosConAdelanto { get; set; }
 }
+
+// ------------------------------------------------------------ Configuración
+
+public class DashDiaCambios
+{
+    public DateTime Fecha { get; set; }
+    public int Cambios { get; set; }
+}
+
+public class DashboardConfigResponse
+{
+    public DateTime Desde { get; set; }
+    public DateTime Hasta { get; set; }
+
+    public int UsuariosActivos { get; set; }
+    public int UsuariosInactivos { get; set; }
+    public int Roles { get; set; }
+    public List<DashItem> UsuariosPorRol { get; set; } = [];
+
+    /// <summary>Lo de permisos. Null si quien mira no puede ver Accesos.</summary>
+    public int? SolicitudesPendientes { get; set; }
+    public int? SolicitudesAprobadas { get; set; }
+    public int? SolicitudesRechazadas { get; set; }
+
+    /// <summary>Permisos dados a una persona suelta (no por su rol) que todavía sirven.</summary>
+    public int? PermisosSueltos { get; set; }
+
+    /// <summary>Lo de auditoría. Null si quien mira no puede ver Auditoría.</summary>
+    public int? Cambios { get; set; }
+    public int? Eliminaciones { get; set; }
+    public List<DashDiaCambios>? CambiosPorDia { get; set; }
+    public List<DashItem>? PorAccion { get; set; }
+    public List<DashItem>? PorEntidad { get; set; }
+    public List<DashItem>? PorUsuario { get; set; }
+}

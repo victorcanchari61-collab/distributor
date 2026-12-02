@@ -115,6 +115,7 @@ public static class CatalogoPermisos
             ["dashboard.visitas"] = [Accion.Ver],
             ["dashboard.crm"] = [Accion.Ver],
             ["dashboard.rrhh"] = [Accion.Ver],
+            ["dashboard.config"] = [Accion.Ver],
 
             // --- CRM ---
             // Gestión y seguimiento: la ficha de un cliente y los contactos que se le hacen (llamadas, visitas,

@@ -597,4 +597,97 @@ public class DashboardModulosService : IDashboardModulosService
 
         return respuesta;
     }
+
+    // ------------------------------------------------------------ Configuración
+
+    /// <summary>"NotaVenta" → "Nota venta": el nombre de la tabla tal como se lee.</summary>
+    private static string Legible(string entidad)
+    {
+        var conEspacios = System.Text.RegularExpressions.Regex.Replace(entidad, "(?<=[a-záéíóú])(?=[A-Z])", " ");
+        return conEspacios.Length > 1 ? conEspacios[..1] + conEspacios[1..].ToLowerInvariant() : conEspacios;
+    }
+
+    public async Task<DashboardConfigResponse> ConfigAsync(DateTime? desde, DateTime? hasta)
+    {
+        var (primero, ultimo) = Rango(desde, hasta);
+        var inicioUtc = Zona.AUtc(primero);
+        var finUtc = Zona.AUtc(ultimo.AddDays(1));
+
+        var usuarios = await _context.Usuarios.AsNoTracking()
+            .Select(u => new { u.Activo, Rol = u.Rol != null ? u.Rol.Nombre : "Sin rol" })
+            .ToListAsync();
+
+        var respuesta = new DashboardConfigResponse
+        {
+            Desde = primero,
+            Hasta = ultimo,
+            UsuariosActivos = usuarios.Count(u => u.Activo),
+            UsuariosInactivos = usuarios.Count(u => !u.Activo),
+            Roles = await _context.Roles.CountAsync(r => r.Activo),
+            UsuariosPorRol = usuarios
+                .Where(u => u.Activo)
+                .GroupBy(u => u.Rol)
+                .Select(g => new DashItem { Nombre = g.Key, Valor = g.Count(), Cantidad = g.Count() })
+                .OrderByDescending(i => i.Valor)
+                .ToList(),
+        };
+
+        if (await PuedeVerAsync("config.accesos"))
+        {
+            var solicitudes = await _context.SolicitudesPermiso.AsNoTracking()
+                .Where(s => s.Estado == EstadoSolicitud.Pendiente || (s.FechaSolicitud >= inicioUtc && s.FechaSolicitud < finUtc))
+                .Select(s => new { s.Estado, s.FechaSolicitud })
+                .ToListAsync();
+            // Las pendientes, todas (es trabajo por hacer); las resueltas, las pedidas en el período.
+            respuesta.SolicitudesPendientes = solicitudes.Count(s => s.Estado == EstadoSolicitud.Pendiente);
+            respuesta.SolicitudesAprobadas = solicitudes.Count(s => s.Estado == EstadoSolicitud.Aprobada);
+            respuesta.SolicitudesRechazadas = solicitudes.Count(s => s.Estado == EstadoSolicitud.Rechazada);
+
+            var ahora = DateTime.UtcNow;
+            respuesta.PermisosSueltos = (await _context.UsuarioPermisos.AsNoTracking()
+                    .Where(p => !p.Revocado && p.Usuario!.Activo)
+                    .ToListAsync())
+                .Count(p => p.Vigente(ahora));
+        }
+
+        if (await PuedeVerAsync("config.auditoria"))
+        {
+            var cambios = _context.RegistrosAuditoria.AsNoTracking().Where(a => a.Fecha >= inicioUtc && a.Fecha < finUtc);
+
+            var porAccion = await cambios.GroupBy(a => a.Accion).Select(g => new { g.Key, Total = g.Count() }).ToListAsync();
+            var porEntidad = await cambios.GroupBy(a => a.Entidad).Select(g => new { g.Key, Total = g.Count() }).ToListAsync();
+            var porUsuario = await cambios
+                .GroupBy(a => a.Usuario != null ? a.Usuario.Nombre : "Sistema")
+                .Select(g => new { g.Key, Total = g.Count() })
+                .ToListAsync();
+            var fechas = await cambios.Select(a => a.Fecha).ToListAsync();
+
+            var dias = (int)(ultimo - primero).TotalDays + 1;
+            var porDia = fechas.GroupBy(Zona.DiaDe).ToDictionary(g => g.Key, g => g.Count());
+
+            respuesta.Cambios = fechas.Count;
+            respuesta.Eliminaciones = porAccion.FirstOrDefault(a => a.Key == AccionAuditoria.Eliminado)?.Total ?? 0;
+            respuesta.CambiosPorDia = Enumerable.Range(0, dias)
+                .Select(i => primero.AddDays(i))
+                .Select(d => new DashDiaCambios { Fecha = d, Cambios = porDia.GetValueOrDefault(d) })
+                .ToList();
+            respuesta.PorAccion =
+            [
+                .. new[] { (AccionAuditoria.Creado, "Creados"), (AccionAuditoria.Actualizado, "Modificados"), (AccionAuditoria.Eliminado, "Eliminados") }
+                    .Select(x => new DashItem
+                    {
+                        Nombre = x.Item2,
+                        Valor = porAccion.FirstOrDefault(a => a.Key == x.Item1)?.Total ?? 0,
+                    }),
+            ];
+            respuesta.PorEntidad = ConOtros(porEntidad.Select(e => new DashItem { Nombre = Legible(e.Key), Valor = e.Total, Cantidad = e.Total }));
+            respuesta.PorUsuario = porUsuario
+                .OrderByDescending(u => u.Total)
+                .Take(TopBarras)
+                .Select(u => new DashItem { Nombre = u.Key, Valor = u.Total, Cantidad = u.Total })
+                .ToList();
+        }
+
+        return respuesta;
+    }
 }

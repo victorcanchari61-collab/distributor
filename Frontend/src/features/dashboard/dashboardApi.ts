@@ -388,6 +388,26 @@ export interface DashboardRrhh {
   empleadosConAdelanto: number | null
 }
 
+export interface DashboardConfig {
+  desde: string
+  hasta: string
+  usuariosActivos: number
+  usuariosInactivos: number
+  roles: number
+  usuariosPorRol: DashItem[]
+  solicitudesPendientes: number | null
+  solicitudesAprobadas: number | null
+  solicitudesRechazadas: number | null
+  /** Permisos dados a una persona suelta (no por su rol) que todavía sirven. */
+  permisosSueltos: number | null
+  cambios: number | null
+  eliminaciones: number | null
+  cambiosPorDia: { fecha: string; cambios: number }[] | null
+  porAccion: DashItem[] | null
+  porEntidad: DashItem[] | null
+  porUsuario: DashItem[] | null
+}
+
 const queryReporte = (c: ConsultaReporte) => {
   const q = new URLSearchParams()
   for (const [k, v] of Object.entries({ desde: c.desde, hasta: c.hasta, vista: c.vista, buscar: c.buscar }))
@@ -410,6 +430,7 @@ export const dashboardApi = {
   visitas: (desde: string, hasta: string) => api.get<DashboardVisitas>(`/dashboard/visitas${rango(desde, hasta)}`),
   crm: (desde: string, hasta: string) => api.get<DashboardCrm>(`/dashboard/crm${rango(desde, hasta)}`),
   rrhh: (desde: string, hasta: string) => api.get<DashboardRrhh>(`/dashboard/rrhh${rango(desde, hasta)}`),
+  config: (desde: string, hasta: string) => api.get<DashboardConfig>(`/dashboard/config${rango(desde, hasta)}`),
 
   reporte: (tablero: Tablero, c: ConsultaReporte) =>
     api.get<Reporte>(`/dashboard/${tablero}/reporte${queryReporte(c)}`),

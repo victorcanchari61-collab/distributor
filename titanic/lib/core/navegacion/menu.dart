@@ -543,6 +543,13 @@ const menuGrupos = <MenuGrupo>[
     icono: Icons.settings_outlined,
     items: [
       MenuItem(
+        id: 'dashboard.config',
+        // El tablero del módulo: por ahora solo en el panel web.
+        pendiente: true,
+        titulo: 'Resumen',
+        icono: Icons.dashboard_outlined,
+      ),
+      MenuItem(
         id: 'config.usuarios',
         pendiente: false,
         titulo: 'Usuarios',

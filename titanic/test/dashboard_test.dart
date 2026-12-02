@@ -947,6 +947,7 @@ void main() {
       expect(primero['dms']!.id, 'dashboard.visitas');
       expect(primero['crm']!.id, 'dashboard.crm');
       expect(primero['rrhh']!.id, 'dashboard.rrhh');
+      expect(primero['config']!.id, 'dashboard.config');
       for (final id in [
         'compras',
         'inv',
@@ -954,6 +955,7 @@ void main() {
         'finanzas',
         'tms',
         'maestros',
+        'config',
         'dms',
         'crm',
         'rrhh',
@@ -966,12 +968,13 @@ void main() {
           .expand((g) => g.items)
           .where((i) => i.id.startsWith('dashboard.'))
           .toList();
-      expect(tableros, hasLength(12));
+      expect(tableros, hasLength(13));
       const soloWeb = {
         'dashboard.maestros',
         'dashboard.visitas',
         'dashboard.crm',
         'dashboard.rrhh',
+        'dashboard.config',
       };
       expect(
         tableros.where((i) => i.pendiente).map((i) => i.id).toSet(),

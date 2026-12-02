@@ -151,6 +151,11 @@ public class DashboardController : ControllerBase
     public async Task<IActionResult> Rrhh([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>
         Ok(await _modulos.RrhhAsync(desde, hasta));
 
+    [HttpGet("config")]
+    [Permiso("dashboard.config", Accion.Ver)]
+    public async Task<IActionResult> Config([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>
+        Ok(await _modulos.ConfigAsync(desde, hasta));
+
     [HttpGet("reparto")]
     [Permiso("dashboard.reparto", Accion.Ver)]
     public async Task<IActionResult> Reparto([FromQuery] DateTime? desde, [FromQuery] DateTime? hasta) =>

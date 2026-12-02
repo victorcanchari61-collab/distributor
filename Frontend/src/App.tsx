@@ -50,6 +50,7 @@ const VIEWS: Record<string, ComponentType> = {
   'dashboard.visitas': pantalla(() => import('./features/dashboard'), 'VisitasDashboard'),
   'dashboard.crm': pantalla(() => import('./features/dashboard'), 'CrmDashboard'),
   'dashboard.rrhh': pantalla(() => import('./features/dashboard'), 'RrhhDashboard'),
+  'dashboard.config': pantalla(() => import('./features/dashboard'), 'ConfigDashboard'),
   'fact.facturas': pantalla(() => import('./features/facturacion'), 'FacturasPage'),
   'fact.boletas': pantalla(() => import('./features/facturacion'), 'BoletasPage'),
   'fact.notascredito': pantalla(() => import('./features/facturacion'), 'NotasCreditoPage'),
