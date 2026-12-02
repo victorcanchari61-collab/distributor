@@ -1,13 +1,14 @@
 import { Boxes, CalendarX, PackageOpen, Snowflake } from 'lucide-react'
 import { BarChart, DonutChart, HBarChart, Kpi, Marco, PALETA, SEMAFORO, compacto, moneda } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { COLOR_SALUD, COLOR_VENCE, FilaKpi, rejilla, semaforoCobertura, useBloque, useTablero } from './comun'
+import { COLOR_SALUD, COLOR_VENCE, FilaKpi, rejilla, semaforoCobertura, useBloque, useEnVivo, useTablero } from './comun'
 import type { Tablero } from './comun'
 import { ReporteTablero } from './ReporteTablero'
 
 /** Qué se acaba, qué está parado y qué vence: una foto de hoy, sin rango de fechas. */
 export function InventarioDashboard() {
   const t = useTablero()
+  useEnVivo(t, ['stock', 'kardex', 'productos', 'ajustes', 'transferencias'])
   return (
     <ReporteTablero
       tablero="inventario"
@@ -22,7 +23,7 @@ export function InventarioDashboard() {
 }
 
 function GraficosInventario({ t }: { t: Tablero }) {
-  const b = useBloque(() => dashboardApi.inventario(), [t.version])
+  const b = useBloque(() => dashboardApi.inventario(), [t.version], t.pulso)
   const i = b.datos
 
   const criticos = (i?.cobertura ?? []).filter((c) => c.dias < 7).length

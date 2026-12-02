@@ -135,7 +135,7 @@ export function ReporteTablero({
 
   // Por contenido y no por objeto: la tabla avisa en cada tecla del buscador, y eso no recarga.
   const clave = JSON.stringify(base)
-  const b = useBloque<Reporte>(() => dashboardApi.reporte(tablero, { ...base, vista }), [tablero, vista, clave, t.version])
+  const b = useBloque<Reporte>(() => dashboardApi.reporte(tablero, { ...base, vista }), [tablero, vista, clave, t.version], t.pulso)
   const r = b.datos
 
   const consulta = useMemo<ConsultaReporte>(

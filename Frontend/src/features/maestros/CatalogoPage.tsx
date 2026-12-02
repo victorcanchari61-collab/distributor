@@ -10,7 +10,7 @@ import { useCatalogo } from './useCatalogo'
  */
 export function CatalogoPage() {
   const toast = useToast()
-  const { datos, cargando, error } = useCatalogo()
+  const { datos, cargando, error } = useCatalogo(true)
 
   // El enlace se arma con el origen actual: en producción el panel y el API comparten dominio.
   const enlace = `${window.location.origin}${RUTA_CATALOGO_PUBLICO}`

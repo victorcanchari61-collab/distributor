@@ -11,10 +11,12 @@ namespace Backend.Service.Implementacion;
 public class AuditoriaService : IAuditoriaService
 {
     private readonly IAuditoriaRepository _repository;
+    private readonly INotificador _notificador;
 
-    public AuditoriaService(IAuditoriaRepository repository)
+    public AuditoriaService(IAuditoriaRepository repository, INotificador notificador)
     {
         _repository = repository;
+        _notificador = notificador;
     }
 
     public async Task<IEnumerable<AuditoriaResponse>> GetAsync(
@@ -60,6 +62,7 @@ public class AuditoriaService : IAuditoriaService
             ValoresAnteriores = JsonSerializer.Serialize(valores),
         });
 
+        await _notificador.AvisarAsync("auditoria", "depurada", new { eliminados });
         return eliminados;
     }
 

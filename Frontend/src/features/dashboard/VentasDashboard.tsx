@@ -16,13 +16,14 @@ import {
   variacion,
 } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { FilaKpi, frase, rejilla, useBloque, useTablero } from './comun'
+import { FilaKpi, frase, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 import type { Tablero } from './comun'
 import { ReporteTablero } from './ReporteTablero'
 
 /** Cuánto se vende, a quién, quién lo vende y en qué momento — con el mes proyectado a su cierre. */
 export function VentasDashboard() {
   const t = useTablero()
+  useEnVivo(t, ['notasventa', 'pedidos', 'devoluciones', 'clientes'])
   return (
     <ReporteTablero
       tablero="ventas"
@@ -36,7 +37,7 @@ export function VentasDashboard() {
 }
 
 function GraficosVentas({ t }: { t: Tablero }) {
-  const b = useBloque(() => dashboardApi.ventas(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  const b = useBloque(() => dashboardApi.ventas(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const v = b.datos
 
   const contra = `los ${t.dias} días anteriores`

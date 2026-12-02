@@ -17,7 +17,7 @@ import {
 import { cn } from '../../components/ui'
 import { dashboardApi } from './dashboardApi'
 import type { DashCostoProducto } from './dashboardApi'
-import { COLOR_DEUDA, FilaKpi, frase, rejilla, semaforoDias, useBloque, useTablero } from './comun'
+import { COLOR_DEUDA, FilaKpi, frase, rejilla, semaforoDias, useBloque, useEnVivo, useTablero } from './comun'
 import type { Tablero } from './comun'
 import { ReporteTablero } from './ReporteTablero'
 
@@ -27,6 +27,7 @@ import { ReporteTablero } from './ReporteTablero'
  */
 export function ComprasDashboard() {
   const t = useTablero()
+  useEnVivo(t, ['compras', 'recepciones', 'ordenescompra', 'devolucionesproveedor', 'saldosproveedor'])
   return (
     <ReporteTablero
       tablero="compras"
@@ -40,7 +41,7 @@ export function ComprasDashboard() {
 }
 
 function GraficosCompras({ t }: { t: Tablero }) {
-  const b = useBloque(() => dashboardApi.compras(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  const b = useBloque(() => dashboardApi.compras(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const c = b.datos
 
   const sinDeuda = !c || c.totalPorPagar === 0

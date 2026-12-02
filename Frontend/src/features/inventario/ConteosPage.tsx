@@ -10,6 +10,7 @@ import { almacenApi, ajusteApi, motivoApi, stockApi } from './inventarioApi'
 import type { AlmacenResponse, MotivoResponse, StockResponse } from './inventarioApi'
 
 import { opcional } from '../../lib/apoyo'
+import { useRealtime } from '../../lib/realtime'
 /**
  * Conteo cíclico: cuánto hay en el sistema (teórico) contra cuánto hay en el
  * anaquel (contado). La diferencia se registra sola como un ajuste de
@@ -71,6 +72,12 @@ export function ConteosPage() {
   useEffect(() => {
     if (almacenId) void cargarStock(almacenId)
   }, [almacenId, cargarStock])
+
+  // Si alguien mueve stock mientras se cuenta (una venta, un ajuste), la columna "sistema" se pone al día; lo ya
+  // contado no se toca, así la diferencia se calcula contra el stock de ahora.
+  useRealtime(['stock', 'kardex', 'ajustes'], () => {
+    if (almacenId) void cargarStock(almacenId)
+  })
 
   const motivoSobrante = motivos.find((m) => m.codigo === 'SOBRANTE')
   const motivoFaltante = motivos.find((m) => m.codigo === 'FALTANTE')

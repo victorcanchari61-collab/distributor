@@ -15,13 +15,14 @@ import {
   pct,
 } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { COLOR_DEUDA, FilaKpi, rejilla, semaforoDias, useBloque, useTablero } from './comun'
+import { COLOR_DEUDA, FilaKpi, rejilla, semaforoDias, useBloque, useEnVivo, useTablero } from './comun'
 import type { Tablero } from './comun'
 import { ReporteTablero } from './ReporteTablero'
 
 /** Cuánto se debe, hace cuánto, quién y cuánto se cobró — para saber a quién llamar primero. */
 export function CobranzaDashboard() {
   const t = useTablero()
+  useEnVivo(t, ['notasventa', 'cuentasfinancieras', 'cierrescaja'])
   return (
     <ReporteTablero
       tablero="cobranza"
@@ -35,7 +36,7 @@ export function CobranzaDashboard() {
 }
 
 function GraficosCobranza({ t }: { t: Tablero }) {
-  const b = useBloque(() => dashboardApi.cobranza(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  const b = useBloque(() => dashboardApi.cobranza(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const c = b.datos
 
   const cobros = c?.cobros ?? []

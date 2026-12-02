@@ -12,7 +12,7 @@ import {
   pct,
 } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { Encabezado, FilaKpi, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 
 const entero = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 0 })
 
@@ -37,7 +37,8 @@ const TIPO_PASO = ['total', 'suma', 'resta', 'resta', 'resta', 'total'] as const
 /** El personal: cuántos son, cómo asisten y cuánto se les paga. */
 export function RrhhDashboard() {
   const t = useTablero()
-  const b = useBloque(() => dashboardApi.rrhh(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  useEnVivo(t, ['empleados', 'asistencia', 'planillas', 'adelantos'])
+  const b = useBloque(() => dashboardApi.rrhh(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
 

@@ -1,6 +1,33 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../features/compras/estado/compras_controlador.dart';
+import '../../features/crm/estado/crm_controlador.dart'
+    show
+        agendaProvider,
+        caidaProvider,
+        fichaClienteProvider,
+        gestionesClienteProvider,
+        sinVentasProvider,
+        vendedoresCaidaProvider,
+        zonasProvider;
+import '../../features/dashboard/estado/dashboard_controlador.dart'
+    show
+        cobranzaDashboardProvider,
+        comprasDashboardProvider,
+        inventarioDashboardProvider,
+        rentabilidadDashboardProvider,
+        repartoDashboardProvider,
+        ventasDashboardProvider;
+import '../../features/facturacion/estado/comprobantes_controlador.dart'
+    show comprobantesProvider;
+import '../../features/tms/estado/despachos_controlador.dart'
+    show
+        despachosProvider,
+        disponiblesProvider,
+        recorridoVehiculoProvider,
+        resumenDespachosProvider;
+import '../../features/tms/estado/novedades_controlador.dart'
+    show novedadesProvider, resumenNovedadesProvider;
 import '../../features/dms/estado/dms_controlador.dart';
 import '../../features/config/estado/config_controlador.dart';
 import '../../features/facturacion/estado/facturacion_controlador.dart';
@@ -43,6 +70,9 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     kardexProvider,
     lotesProvider,
     gananciasProvider,
+    inventarioDashboardProvider,
+    rentabilidadDashboardProvider,
+    sinVentasProvider,
   ],
   'kardex': [kardexProvider, stockProvider, stockDisponibleProvider],
 
@@ -53,6 +83,9 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     stockDisponibleProvider,
     visitasProvider,
     resumenVisitasProvider,
+    ventasDashboardProvider,
+    repartoDashboardProvider,
+    disponiblesProvider,
   ],
   // Las manda el cliente desde el portal web; se atienden al crear el pedido.
   'cotizaciones': [cotizacionesProvider],
@@ -67,17 +100,33 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     gananciasProvider,
     stockProvider,
     kardexProvider,
+    comprobantesProvider,
+    // Los tableros y el CRM se calculan sobre lo vendido.
+    ventasDashboardProvider,
+    rentabilidadDashboardProvider,
+    cobranzaDashboardProvider,
+    repartoDashboardProvider,
+    caidaProvider,
+    vendedoresCaidaProvider,
+    zonasProvider,
+    sinVentasProvider,
+    fichaClienteProvider,
   ],
   'devoluciones': [
     devolucionesProvider,
     notasVentaProvider,
     stockProvider,
     kardexProvider,
+    ventasDashboardProvider,
+    caidaProvider,
   ],
+  // Facturas, boletas y notas: el estado ante SUNAT cambia después de emitir.
+  'comprobantes': [comprobantesProvider],
   'compras': [
     comprasProvider,
     cuentasPorPagarProvider,
     movimientosDigitalesProvider,
+    comprasDashboardProvider,
   ],
   'ordenescompra': [ordenesCompraProvider, comprasProvider],
   // Una solicitud enviada, rechazada o atendida es una alerta para quien la atiende y para quien la pidio.
@@ -87,6 +136,7 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     comprasProvider,
     stockProvider,
     kardexProvider,
+    comprasDashboardProvider,
   ],
   // Una devolucion al proveedor cambia la compra, el stock y puede dejar saldo a favor.
   'devolucionesproveedor': [
@@ -96,14 +146,41 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     stockProvider,
     kardexProvider,
   ],
-  'saldosproveedor': [saldosFavorProvider, cuentasPorPagarProvider],
-  'ajustes': [ajustesProvider, stockProvider, kardexProvider],
+  'saldosproveedor': [
+    saldosFavorProvider,
+    cuentasPorPagarProvider,
+    comprasDashboardProvider,
+  ],
+  'ajustes': [
+    ajustesProvider,
+    stockProvider,
+    kardexProvider,
+    inventarioDashboardProvider,
+  ],
+  // Mover o reubicar mercadería cambia el plano y la ubicación de cada producto.
+  'ubicaciones': [ubicacionesProvider, planoAlmacenProvider],
   'transferencias': [transferenciasProvider, stockProvider, kardexProvider],
   'prestamos': [prestamosProvider, stockProvider, kardexProvider],
 
   // --- Catálogos ---
   // El dia de visita y la ruta salen del cliente: cambiarlos rehace la lista.
-  'clientes': [clientesProvider, visitasProvider, resumenVisitasProvider],
+  'clientes': [
+    clientesProvider,
+    visitasProvider,
+    resumenVisitasProvider,
+    caidaProvider,
+    zonasProvider,
+  ],
+  // --- CRM ---
+  // Una gestión registrada mueve la agenda, la ficha del cliente y su estado en Clientes con caída.
+  'seguimientos': [
+    agendaProvider,
+    gestionesClienteProvider,
+    fichaClienteProvider,
+    caidaProvider,
+  ],
+  // Recalcular las categorías cambia la letra de cada cliente.
+  'categorizacion': [caidaProvider, fichaClienteProvider],
   'proveedores': [proveedoresProvider],
   // El selector del formulario de usuario sale de `opciones`, no del listado:
   // se invalidan los dos o el que acaban de dar de alta no se podria elegir
@@ -156,6 +233,7 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     cierresCajaProvider,
     detalleCierreProvider,
     movimientosDigitalesProvider,
+    cobranzaDashboardProvider,
   ],
   'financiamientos': [prestamosRecibidosProvider],
   'mercados': [tms.mercadosProvider, clientesProvider],
@@ -170,6 +248,20 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     tms.resumenConductoresProvider,
     tms.vehiculosProvider,
   ],
+  // --- Reparto ---
+  'despachos': [
+    despachosProvider,
+    resumenDespachosProvider,
+    disponiblesProvider,
+    repartoDashboardProvider,
+  ],
+  'novedades': [
+    novedadesProvider,
+    resumenNovedadesProvider,
+    repartoDashboardProvider,
+  ],
+  // El recorrido de un vehículo propone las rutas al armar el despacho.
+  'recorridos': [recorridoVehiculoProvider],
 
   // Los datos de la empresa salen en la cabecera de cada papel: si cambian el
   // RUC o la direccion, lo que se imprima despues tiene que decir lo nuevo.

@@ -137,6 +137,8 @@ public class PermisoService : IPermisoService
 
         _context.UsuarioPermisos.Add(permiso);
         await _context.SaveChangesAsync();
+        // Accesos lo muestra al momento, y la persona ve habilitado el botón sin volver a entrar.
+        await _notificador.AvisarAsync("permisos", "concedido", new { permiso.Id, permiso.UsuarioId });
         return permiso;
     }
 
@@ -147,6 +149,8 @@ public class PermisoService : IPermisoService
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.Revocado, true));
 
         if (filas == 0) throw new NotFoundException("Permiso no encontrado");
+
+        await _notificador.AvisarAsync("permisos", "revocado", new { Id = permisoId });
     }
 
     public async Task<SolicitudPermiso> SolicitarAsync(SolicitudPermiso solicitud)

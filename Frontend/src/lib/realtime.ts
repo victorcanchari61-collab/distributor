@@ -56,7 +56,8 @@ export function suscribirCambios(modulos: string | string[], onCambio: (evento: 
   obtenerConexion()
 
   const escucha: Escucha = evento => {
-    if (lista.includes(evento.modulo)) onCambio(evento)
+    // '*' escucha todo: lo usa Auditoría, donde cualquier cambio deja un registro.
+    if (lista.includes('*') || lista.includes(evento.modulo)) onCambio(evento)
   }
 
   escuchas.add(escucha)
@@ -92,6 +93,8 @@ export function useRealtime(modulos: string | string[], recargar: () => void) {
   const clave = Array.isArray(modulos) ? modulos.join(',') : modulos
 
   useEffect(() => {
+    // Sin módulos no se escucha nada, ni se abre la conexión (lo usa el catálogo público, que no tiene sesión).
+    if (!clave) return
     let temporizador: ReturnType<typeof setTimeout> | undefined
     let primerAviso = 0
 

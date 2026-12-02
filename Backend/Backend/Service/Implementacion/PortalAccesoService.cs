@@ -41,6 +41,7 @@ public partial class PortalAccesoService : IPortalAccesoService
     private readonly IUsuarioActual _usuarioActual;
     private readonly IPermisoService _permisos;
     private readonly ILogger<PortalAccesoService> _logger;
+    private readonly INotificador _notificador;
 
     public PortalAccesoService(
         ICotizacionRepository repository,
@@ -54,8 +55,10 @@ public partial class PortalAccesoService : IPortalAccesoService
         IMemoryCache cache,
         IUsuarioActual usuarioActual,
         IPermisoService permisos,
-        ILogger<PortalAccesoService> logger)
+        ILogger<PortalAccesoService> logger,
+        INotificador notificador)
     {
+        _notificador = notificador;
         _repository = repository;
         _clientes = clientes;
         _empresas = empresas;
@@ -105,6 +108,8 @@ public partial class PortalAccesoService : IPortalAccesoService
             $"Hola, {cliente.Nombre}. {empresa} te invita a mandar tus cotizaciones desde tu celular.\n\n" +
             $"Crea tu usuario y contraseña aquí (el enlace vence en 7 días):\n{enlace}";
         var (enviado, motivo) = await EnviarWhatsAppAsync(cliente.Telefono, mensaje);
+        // Quien tenga abierta la ficha del cliente en otro equipo ve que ya está invitado.
+        await _notificador.AvisarAsync("clientes", "portal", new { clienteId });
 
         acceso = await _repository.GetAccesoDeClienteAsync(clienteId);
         return new InvitacionPortalResponse
@@ -136,6 +141,7 @@ public partial class PortalAccesoService : IPortalAccesoService
                 acceso.TokenExpira = null;
             }
             await _repository.SaveAsync();
+            await _notificador.AvisarAsync("clientes", "portal", new { clienteId });
         }
 
         return Estado(acceso, cliente);
@@ -182,7 +188,10 @@ public partial class PortalAccesoService : IPortalAccesoService
         acceso.Activo = true;
         // Si ya tenía cuenta y lo reinvitaron, los celulares donde estaba dejan de entrar con lo de antes.
         acceso.VersionSesion++;
-        return await IniciarSesionAsync(acceso, usarToken: true);
+        var sesion = await IniciarSesionAsync(acceso, usarToken: true);
+        // El cliente ya creó su cuenta: en el panel deja de figurar como "invitado".
+        await _notificador.AvisarAsync("clientes", "portal", new { acceso.ClienteId });
+        return sesion;
     }
 
     public async Task<PortalSesionResponse> RestablecerAsync(PortalRestablecerRequest request)

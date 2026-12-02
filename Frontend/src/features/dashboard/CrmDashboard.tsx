@@ -24,7 +24,7 @@ import {
   pct,
 } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { Encabezado, FilaKpi, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 import { ListaPendientes } from './ListaPendientes'
 import type { Pendiente } from './ListaPendientes'
 
@@ -62,7 +62,8 @@ const COLOR_RESULTADO: Record<string, string> = {
 /** El trabajo con los clientes: cuánto se gestiona, qué queda pendiente y quiénes compran menos. */
 export function CrmDashboard() {
   const t = useTablero()
-  const b = useBloque(() => dashboardApi.crm(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  useEnVivo(t, ['seguimientos', 'notasventa', 'clientes', 'categorizacion'])
+  const b = useBloque(() => dashboardApi.crm(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
 

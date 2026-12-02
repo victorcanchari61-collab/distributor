@@ -1,7 +1,7 @@
 import { FileClock, KeyRound, Settings, ShieldAlert, ShieldCheck, Trash2, UserCog } from 'lucide-react'
 import { CalendarioCalor, DonutChart, HBarChart, Kpi, Marco, Mosaico, PALETA, SEMAFORO } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { Encabezado, FilaKpi, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 import { ListaPendientes } from './ListaPendientes'
 import type { Pendiente } from './ListaPendientes'
 
@@ -16,7 +16,8 @@ const COLOR_ACCION: Record<string, string> = {
 /** Quién usa el sistema, qué permisos se piden o se dieron sueltos, y quién cambia qué. */
 export function ConfigDashboard() {
   const t = useTablero()
-  const b = useBloque(() => dashboardApi.config(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  useEnVivo(t, ['*'])
+  const b = useBloque(() => dashboardApi.config(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
 

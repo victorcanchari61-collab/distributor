@@ -16,7 +16,7 @@ import {
   pct,
 } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { Encabezado, FilaKpi, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 
 const entero = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 0 })
 /** La meta de cumplimiento: de cada 10 visitas, 8 deberían terminar en pedido. */
@@ -26,7 +26,8 @@ const semaforo = (p: number) => colorMeta(p, META)
 /** Las visitas de la calle: cuántas tocaban, cuántas terminaron en pedido y qué se devolvió. */
 export function VisitasDashboard() {
   const t = useTablero()
-  const b = useBloque(() => dashboardApi.visitas(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  useEnVivo(t, ['pedidos', 'clientes', 'devoluciones'])
+  const b = useBloque(() => dashboardApi.visitas(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
 

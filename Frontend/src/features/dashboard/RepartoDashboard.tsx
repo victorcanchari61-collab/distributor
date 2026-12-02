@@ -1,13 +1,14 @@
 import { ClipboardList, PackageCheck, PackageX, Send } from 'lucide-react'
 import { BarChart, DonutChart, FunnelChart, Gauge, Kpi, Marco, PALETA, SEMAFORO, compacto, diaCorto, diaLargo, moneda, pct } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { FilaKpi, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 import type { Tablero } from './comun'
 import { ReporteTablero } from './ReporteTablero'
 
 /** Del pedido al cobro: cuántos se toman, cuántos se entregan completos y por qué se recorta lo demás. */
 export function RepartoDashboard() {
   const t = useTablero()
+  useEnVivo(t, ['pedidos', 'notasventa', 'novedades', 'despachos'])
   return (
     <ReporteTablero
       tablero="reparto"
@@ -21,7 +22,7 @@ export function RepartoDashboard() {
 }
 
 function GraficosReparto({ t }: { t: Tablero }) {
-  const b = useBloque(() => dashboardApi.reparto(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  const b = useBloque(() => dashboardApi.reparto(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const r = b.datos
 
   const serie = r?.serie ?? []

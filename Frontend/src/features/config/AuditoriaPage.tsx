@@ -16,6 +16,7 @@ import {
 import type { ConsultaTabla, DataTableColumn } from '../../components/ui'
 import { ApiError } from '../../lib/apiClient'
 import { usePermisos } from '../../lib/permisos'
+import { useRealtime } from '../../lib/realtime'
 import { auditoriaApi } from './auditoriaApi'
 import type { AccionAuditoria, AuditoriaFila, AuditoriaResponse, ResumenAuditoria } from './auditoriaApi'
 
@@ -119,6 +120,24 @@ export function AuditoriaPage() {
   useEffect(() => {
     void cargarResumen()
   }, [cargarResumen])
+
+  /*
+   * Cualquier cambio en el sistema deja un registro, así que se escucha todo ('*'). Se recarga en silencio (sin el
+   * "cargando" de la tabla): con varias personas trabajando, la tabla parpadearía a cada rato.
+   */
+  const recargarEnSilencio = useCallback(async () => {
+    try {
+      if (consulta) {
+        const pagina = await auditoriaApi.listar(consulta)
+        setRegistros(pagina.items)
+        setTotal(pagina.total)
+      }
+      setResumen(await auditoriaApi.resumen())
+    } catch {
+      // En silencio también si falla: lo que está en pantalla sigue valiendo.
+    }
+  }, [consulta])
+  useRealtime('*', recargarEnSilencio)
 
   // La fila no trae los valores: el registro completo se pide al abrirlo.
   const verCambios = async (id: number) => {

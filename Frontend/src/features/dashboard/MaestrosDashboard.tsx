@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { BarChart, BarrasMeta, HBarChart, Kpi, Marco, Mosaico, PALETA, SEMAFORO, pct } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { Encabezado, FilaKpi, rejilla, useBloque, useTablero } from './comun'
+import { Encabezado, FilaKpi, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 import { ListaPendientes } from './ListaPendientes'
 import type { Pendiente } from './ListaPendientes'
 
@@ -25,7 +25,8 @@ const META_FICHA = 90
 /** El estado del padrón: cuántos clientes, productos y proveedores hay y qué tan completas están sus fichas. */
 export function MaestrosDashboard() {
   const t = useTablero()
-  const b = useBloque(() => dashboardApi.maestros(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  useEnVivo(t, ['clientes', 'productos', 'proveedores', 'listasprecio', 'rutas'])
+  const b = useBloque(() => dashboardApi.maestros(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const r = b.datos
   const vacio = (sinDatos: boolean) => !b.cargando && !b.error && sinDatos
   const conProductos = r?.productosActivos != null

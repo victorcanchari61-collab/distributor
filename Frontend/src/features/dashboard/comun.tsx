@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button, DateRangePicker, PageHeader, cn } from '../../components/ui'
 import { SEMAFORO } from '../../components/charts'
 import { ApiError } from '../../lib/apiClient'
 import { desplazarDias, hoyLocal } from '../../lib/fechas'
+import { useRealtime } from '../../lib/realtime'
 
 // ------------------------------------------------------------------- Período
 
@@ -42,6 +43,9 @@ export function useTablero(inicial: 'ultimos30' | 'mes' = 'ultimos30') {
   const opciones = useMemo(periodos, [])
   const [periodo, setPeriodo] = useState<Periodo>(opciones[inicial === 'mes' ? 2 : 1])
   const [version, setVersion] = useState(0)
+  // Lo sube un cambio hecho en otro equipo: se vuelve a pedir sin esqueleto de carga (ver useBloque).
+  const [pulso, setPulso] = useState(0)
+  const refrescarEnSilencio = useCallback(() => setPulso((p) => p + 1), [])
 
   const cambiarRango = useCallback((d: string, h: string) => {
     if (d && h) setPeriodo((p) => (p.desde === d && p.hasta === h ? p : { id: 'custom', etiqueta: 'Personalizado', desde: d, hasta: h }))
@@ -57,10 +61,20 @@ export function useTablero(inicial: 'ultimos30' | 'mes' = 'ultimos30') {
     dias: diasDe(periodo.desde, periodo.hasta),
     version,
     refrescar: () => setVersion((v) => v + 1),
+    pulso,
+    refrescarEnSilencio,
   }
 }
 
 export type Tablero = ReturnType<typeof useTablero>
+
+/**
+ * El tablero en vivo: cuando otro usuario cambia algo de estos módulos (una venta, un pago, una marca de asistencia),
+ * los números se ponen al día solos, sin parpadeo — las cifras cuentan desde el valor anterior hasta el nuevo.
+ */
+export function useEnVivo(t: Tablero, modulos: string[]) {
+  useRealtime(modulos, t.refrescarEnSilencio)
+}
 
 // ---------------------------------------------------------------------- Datos
 
@@ -75,29 +89,33 @@ export interface Bloque<T> {
  * pantalla, y si la persona cambia el período antes de que lleguen, la respuesta vieja se
  * descarta en vez de pisar la nueva.
  */
-export function useBloque<T>(cargar: () => Promise<T>, dependencias: unknown[]): Bloque<T> {
+export function useBloque<T>(cargar: () => Promise<T>, dependencias: unknown[], pulso = 0): Bloque<T> {
   const [estado, setEstado] = useState<Bloque<T>>({ datos: null, cargando: true, error: '' })
+  const pulsoVisto = useRef(pulso)
 
   useEffect(() => {
     let vigente = true
+    // Si lo que cambió es el pulso (un cambio en otro equipo), se pide en silencio: lo que está en pantalla se queda
+    // hasta que llegan los datos nuevos, y si falla no se tapa con un error.
+    const silencioso = pulsoVisto.current !== pulso
+    pulsoVisto.current = pulso
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setEstado((e) => ({ ...e, cargando: true, error: '' }))
+    if (!silencioso) setEstado((e) => ({ ...e, cargando: true, error: '' }))
     cargar()
       .then((datos) => vigente && setEstado({ datos, cargando: false, error: '' }))
-      .catch(
-        (e) =>
-          vigente &&
-          setEstado({
-            datos: null,
-            cargando: false,
-            error: e instanceof ApiError ? e.message : 'No pudimos cargar este dashboard.',
-          }),
-      )
+      .catch((e) => {
+        if (!vigente || silencioso) return
+        setEstado({
+          datos: null,
+          cargando: false,
+          error: e instanceof ApiError ? e.message : 'No pudimos cargar este dashboard.',
+        })
+      })
     return () => {
       vigente = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, dependencias)
+  }, [...dependencias, pulso])
 
   return estado
 }

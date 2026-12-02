@@ -14,13 +14,14 @@ import {
   variacion,
 } from '../../components/charts'
 import { dashboardApi } from './dashboardApi'
-import { FilaKpi, frase, mediana, rejilla, useBloque, useTablero } from './comun'
+import { FilaKpi, frase, mediana, rejilla, useBloque, useEnVivo, useTablero } from './comun'
 import type { Tablero } from './comun'
 import { ReporteTablero } from './ReporteTablero'
 
 /** Cuánto se gana, con qué margen, y qué productos conviene empujar o revisar. */
 export function RentabilidadDashboard() {
   const t = useTablero()
+  useEnVivo(t, ['notasventa', 'devoluciones', 'stock', 'productos'])
   return (
     <ReporteTablero
       tablero="rentabilidad"
@@ -34,7 +35,7 @@ export function RentabilidadDashboard() {
 }
 
 function GraficosRentabilidad({ t }: { t: Tablero }) {
-  const b = useBloque(() => dashboardApi.ganancias(t.desde, t.hasta), [t.desde, t.hasta, t.version])
+  const b = useBloque(() => dashboardApi.ganancias(t.desde, t.hasta), [t.desde, t.hasta, t.version], t.pulso)
   const g = b.datos
 
   const serie = g?.serie ?? []
