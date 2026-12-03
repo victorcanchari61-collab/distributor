@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
+  History,
   MessageSquareQuote,
   ArrowLeftRight,
   FileBarChart,
@@ -206,6 +207,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { id: 'finanzas.metodospago', label: 'Métodos de pago', icon: Coins, hidden: true },
       { id: 'finanzas.cobrar', label: 'Cuentas por cobrar', icon: Wallet },
       { id: 'finanzas.pagar', label: 'Cuentas por pagar', icon: CreditCard },
+      // Lo que quedó por cobrar y por pagar en el sistema viejo: se sube una vez y se salda aquí.
+      { id: 'finanzas.deudasanteriores', label: 'Deudas anteriores', icon: History },
       { id: 'finanzas.ganancias', label: 'Mis ganancias', icon: TrendingUp },
       { id: 'finanzas.resultados', label: 'Estado de resultados', icon: FileBarChart },
       { id: 'finanzas.movimientos', label: 'Movimientos', icon: ArrowLeftRight },

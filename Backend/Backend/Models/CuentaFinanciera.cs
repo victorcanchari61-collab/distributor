@@ -92,11 +92,17 @@ public static class DocumentoOrigenMovimiento
     /// </summary>
     public const string CobroProveedor = "COBRO_PROVEEDOR";
 
+    /// <summary>Lo cobrado aquí de una venta al crédito del sistema anterior (ver <see cref="DeudaAnterior"/>).</summary>
+    public const string CobroDeudaAnterior = "COBRO_DEUDA_ANTERIOR";
+
+    /// <summary>Lo pagado aquí de una compra del sistema anterior.</summary>
+    public const string PagoDeudaAnterior = "PAGO_DEUDA_ANTERIOR";
+
     public static readonly string[] Todos =
     [
         CierreCaja, FaltanteCaja, SobranteCaja, RecuperoFaltante, MovimientoOperativo, TransferenciaInterna,
         Reversion, PagoVenta, PagoCompra, SaldoInicial, Financiamiento, PagoFinanciamiento,
-        AdelantoEmpleado, RecuperoAdelanto, CobroProveedor,
+        AdelantoEmpleado, RecuperoAdelanto, CobroProveedor, CobroDeudaAnterior, PagoDeudaAnterior,
     ];
 }
 

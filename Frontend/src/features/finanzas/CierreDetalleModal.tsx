@@ -33,6 +33,8 @@ const soles = (n: number) => `S/ ${n.toFixed(2)}`
 const DOCUMENTOS: Record<string, string> = {
   PAGO_VENTA: 'Cobro de venta',
   PAGO_COMPRA: 'Pago a proveedor',
+  COBRO_DEUDA_ANTERIOR: 'Cobro de deuda anterior',
+  PAGO_DEUDA_ANTERIOR: 'Pago de deuda anterior',
   MOVIMIENTO_OPERATIVO: 'Ingreso o egreso',
   CIERRE_CAJA: 'Cierre de caja',
   FALTANTE_CAJA: 'Faltante de cierre',

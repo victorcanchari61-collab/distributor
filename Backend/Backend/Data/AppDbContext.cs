@@ -86,6 +86,8 @@ public class AppDbContext : DbContext
     public DbSet<DescuentoFaltante> DescuentosFaltante => Set<DescuentoFaltante>();
     public DbSet<CierreCajaDenominacion> CierreCajaDenominaciones => Set<CierreCajaDenominacion>();
     public DbSet<Financiamiento> Financiamientos => Set<Financiamiento>();
+    public DbSet<DeudaAnterior> DeudasAnteriores => Set<DeudaAnterior>();
+    public DbSet<DeudaAnteriorPago> DeudaAnteriorPagos => Set<DeudaAnteriorPago>();
     public DbSet<PagoFinanciamiento> PagosFinanciamiento => Set<PagoFinanciamiento>();
     public DbSet<PlanillaSemanal> PlanillasSemanales => Set<PlanillaSemanal>();
     public DbSet<PlanillaDetalle> PlanillaDetalles => Set<PlanillaDetalle>();
@@ -128,6 +130,7 @@ public class AppDbContext : DbContext
         ConfigurarNovedades(modelBuilder);
         ConfigurarFinanzas(modelBuilder);
         ConfigurarAuditoria(modelBuilder);
+        ConfigurarDeudasAnteriores(modelBuilder);
 
         ConfigurarCategorizacion(modelBuilder);
 
@@ -1937,6 +1940,49 @@ public class AppDbContext : DbContext
                 .HasForeignKey(d => d.PagoVentaId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne(d => d.Usuario).WithMany()
                 .HasForeignKey(d => d.UsuarioId).OnDelete(DeleteBehavior.Restrict);
+        });
+    }
+
+    private static void ConfigurarDeudasAnteriores(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<DeudaAnterior>(entity =>
+        {
+            entity.ToTable("DeudasAnteriores");
+            entity.Property(d => d.Tipo).HasMaxLength(10).IsRequired();
+            entity.Property(d => d.Documento).HasMaxLength(40).IsRequired();
+            entity.Property(d => d.Nombre).HasMaxLength(200).IsRequired();
+            entity.Property(d => d.Total).HasPrecision(18, 2);
+            entity.Property(d => d.Pagado).HasPrecision(18, 2);
+            entity.Ignore(d => d.Saldo);
+            // Importar dos veces el mismo respaldo no duplica nada.
+            entity.HasIndex(d => new { d.Tipo, d.OrigenId }).IsUnique();
+            entity.HasIndex(d => new { d.Tipo, d.Fecha });
+        });
+
+        modelBuilder.Entity<DeudaAnteriorDetalle>(entity =>
+        {
+            entity.ToTable("DeudaAnteriorDetalle");
+            entity.Property(d => d.Producto).HasMaxLength(250).IsRequired();
+            entity.Property(d => d.Unidad).HasMaxLength(60);
+            entity.Property(d => d.Cantidad).HasPrecision(18, 4);
+            entity.Property(d => d.Precio).HasPrecision(18, 4);
+            entity.Property(d => d.Subtotal).HasPrecision(18, 2);
+            entity.HasOne(d => d.DeudaAnterior).WithMany(d => d.Detalle)
+                .HasForeignKey(d => d.DeudaAnteriorId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DeudaAnteriorPago>(entity =>
+        {
+            entity.ToTable("DeudaAnteriorPagos");
+            entity.Property(p => p.Monto).HasPrecision(18, 2);
+            entity.Property(p => p.Metodo).HasMaxLength(100).IsRequired();
+            entity.Property(p => p.Nota).HasMaxLength(250);
+            entity.HasOne(p => p.DeudaAnterior).WithMany(d => d.Pagos)
+                .HasForeignKey(p => p.DeudaAnteriorId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(p => p.MetodoPago).WithMany()
+                .HasForeignKey(p => p.MetodoPagoId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(p => p.Usuario).WithMany()
+                .HasForeignKey(p => p.UsuarioId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 

@@ -104,6 +104,7 @@ const VIEWS: Record<string, ComponentType> = {
   'finanzas.metodospago': pantalla(() => import('./features/finanzas'), 'MetodosPagoEnBancos'),
   'finanzas.cobrar': pantalla(() => import('./features/finanzas'), 'CuentasPorCobrarPage'),
   'finanzas.pagar': pantalla(() => import('./features/finanzas'), 'CuentasPorPagarPage'),
+  'finanzas.deudasanteriores': pantalla(() => import('./features/finanzas'), 'DeudasAnterioresPage'),
   'finanzas.ganancias': pantalla(() => import('./features/finanzas'), 'MisGananciasPage'),
   'finanzas.movimientos': pantalla(() => import('./features/finanzas'), 'MovimientosDineroPage'),
   'finanzas.operativos': pantalla(() => import('./features/finanzas'), 'GastosOperativosPage'),

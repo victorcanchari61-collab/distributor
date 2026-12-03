@@ -1655,6 +1655,157 @@ namespace Backend.Data.Migrations
                     b.ToTable("DespachoRutas", (string)null);
                 });
 
+            modelBuilder.Entity("Backend.Models.DeudaAnterior", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Documento")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<DateTime>("FechaImportacion")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int?>("ImportadoPorId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("OrigenId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Pagado")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("Vencimiento")
+                        .HasColumnType("datetime(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tipo", "Fecha");
+
+                    b.HasIndex("Tipo", "OrigenId")
+                        .IsUnique();
+
+                    b.ToTable("DeudasAnteriores", (string)null);
+                });
+
+            modelBuilder.Entity("Backend.Models.DeudaAnteriorDetalle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("DeudaAnteriorId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Precio")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Producto")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Unidad")
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeudaAnteriorId");
+
+                    b.ToTable("DeudaAnteriorDetalle", (string)null);
+                });
+
+            modelBuilder.Entity("Backend.Models.DeudaAnteriorPago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Anulado")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("DelSistemaAnterior")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("DesdeBoveda")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("DeudaAnteriorId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Metodo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int?>("MetodoPagoId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Monto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("MovimientoCuentaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(250)
+                        .HasColumnType("varchar(250)");
+
+                    b.Property<int?>("UsuarioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeudaAnteriorId");
+
+                    b.HasIndex("MetodoPagoId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("DeudaAnteriorPagos", (string)null);
+                });
+
             modelBuilder.Entity("Backend.Models.Devolucion", b =>
                 {
                     b.Property<int>("Id")
@@ -6229,6 +6380,42 @@ namespace Backend.Data.Migrations
                     b.Navigation("Ruta");
                 });
 
+            modelBuilder.Entity("Backend.Models.DeudaAnteriorDetalle", b =>
+                {
+                    b.HasOne("Backend.Models.DeudaAnterior", "DeudaAnterior")
+                        .WithMany("Detalle")
+                        .HasForeignKey("DeudaAnteriorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DeudaAnterior");
+                });
+
+            modelBuilder.Entity("Backend.Models.DeudaAnteriorPago", b =>
+                {
+                    b.HasOne("Backend.Models.DeudaAnterior", "DeudaAnterior")
+                        .WithMany("Pagos")
+                        .HasForeignKey("DeudaAnteriorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.MetodoPago", "MetodoPago")
+                        .WithMany()
+                        .HasForeignKey("MetodoPagoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Backend.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("DeudaAnterior");
+
+                    b.Navigation("MetodoPago");
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("Backend.Models.Devolucion", b =>
                 {
                     b.HasOne("Backend.Models.Almacen", "Almacen")
@@ -7579,6 +7766,13 @@ namespace Backend.Data.Migrations
                     b.Navigation("Detalle");
 
                     b.Navigation("Rutas");
+                });
+
+            modelBuilder.Entity("Backend.Models.DeudaAnterior", b =>
+                {
+                    b.Navigation("Detalle");
+
+                    b.Navigation("Pagos");
                 });
 
             modelBuilder.Entity("Backend.Models.Devolucion", b =>

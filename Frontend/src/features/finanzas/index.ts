@@ -30,6 +30,7 @@ export type {
   ConciliacionBancariaResponse,
 } from './cuentaFinancieraApi'
 export { GastosOperativosPage } from './GastosOperativosPage'
+export { DeudasAnterioresPage } from './DeudasAnterioresPage'
 export { MovimientosDineroPage } from './MovimientosDineroPage'
 export { movimientoDineroApi } from './movimientoDineroApi'
 export type { MovimientoDineroResponse, OrigenDinero } from './movimientoDineroApi'

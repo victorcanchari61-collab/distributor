@@ -354,6 +354,13 @@ const menuGrupos = <MenuGrupo>[
         icono: Icons.credit_card_outlined,
       ),
       MenuItem(
+        id: 'finanzas.deudasanteriores',
+        // Lo que quedó del sistema anterior: se sube y se salda desde el panel web.
+        pendiente: true,
+        titulo: 'Deudas anteriores',
+        icono: Icons.history,
+      ),
+      MenuItem(
         id: 'finanzas.ganancias',
         pendiente: false,
         titulo: 'Mis ganancias',

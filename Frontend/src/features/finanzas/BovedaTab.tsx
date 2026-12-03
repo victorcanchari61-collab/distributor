@@ -17,6 +17,8 @@ const CONCEPTOS: Record<string, string> = {
   TRANSFERENCIA_INTERNA: 'Movimiento entre cuentas',
   MOVIMIENTO_OPERATIVO: 'Ingreso o egreso',
   PAGO_COMPRA: 'Pago a proveedor',
+  COBRO_DEUDA_ANTERIOR: 'Cobro de deuda anterior',
+  PAGO_DEUDA_ANTERIOR: 'Pago de deuda anterior',
   FINANCIAMIENTO: 'Préstamo recibido',
   PAGO_FINANCIAMIENTO: 'Pago de préstamo',
   REVERSION: 'Anulación',

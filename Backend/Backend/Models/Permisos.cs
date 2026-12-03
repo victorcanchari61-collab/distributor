@@ -178,6 +178,9 @@ public static class CatalogoPermisos
             ["finanzas.metodospago"] = Catalogo,
             ["finanzas.cobrar"] = [Accion.Ver, Accion.Cobrar, Accion.Exportar],
             ["finanzas.pagar"] = [Accion.Ver, Accion.Cobrar, Accion.Exportar],
+            // Las deudas que quedaron vivas en el sistema anterior: se suben una vez (Importar) y se cobran o pagan
+            // aquí hasta saldarse (Cobrar sirve para los dos lados); Anular deshace un pago registrado aquí.
+            ["finanzas.deudasanteriores"] = [Accion.Ver, Accion.Importar, Accion.Cobrar, Accion.Anular],
             // Cuánto se ganó con cada producto: ventas menos lo que costó la
             // mercadería. Es un dato del negocio, no de cualquiera: se da a
             // quien lo necesite, y el alcance lo recorta a lo propio.
