@@ -38,6 +38,29 @@ const dia = (v: string | null) => (v ? v.slice(0, 10).split('-').reverse().join(
 
 const cantidad = (n: number) => n.toLocaleString('es-PE', { maximumFractionDigits: 3 })
 
+/** En qué va una deuda: nadie pagó nada, ya abonó una parte, o está cancelada del todo. */
+type Estado = 'SIN_ABONO' | 'CON_ABONO' | 'CANCELADA'
+
+const estadoDe = (d: { pagado: number; saldo: number }): Estado =>
+  d.saldo <= 0.009 ? 'CANCELADA' : d.pagado > 0.009 ? 'CON_ABONO' : 'SIN_ABONO'
+
+const ESTADO: Record<Estado, { etiqueta: string; tono: 'danger' | 'warning' | 'success' }> = {
+  SIN_ABONO: { etiqueta: 'Sin abonos', tono: 'danger' },
+  CON_ABONO: { etiqueta: 'Con abonos', tono: 'warning' },
+  CANCELADA: { etiqueta: 'Cancelada', tono: 'success' },
+}
+
+/** Los filtros de arriba de la tabla: "Pendientes" junta las sin abono y las con abono. */
+type Filtro = 'PENDIENTES' | Estado | 'TODAS'
+const FILTROS: { id: Filtro; etiqueta: string }[] = [
+  { id: 'PENDIENTES', etiqueta: 'Pendientes' },
+  { id: 'SIN_ABONO', etiqueta: 'Sin abonos' },
+  { id: 'CON_ABONO', etiqueta: 'Con abonos' },
+  { id: 'CANCELADA', etiqueta: 'Canceladas' },
+  { id: 'TODAS', etiqueta: 'Todas' },
+]
+const pasaFiltro = (f: Filtro, e: Estado) => f === 'TODAS' || (f === 'PENDIENTES' ? e !== 'CANCELADA' : f === e)
+
 /** El lote que viaja al servidor en cada llamada al importar. */
 const LOTE = 150
 
@@ -52,7 +75,7 @@ export function DeudasAnterioresPage() {
   const toast = useToast()
   const { puede } = usePermisos()
   const [tipo, setTipo] = useState<TipoDeudaAnterior>('COBRAR')
-  const [saldadas, setSaldadas] = useState(false)
+  const [filtro, setFiltro] = useState<Filtro>('PENDIENTES')
   const [filas, setFilas] = useState<DeudaAnterior[]>([])
   const [resumen, setResumen] = useState<ResumenDeudasAnteriores | null>(null)
   const [cargando, setCargando] = useState(true)
@@ -63,7 +86,8 @@ export function DeudasAnterioresPage() {
 
   const cargar = useCallback(async () => {
     try {
-      const [lista, res] = await Promise.all([deudaAnteriorApi.listar(tipo, saldadas), deudaAnteriorApi.resumen()])
+      // Se traen todas, también las canceladas: el estado se filtra aquí, con su contador en cada botón.
+      const [lista, res] = await Promise.all([deudaAnteriorApi.listar(tipo, true), deudaAnteriorApi.resumen()])
       setFilas(lista)
       setResumen(res)
       setError('')
@@ -72,7 +96,7 @@ export function DeudasAnterioresPage() {
     } finally {
       setCargando(false)
     }
-  }, [tipo, saldadas])
+  }, [tipo])
 
   useEffect(() => {
     setCargando(true)
@@ -82,6 +106,17 @@ export function DeudasAnterioresPage() {
   useRealtime(['deudasanteriores'], () => void cargar())
 
   const cobrar = tipo === 'COBRAR'
+  const conteo = useMemo(() => {
+    const c: Record<Filtro, number> = { PENDIENTES: 0, SIN_ABONO: 0, CON_ABONO: 0, CANCELADA: 0, TODAS: filas.length }
+    for (const d of filas) {
+      const e = estadoDe(d)
+      c[e]++
+      if (e !== 'CANCELADA') c.PENDIENTES++
+    }
+    return c
+  }, [filas])
+  const visibles = useMemo(() => filas.filter((d) => pasaFiltro(filtro, estadoDe(d))), [filas, filtro])
+
   const columnas: DataTableColumn<DeudaAnterior>[] = [
     { key: 'documento', label: 'Documento', sortable: true, searchable: true, width: 140 },
     {
@@ -93,6 +128,14 @@ export function DeudasAnterioresPage() {
     },
     { key: 'fecha', label: 'Fecha', sortable: true, value: (d) => d.fecha, render: (d) => dia(d.fecha), width: 110 },
     {
+      key: 'estado',
+      label: 'Estado',
+      sortable: true,
+      width: 120,
+      value: (d) => ESTADO[estadoDe(d)].etiqueta,
+      render: (d) => <Badge tone={ESTADO[estadoDe(d)].tono}>{ESTADO[estadoDe(d)].etiqueta}</Badge>,
+    },
+    {
       key: 'diasVencida',
       label: 'Atraso',
       align: 'right',
@@ -100,7 +143,7 @@ export function DeudasAnterioresPage() {
       width: 100,
       render: (d) =>
         d.saldo <= 0 ? (
-          <Badge tone="success">Saldada</Badge>
+          <span className="text-ink-soft">—</span>
         ) : d.diasVencida > 0 ? (
           <span className={cn('font-semibold', d.diasVencida > 60 ? 'text-red-600' : 'text-amber-600')}>
             {d.diasVencida} días
@@ -177,14 +220,35 @@ export function DeudasAnterioresPage() {
               { id: 'PAGAR', label: 'Por pagar', icon: <ArrowUpRight size={15} /> },
             ]}
           />
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-muted">
-            <input type="checkbox" checked={saldadas} onChange={(e) => setSaldadas(e.target.checked)} />
-            Ver también las saldadas
-          </label>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Estado">
+            {FILTROS.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFiltro(f.id)}
+                className={cn(
+                  'flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
+                  filtro === f.id
+                    ? 'border-transparent bg-[rgb(var(--sys-rgb))] text-[var(--sys-on)]'
+                    : 'border-line bg-white text-ink-muted hover:bg-surface-alt',
+                )}
+              >
+                {f.etiqueta}
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 text-[11px] tabular-nums',
+                    filtro === f.id ? 'bg-white/25' : 'bg-surface-alt text-ink-soft',
+                  )}
+                >
+                  {conteo[f.id]}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       }
       columns={columnas}
-      rows={filas}
+      rows={visibles}
       cardIcon={ReceiptText}
       searchPlaceholder={cobrar ? 'Buscar cliente o documento…' : 'Buscar proveedor o documento…'}
       empty={
