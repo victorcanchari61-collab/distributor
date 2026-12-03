@@ -89,6 +89,26 @@ export function PermisosProvider({ children }: { children: React.ReactNode }) {
    */
   useRealtime('permisos', () => void refrescar())
 
+  /*
+   * Los permisos con horario ("editar pedidos solo hasta las 8 p. m.") cambian solos con la hora, sin que nadie
+   * toque nada: se vuelven a pedir al empezar cada minuto en punto, así el botón se apaga a las 8:00 y no a las 8:05.
+   * Es una consulta pequeña; el backend igual rechaza a tiempo lo que esté fuera de horario.
+   */
+  useEffect(() => {
+    let intervalo: ReturnType<typeof setInterval> | undefined
+    const alMinuto = setTimeout(
+      () => {
+        void refrescar()
+        intervalo = setInterval(() => void refrescar(), 60_000)
+      },
+      60_000 - (Date.now() % 60_000) + 500,
+    )
+    return () => {
+      clearTimeout(alMinuto)
+      clearInterval(intervalo)
+    }
+  }, [refrescar])
+
   const valor = useMemo(() => ({ permisos, cargando, refrescar }), [permisos, cargando, refrescar])
 
   return <PermisosContext.Provider value={valor}>{children}</PermisosContext.Provider>

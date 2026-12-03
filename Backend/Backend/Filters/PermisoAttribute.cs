@@ -66,7 +66,10 @@ public class PermisoAttribute : Attribute, IAsyncAuthorizationFilter, IAsyncActi
             // "message" y no "error": es el nombre que ya usa el middleware de
             // excepciones, y asi el cliente lee todos los errores igual.
             statusCode = StatusCodes.Status403Forbidden,
-            message = "No tienes permiso para esta acción.",
+            // Si es por la hora (el rol lo da, pero solo hasta las 8 p. m.), se dice así: no es lo mismo
+            // "no puedes" que "ya no puedes hoy".
+            message = await permisos.FueraDeHorarioAsync(usuarioId, Submodulo, Accion)
+                      ?? "No tienes permiso para esta acción.",
             submodulo = Submodulo,
             accion = Accion,
         })

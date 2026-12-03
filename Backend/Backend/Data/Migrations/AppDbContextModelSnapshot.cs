@@ -4888,6 +4888,12 @@ namespace Backend.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<TimeSpan?>("HoraDesde")
+                        .HasColumnType("time(6)");
+
+                    b.Property<TimeSpan?>("HoraHasta")
+                        .HasColumnType("time(6)");
+
                     b.Property<int>("RolId")
                         .HasColumnType("int");
 

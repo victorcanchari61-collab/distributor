@@ -78,6 +78,20 @@ public class PermisoController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>Hasta qué hora (o desde cuál) vale cada permiso del rol: "editar pedidos solo hasta las 8 p. m.".</summary>
+    [HttpGet("horarios/rol/{rolId:int}")]
+    [Permiso("config.accesos", Accion.Ver)]
+    public async Task<IActionResult> HorariosDeRol(int rolId) =>
+        Ok(await _permisos.HorariosDeRolAsync(rolId));
+
+    [HttpPut("horarios/rol/{rolId:int}")]
+    [Permiso("config.accesos", Accion.Editar)]
+    public async Task<IActionResult> GuardarHorariosRol(int rolId, [FromBody] List<HorarioPermisoDto> horarios)
+    {
+        await _permisos.GuardarHorariosRolAsync(rolId, horarios);
+        return NoContent();
+    }
+
     [HttpGet("alcances/usuario/{usuarioId:int}")]
     [Permiso("config.accesos", Accion.Ver)]
     public async Task<IActionResult> AlcancesDeUsuario(int usuarioId) =>

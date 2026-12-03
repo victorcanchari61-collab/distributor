@@ -23,8 +23,9 @@ import { catalogoPermisos } from '../../lib/permisos'
 import type { SubmoduloCatalogo } from '../../lib/permisos'
 import { usuarioApi } from './usuarioApi'
 import type { UsuarioResponse } from './usuarioApi'
-import { ALCANCE, ALCANCE_LABEL, permisoApi } from './permisoApi'
+import { ALCANCE, ALCANCE_LABEL, horaVencida, permisoApi } from './permisoApi'
 import type { Alcance, UsuarioPermisoResponse } from './permisoApi'
+import { HastaQueHora } from './HastaQueHora'
 
 const ICONO_ALCANCE: Record<Alcance, React.ReactNode> = {
   [ALCANCE.unaVez]: <Zap size={13} />,
@@ -461,7 +462,8 @@ function ModalConceder({
     }
   }
 
-  const fechaLista = alcance !== ALCANCE.temporal || expiraEn !== ''
+  // Una hora que ya pasó no serviría: el permiso nacería vencido.
+  const fechaLista = alcance !== ALCANCE.temporal || !horaVencida(expiraEn)
   const listo = marcadas.size > 0 ? fechaLista : cambioQueVe
   const esAdmin = roles.some((r) => r.protegido && usuario?.rolIds.includes(r.id))
 
@@ -571,23 +573,14 @@ function ModalConceder({
           </div>
           <p className="mt-1.5 text-xs text-ink-soft">
             {alcance === ALCANCE.unaVez && 'Se gasta al usarlo una vez. Si la operación falla, no se gasta.'}
-            {alcance === ALCANCE.temporal && 'Deja de valer solo, sin que nadie tenga que retirarlo.'}
+            {alcance === ALCANCE.temporal &&
+              'Vale hasta la hora que elijas (por ejemplo, editar pedidos hasta las 8 p. m.) y deja de valer solo.'}
             {alcance === ALCANCE.permanente &&
               'No vence. Si varias personas lo necesitan, es mejor ponerlo en el rol.'}
           </p>
         </div>
 
-        {alcance === ALCANCE.temporal && (
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-ink">Vence el</span>
-            <input
-              type="datetime-local"
-              value={expiraEn}
-              onChange={(e) => setExpiraEn(e.target.value)}
-              className="w-full rounded-field border border-line px-3 py-2 text-sm"
-            />
-          </label>
-        )}
+        {alcance === ALCANCE.temporal && <HastaQueHora valor={expiraEn} onChange={setExpiraEn} />}
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">

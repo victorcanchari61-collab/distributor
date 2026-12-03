@@ -44,6 +44,16 @@ public class RolRepository : Repository<Rol>, IRolRepository
         var actuales = await Context.RolPermisos.Where(p => p.RolId == rolId).ToListAsync();
         Context.RolPermisos.RemoveRange(actuales);
 
+        // El horario de lo que se queda marcado no se pierde al guardar la matriz: se pasa a la fila nueva.
+        var horarios = actuales
+            .Where(a => a.HoraDesde != null || a.HoraHasta != null)
+            .ToDictionary(a => (a.Submodulo, a.Accion), a => (a.HoraDesde, a.HoraHasta));
+        permisos = permisos.ToList();
+        foreach (var p in permisos)
+        {
+            if (horarios.TryGetValue((p.Submodulo, p.Accion), out var h)) (p.HoraDesde, p.HoraHasta) = h;
+        }
+
         // Que exista la fila ES el permiso: la ausencia significa "sin acceso",
         // asi la tabla no se llena de filas en cero.
         await Context.RolPermisos.AddRangeAsync(permisos);

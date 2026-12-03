@@ -40,3 +40,14 @@ public class RechazarSolicitudRequest
 {
     public string? Respuesta { get; set; }
 }
+
+/// <summary>
+/// El horario de un permiso de rol: "HH:mm" en hora de Perú, o null. Ver <see cref="Backend.Models.RolPermiso.HoraDesde"/>.
+/// </summary>
+public class HorarioPermisoDto
+{
+    public string Submodulo { get; set; } = string.Empty;
+    public string Accion { get; set; } = string.Empty;
+    public string? Desde { get; set; }
+    public string? Hasta { get; set; }
+}

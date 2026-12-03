@@ -6,8 +6,9 @@ import type { DataTableColumn } from '../../components/ui'
 import { resolveNav } from '../../components/layout'
 import { ApiError } from '../../lib/apiClient'
 import { useRealtime } from '../../lib/realtime'
-import { ALCANCE, ALCANCE_LABEL } from './permisoApi'
+import { ALCANCE, ALCANCE_LABEL, horaVencida } from './permisoApi'
 import type { Alcance } from './permisoApi'
+import { HastaQueHora } from './HastaQueHora'
 import { ESTADO_SOLICITUD, solicitudApi } from './solicitudApi'
 import type { SolicitudPermisoResponse } from './solicitudApi'
 
@@ -237,7 +238,7 @@ function ModalAprobar({
     }
   }
 
-  const listo = alcance !== ALCANCE.temporal || expiraEn !== ''
+  const listo = alcance !== ALCANCE.temporal || !horaVencida(expiraEn)
 
   return (
     <Modal
@@ -290,23 +291,14 @@ function ModalAprobar({
           <p className="mt-1.5 text-xs text-ink-soft">
             {alcance === ALCANCE.unaVez &&
               'Se gasta al usarlo una vez. Si la operación falla, no se gasta.'}
-            {alcance === ALCANCE.temporal && 'Deja de valer solo, sin que nadie tenga que retirarlo.'}
+            {alcance === ALCANCE.temporal &&
+              'Vale hasta la hora que elijas (por ejemplo, editar pedidos hasta las 8 p. m.) y deja de valer solo.'}
             {alcance === ALCANCE.permanente &&
               'No vence. Si varias personas lo piden, es mejor ponerlo en el rol.'}
           </p>
         </div>
 
-        {alcance === ALCANCE.temporal && (
-          <label className="block">
-            <span className="mb-1.5 block text-sm font-medium text-ink">Vence el</span>
-            <input
-              type="datetime-local"
-              value={expiraEn}
-              onChange={(e) => setExpiraEn(e.target.value)}
-              className="w-full rounded-field border border-line px-3 py-2 text-sm"
-            />
-          </label>
-        )}
+        {alcance === ALCANCE.temporal && <HastaQueHora valor={expiraEn} onChange={setExpiraEn} />}
 
         <label className="block">
           <span className="mb-1.5 block text-sm font-medium text-ink">

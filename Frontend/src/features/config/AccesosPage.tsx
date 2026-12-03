@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Inbox, RotateCcw, Save, ShieldCheck, ShieldPlus, Users } from 'lucide-react'
+import { Clock, Inbox, RotateCcw, Save, ShieldCheck, ShieldPlus, Users } from 'lucide-react'
 import { Alert, Button, cn, PageHeader, PageSection, Tabs, useToast } from '../../components/ui'
 import { ExcepcionesPermisos } from './ExcepcionesPermisos'
 import { permisoApi } from './permisoApi'
@@ -7,7 +7,8 @@ import { BandejaSolicitudes } from './BandejaSolicitudes'
 import { ESTADO_SOLICITUD, solicitudApi } from './solicitudApi'
 import { MatrizPermisos, clave } from './MatrizPermisos'
 import { ApiError } from '../../lib/apiClient'
-import { catalogoPermisos } from '../../lib/permisos'
+import { catalogoPermisos, usePermisos } from '../../lib/permisos'
+import { HorariosRol } from './HorariosRol'
 import type { SubmoduloCatalogo } from '../../lib/permisos'
 import { rolApi } from './rolApi'
 import type { RolPermisoResponse, RolResponse } from './rolApi'
@@ -29,6 +30,7 @@ type Marcas = Set<string>
  */
 export function AccesosPage() {
   const toast = useToast()
+  const { puede } = usePermisos()
   const [roles, setRoles] = useState<RolResponse[]>([])
   const [catalogo, setCatalogo] = useState<SubmoduloCatalogo[]>([])
   const [rolId, setRolId] = useState<number | null>(null)
@@ -244,6 +246,33 @@ export function AccesosPage() {
 
   const pantallasActivas = catalogo.filter((s) => marcas.has(clave(s.submodulo, 'ver'))).length
 
+  // El mismo selector de rol en "Por rol" y en "Horarios": se trabaja sobre el rol elegido en cualquiera de las dos.
+  const selectorRol = (
+    <div
+      role="tablist"
+      aria-label="Rol a configurar"
+      className="mb-4 inline-flex flex-wrap gap-1 rounded-full bg-surface-alt p-1"
+    >
+      {roles.map((r) => (
+        <button
+          key={r.id}
+          type="button"
+          role="tab"
+          aria-selected={rolId === r.id}
+          onClick={() => setRolId(r.id)}
+          className={cn(
+            'cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
+            rolId === r.id
+              ? 'bg-white text-[rgb(var(--sys-ink-rgb))] shadow-sm'
+              : 'text-ink-muted hover:text-ink',
+          )}
+        >
+          {r.nombre}
+        </button>
+      ))}
+    </div>
+  )
+
   return (
     <div className="space-y-5">
       <PageHeader
@@ -255,11 +284,15 @@ export function AccesosPage() {
               : 'Accesos'
             : pestana === 'usuario'
               ? 'Permisos por persona'
-              : 'Solicitudes de permiso'
+              : pestana === 'horarios'
+                ? 'Horarios por rol'
+                : 'Solicitudes de permiso'
         }
         description={
           pestana === 'solicitudes'
             ? 'Lo que la gente pidió al toparse con una acción bloqueada.'
+            : pestana === 'horarios'
+            ? 'A partir de qué hora un rol ya no puede hacer algo: por ejemplo, editar pedidos después de las 5 p. m.'
             : pestana === 'usuario'
             ? 'Permisos extra para una persona, sin cambiarle el rol.'
             : rol
@@ -293,6 +326,7 @@ export function AccesosPage() {
         items={[
           { id: 'rol', label: 'Por rol', icon: <Users size={15} /> },
           { id: 'usuario', label: 'Por persona', icon: <ShieldPlus size={15} /> },
+          { id: 'horarios', label: 'Horarios', icon: <Clock size={15} /> },
           {
             id: 'solicitudes',
             label: 'Solicitudes',
@@ -303,6 +337,18 @@ export function AccesosPage() {
       />
 
       {pestana === 'usuario' && <ExcepcionesPermisos />}
+      {pestana === 'horarios' && (
+        <PageSection>
+          {selectorRol}
+          {rol?.protegido ? (
+            <p className="rounded-field border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+              El <b>Administrador</b> puede todo a cualquier hora: no lleva horarios.
+            </p>
+          ) : (
+            rol && <HorariosRol rol={rol} puedeEditar={puede('config.accesos', 'editar')} />
+          )}
+        </PageSection>
+      )}
       {pestana === 'solicitudes' && <BandejaSolicitudes />}
 
       {pestana === 'rol' && (
@@ -322,30 +368,7 @@ export function AccesosPage() {
       )}
 
       <PageSection>
-        {/* Selector de rol */}
-        <div
-          role="tablist"
-          aria-label="Rol a configurar"
-          className="mb-4 inline-flex flex-wrap gap-1 rounded-full bg-surface-alt p-1"
-        >
-          {roles.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              role="tab"
-              aria-selected={rolId === r.id}
-              onClick={() => setRolId(r.id)}
-              className={cn(
-                'cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
-                rolId === r.id
-                  ? 'bg-white text-[rgb(var(--sys-ink-rgb))] shadow-sm'
-                  : 'text-ink-muted hover:text-ink',
-              )}
-            >
-              {r.nombre}
-            </button>
-          ))}
-        </div>
+        {selectorRol}
 
         <MatrizPermisos
           catalogo={catalogo}

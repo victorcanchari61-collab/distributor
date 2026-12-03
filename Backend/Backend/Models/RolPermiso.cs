@@ -25,4 +25,24 @@ public class RolPermiso
 
     /// <summary>Ver, crear, editar, anular... Ver <see cref="Accion"/>.</summary>
     public string Accion { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Horario del permiso, en hora de Perú, todos los días: "los vendedores editan pedidos solo hasta las 8 p. m.".
+    /// Null en los dos = a cualquier hora. Solo <see cref="HoraHasta"/> = desde que abre el día hasta esa hora; solo
+    /// <see cref="HoraDesde"/> = desde esa hora hasta medianoche. Si desde es mayor que hasta, el horario cruza la
+    /// medianoche (de 10 p. m. a 6 a. m.). Fuera del horario el rol no lo da; un permiso suelto a la persona sí.
+    /// </summary>
+    public TimeSpan? HoraDesde { get; set; }
+
+    public TimeSpan? HoraHasta { get; set; }
+
+    /// <summary>Si a esa hora del día (hora de Perú) el permiso vale.</summary>
+    public static bool EnHorario(TimeSpan? desde, TimeSpan? hasta, TimeSpan ahora) => (desde, hasta) switch
+    {
+        (null, null) => true,
+        (null, TimeSpan h) => ahora < h,
+        (TimeSpan d, null) => ahora >= d,
+        (TimeSpan d, TimeSpan h) when d <= h => ahora >= d && ahora < h,
+        (TimeSpan d, TimeSpan h) => ahora >= d || ahora < h,
+    };
 }

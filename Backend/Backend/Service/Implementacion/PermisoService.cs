@@ -54,7 +54,7 @@ public class PermisoService : IPermisoService
 
         // La union de los permisos de TODOS sus roles: tener mas roles nunca le quita nada.
         var permisos = new HashSet<string>();
-        foreach (var rolId in usuario.RolIds) permisos.UnionWith(await DeRolAsync(rolId));
+        foreach (var rolId in usuario.RolIds) permisos.UnionWith(await DeRolAhoraAsync(rolId));
         foreach (var e in await VigentesAsync(usuarioId))
         {
             permisos.Add($"{e.Submodulo}:{e.Accion}");
@@ -73,7 +73,7 @@ public class PermisoService : IPermisoService
         // hacer igual.
         foreach (var rolId in usuario.RolIds)
         {
-            if ((await DeRolAsync(rolId)).Contains($"{submodulo}:{accion}"))
+            if ((await DeRolAhoraAsync(rolId)).Contains($"{submodulo}:{accion}"))
                 return Veredicto.PorRol;
         }
 
@@ -125,6 +125,12 @@ public class PermisoService : IPermisoService
         if (permiso.Alcance == AlcancePermiso.Temporal && permiso.ExpiraEn is null)
         {
             throw new BadRequestException("Un permiso temporal necesita fecha de vencimiento");
+        }
+
+        // "Hasta las 8" cuando ya son las 9: nacería vencido y quien lo pidió seguiría bloqueado sin saber por qué.
+        if (permiso.Alcance == AlcancePermiso.Temporal && permiso.ExpiraEn <= DateTime.UtcNow)
+        {
+            throw new BadRequestException("Esa hora ya pasó: elige una hora que todavía no llegue.");
         }
 
         // Fuera de Temporal la fecha no significa nada, y guardada confundiria a
@@ -412,20 +418,131 @@ public class PermisoService : IPermisoService
         return u is null ? null : new UsuarioMinimo([u.RolId, .. u.Adicionales], u.Admin);
     }
 
-    private async Task<IReadOnlySet<string>> DeRolAsync(int rolId)
+    /// <summary>Lo que da un rol y, de eso, lo que tiene horario. Es lo que se cachea.</summary>
+    private sealed record PermisosDeRol(
+        IReadOnlySet<string> Claves,
+        IReadOnlyDictionary<string, (TimeSpan? Desde, TimeSpan? Hasta)> Horarios);
+
+    private async Task<PermisosDeRol> DeRolAsync(int rolId)
     {
-        if (_cache.TryGetValue(Llave(rolId), out IReadOnlySet<string>? guardado) && guardado is not null)
+        if (_cache.TryGetValue(Llave(rolId), out PermisosDeRol? guardado) && guardado is not null)
             return guardado;
 
-        var permisos = await _context.RolPermisos
+        var filas = await _context.RolPermisos
             .AsNoTracking()
             .Where(p => p.RolId == rolId)
-            .Select(p => p.Submodulo + ":" + p.Accion)
+            .Select(p => new { Clave = p.Submodulo + ":" + p.Accion, p.HoraDesde, p.HoraHasta })
             .ToListAsync();
 
-        IReadOnlySet<string> resultado = permisos.ToHashSet();
+        var resultado = new PermisosDeRol(
+            filas.Select(f => f.Clave).ToHashSet(),
+            filas.Where(f => f.HoraDesde != null || f.HoraHasta != null)
+                .ToDictionary(f => f.Clave, f => (f.HoraDesde, f.HoraHasta)));
         _cache.Set(Llave(rolId), resultado, Vigencia);
         return resultado;
+    }
+
+    /// <summary>La hora del día en Perú: el horario de un permiso se lee en hora de calle.</summary>
+    private static TimeSpan HoraActual => Zona.ALocal(DateTime.UtcNow).TimeOfDay;
+
+    /// <summary>
+    /// Lo que el rol da AHORA: lo que tiene horario solo cuenta dentro de su horario. Se calcula en cada consulta
+    /// (lo cacheado es la lista, no la hora), así a las 8:00 p. m. en punto deja de valer sin esperar al caché.
+    /// </summary>
+    private async Task<IReadOnlySet<string>> DeRolAhoraAsync(int rolId)
+    {
+        var rol = await DeRolAsync(rolId);
+        if (rol.Horarios.Count == 0) return rol.Claves;
+
+        var ahora = HoraActual;
+        return rol.Claves
+            .Where(c => !rol.Horarios.TryGetValue(c, out var h) || RolPermiso.EnHorario(h.Desde, h.Hasta, ahora))
+            .ToHashSet();
+    }
+
+    private static string? HoraTexto(TimeSpan? hora) => hora is TimeSpan h ? $"{h.Hours:00}:{h.Minutes:00}" : null;
+
+    private static TimeSpan? LeerHora(string? texto, string campo)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) return null;
+        if (!TimeSpan.TryParse(texto, out var hora) || hora < TimeSpan.Zero || hora >= TimeSpan.FromDays(1))
+            throw new BadRequestException($"La hora \"{texto}\" de {campo} no es válida: usa HH:mm (por ejemplo 20:00).");
+        return new TimeSpan(hora.Hours, hora.Minutes, 0);
+    }
+
+    /// <summary>"8:00 p. m.": como se le dice la hora a una persona.</summary>
+    private static string HoraBonita(TimeSpan hora) =>
+        DateTime.Today.Add(hora).ToString("h:mm tt", new System.Globalization.CultureInfo("es-PE"));
+
+    public async Task<List<Backend.Dtos.Requests.HorarioPermisoDto>> HorariosDeRolAsync(int rolId) =>
+        (await _context.RolPermisos
+            .AsNoTracking()
+            .Where(p => p.RolId == rolId && (p.HoraDesde != null || p.HoraHasta != null))
+            .OrderBy(p => p.Submodulo).ThenBy(p => p.Accion)
+            .ToListAsync())
+        .Select(p => new Backend.Dtos.Requests.HorarioPermisoDto
+        {
+            Submodulo = p.Submodulo,
+            Accion = p.Accion,
+            Desde = HoraTexto(p.HoraDesde),
+            Hasta = HoraTexto(p.HoraHasta),
+        })
+        .ToList();
+
+    public async Task GuardarHorariosRolAsync(int rolId, IReadOnlyCollection<Backend.Dtos.Requests.HorarioPermisoDto> horarios)
+    {
+        var filas = await _context.RolPermisos.Where(p => p.RolId == rolId).ToListAsync();
+        var porClave = filas.ToDictionary(f => $"{f.Submodulo}:{f.Accion}");
+
+        var nuevos = new Dictionary<string, (TimeSpan? Desde, TimeSpan? Hasta)>();
+        foreach (var h in horarios)
+        {
+            var clave = $"{h.Submodulo}:{h.Accion}";
+            if (!porClave.ContainsKey(clave))
+                throw new BadRequestException("Solo se le pone horario a lo que el rol ya puede hacer: márcalo primero.");
+            var desde = LeerHora(h.Desde, "inicio");
+            var hasta = LeerHora(h.Hasta, "fin");
+            if (desde is not null && desde == hasta)
+                throw new BadRequestException("La hora de inicio y la de fin no pueden ser la misma.");
+            nuevos[clave] = (desde, hasta);
+        }
+
+        foreach (var (clave, fila) in porClave)
+        {
+            var (desde, hasta) = nuevos.GetValueOrDefault(clave);
+            fila.HoraDesde = desde;
+            fila.HoraHasta = hasta;
+        }
+
+        await _context.SaveChangesAsync();
+        OlvidarRol(rolId);
+        // Quien tiene ese rol abierto ve habilitarse o apagarse el botón según la hora sin volver a entrar.
+        await _notificador.AvisarAsync("permisos", "horarios", new { rolId });
+    }
+
+    public async Task<string?> FueraDeHorarioAsync(int usuarioId, string submodulo, string accion)
+    {
+        var usuario = await UsuarioAsync(usuarioId);
+        if (usuario is null || usuario.EsAdministrador) return null;
+
+        var clave = $"{submodulo}:{accion}";
+        foreach (var rolId in usuario.RolIds)
+        {
+            var rol = await DeRolAsync(rolId);
+            if (rol.Horarios.TryGetValue(clave, out var h) && !RolPermiso.EnHorario(h.Desde, h.Hasta, HoraActual))
+            {
+                return (h.Desde, h.Hasta) switch
+                {
+                    (null, TimeSpan hasta) =>
+                        $"Fuera de horario: desde las {HoraBonita(hasta)} ya no se puede. Mañana se habilita de nuevo.",
+                    (TimeSpan desde, null) => $"Fuera de horario: tu rol lo permite desde las {HoraBonita(desde)}.",
+                    (TimeSpan desde, TimeSpan hasta) =>
+                        $"Fuera de horario: tu rol lo permite de {HoraBonita(desde)} a {HoraBonita(hasta)}.",
+                    _ => null,
+                };
+            }
+        }
+        return null;
     }
 
     private async Task<List<UsuarioPermiso>> VigentesAsync(int usuarioId)

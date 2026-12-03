@@ -90,6 +90,21 @@ public interface IPermisoService
     /// </summary>
     void OlvidarRol(int rolId);
 
+    /// <summary>Los permisos del rol que tienen horario (los demás valen a cualquier hora).</summary>
+    Task<List<Backend.Dtos.Requests.HorarioPermisoDto>> HorariosDeRolAsync(int rolId);
+
+    /// <summary>
+    /// Reemplaza los horarios del rol: los que vienen quedan con su horario y los demás permisos, sin horario. Solo se
+    /// le pone horario a lo que el rol ya tiene marcado.
+    /// </summary>
+    Task GuardarHorariosRolAsync(int rolId, IReadOnlyCollection<Backend.Dtos.Requests.HorarioPermisoDto> horarios);
+
+    /// <summary>
+    /// Si a esta persona su rol le daría el permiso pero ahora está fuera de horario: el texto para decírselo
+    /// ("Solo hasta las 8:00 p. m."). Null si no es por horario.
+    /// </summary>
+    Task<string?> FueraDeHorarioAsync(int usuarioId, string submodulo, string accion);
+
     /// <summary>Las excepciones de una persona, vigentes y pasadas.</summary>
     Task<IReadOnlyList<UsuarioPermiso>> ExcepcionesAsync(int usuarioId);
 
