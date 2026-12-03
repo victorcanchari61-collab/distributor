@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   Ban,
   CheckCircle2,
+  Eye,
   FileUp,
   HandCoins,
   History,
@@ -56,7 +57,8 @@ export function DeudasAnterioresPage() {
   const [resumen, setResumen] = useState<ResumenDeudasAnteriores | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
-  const [abierta, setAbierta] = useState<number | null>(null)
+  const [viendo, setViendo] = useState<number | null>(null)
+  const [cobrando, setCobrando] = useState<DeudaAnterior | null>(null)
   const [importando, setImportando] = useState(false)
 
   const cargar = useCallback(async () => {
@@ -192,10 +194,43 @@ export function DeudasAnterioresPage() {
             ? 'Todavía no se subió el respaldo del sistema anterior.'
             : 'Nada pendiente aquí.'
       }
-      onRowClick={(d) => setAbierta(d.id)}
+      rowActions={(d) => (
+        <span className="flex gap-1">
+          <button
+            type="button"
+            onClick={() => setViendo(d.id)}
+            title="Ver detalle"
+            aria-label="Ver detalle"
+            className="cursor-pointer rounded-md p-1.5 text-ink-muted transition-colors hover:bg-surface-alt hover:text-ink"
+          >
+            <Eye size={16} />
+          </button>
+          {d.saldo > 0 && puede(SUB, 'cobrar') && (
+            <button
+              type="button"
+              onClick={() => setCobrando(d)}
+              title={d.tipo === 'COBRAR' ? 'Registrar cobro' : 'Registrar pago'}
+              aria-label={d.tipo === 'COBRAR' ? 'Registrar cobro' : 'Registrar pago'}
+              className="cursor-pointer rounded-md p-1.5 text-emerald-600 transition-colors hover:bg-emerald-50"
+            >
+              <HandCoins size={16} />
+            </button>
+          )}
+        </span>
+      )}
     >
-      {abierta !== null && (
-        <FichaDeuda id={abierta} puede={puede} onClose={() => setAbierta(null)} onCambio={() => void cargar()} />
+      {viendo !== null && (
+        <DetalleDeuda id={viendo} puede={puede} onClose={() => setViendo(null)} onCambio={() => void cargar()} />
+      )}
+      {cobrando && (
+        <CobrarDeuda
+          deuda={cobrando}
+          onClose={() => setCobrando(null)}
+          onListo={() => {
+            setCobrando(null)
+            void cargar()
+          }}
+        />
       )}
       {importando && (
         <ImportarRespaldo
@@ -211,9 +246,31 @@ export function DeudasAnterioresPage() {
   )
 }
 
-// ------------------------------------------------------------------- Ficha
+/** Total, pagado y saldo, en tres tarjetas. */
+function Cifras({ total, pagado, saldo }: { total: number; pagado: number; saldo: number }) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {[
+        { t: 'Total', v: total, c: 'text-ink' },
+        { t: 'Pagado', v: pagado, c: 'text-emerald-700' },
+        { t: 'Saldo', v: saldo, c: saldo > 0 ? 'text-red-600' : 'text-emerald-700' },
+      ].map((x) => (
+        <div key={x.t} className="rounded-field border border-line px-3 py-2">
+          <p className="text-xs text-ink-muted">{x.t}</p>
+          <p className={cn('text-lg font-extrabold tabular-nums', x.c)}>{soles(x.v)}</p>
+        </div>
+      ))}
+    </div>
+  )
+}
 
-function FichaDeuda({
+const subtitulo = (d: DeudaAnterior) =>
+  `${d.tipo === 'COBRAR' ? 'Venta al crédito' : 'Compra'} del ${dia(d.fecha)}${d.vencimiento ? `, vencía el ${dia(d.vencimiento)}` : ''}`
+
+// ------------------------------------------------------------- Ver detalle
+
+/** Solo lectura: los productos y todos los pagos (los de allá y los de aquí). Desde aquí se anula un pago de aquí. */
+function DetalleDeuda({
   id,
   puede,
   onClose,
@@ -227,53 +284,13 @@ function FichaDeuda({
   const toast = useToast()
   const [ficha, setFicha] = useState<DeudaAnteriorFicha | null>(null)
   const [error, setError] = useState('')
-  const [metodos, setMetodos] = useState<MetodoPagoOpcion[]>([])
-  const [metodoId, setMetodoId] = useState('')
-  const [monto, setMonto] = useState('')
-  const [desdeBoveda, setDesdeBoveda] = useState(false)
-  const [nota, setNota] = useState('')
-  const [guardando, setGuardando] = useState(false)
 
   useEffect(() => {
     deudaAnteriorApi
       .ficha(id)
-      .then((f) => {
-        setFicha(f)
-        setMonto(f.saldo > 0 ? f.saldo.toFixed(2) : '')
-      })
+      .then(setFicha)
       .catch((e) => setError(e instanceof ApiError ? e.message : 'No pudimos abrir la deuda.'))
-    metodoPagoApi
-      .opciones()
-      .then(setMetodos)
-      .catch(() => setMetodos([]))
   }, [id])
-
-  const cobrar = ficha?.tipo === 'COBRAR'
-  const metodo = metodos.find((m) => String(m.id) === metodoId)
-  const montoNum = Number(monto)
-  const montoValido = montoNum > 0 && !!ficha && montoNum <= ficha.saldo + 0.001
-
-  const registrar = async () => {
-    if (!ficha || !metodo || !montoValido) return
-    setGuardando(true)
-    try {
-      const nueva = await deudaAnteriorApi.registrarPago(ficha.id, {
-        metodoPagoId: metodo.id,
-        monto: Math.round(montoNum * 100) / 100,
-        desdeBoveda: !cobrar && metodo.tipo === 'EFECTIVO' && desdeBoveda,
-        nota: nota.trim() || undefined,
-      })
-      setFicha(nueva)
-      setMonto(nueva.saldo > 0 ? nueva.saldo.toFixed(2) : '')
-      setNota('')
-      toast.exito(`${cobrar ? 'Cobro' : 'Pago'} de ${soles(montoNum)} registrado`)
-      onCambio()
-    } catch (e) {
-      toast.error(e instanceof ApiError ? e.message : 'No pudimos registrarlo.')
-    } finally {
-      setGuardando(false)
-    }
-  }
 
   const anular = async (pagoId: number) => {
     if (!window.confirm('¿Anular este pago? La plata vuelve a su cuenta y el saldo de la deuda sube.')) return
@@ -291,30 +308,20 @@ function FichaDeuda({
       open
       size="xl"
       title={ficha ? `${ficha.documento} · ${ficha.nombre}` : 'Deuda del sistema anterior'}
-      description={
-        ficha
-          ? `${cobrar ? 'Venta al crédito' : 'Compra'} del ${dia(ficha.fecha)}${ficha.vencimiento ? `, vencía el ${dia(ficha.vencimiento)}` : ''}`
-          : undefined
-      }
+      description={ficha ? subtitulo(ficha) : undefined}
       onClose={onClose}
+      footer={
+        <Button variant="secondary" onClick={onClose}>
+          Cerrar
+        </Button>
+      }
     >
       {error && <Alert>{error}</Alert>}
       {!ficha ? (
         !error && <div className="h-40 animate-pulse rounded-panel bg-surface-alt" />
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { t: 'Total', v: ficha.total, c: 'text-ink' },
-              { t: 'Pagado', v: ficha.pagado, c: 'text-emerald-700' },
-              { t: 'Saldo', v: ficha.saldo, c: ficha.saldo > 0 ? 'text-red-600' : 'text-emerald-700' },
-            ].map((x) => (
-              <div key={x.t} className="rounded-field border border-line px-3 py-2">
-                <p className="text-xs text-ink-muted">{x.t}</p>
-                <p className={cn('text-lg font-extrabold tabular-nums', x.c)}>{soles(x.v)}</p>
-              </div>
-            ))}
-          </div>
+          <Cifras total={ficha.total} pagado={ficha.pagado} saldo={ficha.saldo} />
 
           <section>
             <h4 className="mb-2 text-sm font-bold text-ink">Productos</h4>
@@ -394,56 +401,107 @@ function FichaDeuda({
               </ul>
             )}
           </section>
-
-          {ficha.saldo > 0 ? (
-            puede(SUB, 'cobrar') && (
-              <section className="rounded-panel border border-line bg-surface-alt/50 p-4">
-                <h4 className="mb-1 text-sm font-bold text-ink">{cobrar ? 'Registrar cobro' : 'Registrar pago'}</h4>
-                <p className="mb-3 text-xs text-ink-muted">
-                  Con los métodos de este sistema.{' '}
-                  {cobrar
-                    ? 'El efectivo entra a tu caja; los demás, a la cuenta del método.'
-                    : 'El efectivo sale de tu caja (o de la bóveda); los demás, de la cuenta del método.'}
-                </p>
-                <div className="grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
-                  <Select label="Método de pago" value={metodoId} onChange={(e) => setMetodoId(e.target.value)}>
-                    <option value="">Elige el método…</option>
-                    {metodos.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {etiquetaMetodo(m)}
-                      </option>
-                    ))}
-                  </Select>
-                  <Input
-                    label="Monto"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    value={monto}
-                    onChange={(e) => setMonto(e.target.value)}
-                    error={monto && !montoValido ? `Hasta ${soles(ficha.saldo)}` : undefined}
-                  />
-                </div>
-                <div className="mt-2 grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-                  <Input label="Nota" optional value={nota} onChange={(e) => setNota(e.target.value)} maxLength={250} />
-                  <Button onClick={() => void registrar()} disabled={!metodo || !montoValido} loading={guardando}>
-                    <CheckCircle2 size={15} />
-                    {cobrar ? 'Registrar cobro' : 'Registrar pago'}
-                  </Button>
-                </div>
-                {!cobrar && metodo?.tipo === 'EFECTIVO' && (
-                  <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-ink-muted">
-                    <input type="checkbox" checked={desdeBoveda} onChange={(e) => setDesdeBoveda(e.target.checked)} />
-                    Sale de la bóveda de la empresa (no de mi caja)
-                  </label>
-                )}
-              </section>
-            )
-          ) : (
-            <Alert tone="info">Esta deuda ya está saldada.</Alert>
-          )}
         </div>
       )}
+    </Modal>
+  )
+}
+
+// ------------------------------------------------------- Registrar cobro
+
+/** Cobrar (o pagar) lo que falta, con los métodos de este sistema: mueve la caja o la cuenta del método. */
+function CobrarDeuda({ deuda, onClose, onListo }: { deuda: DeudaAnterior; onClose: () => void; onListo: () => void }) {
+  const toast = useToast()
+  const [metodos, setMetodos] = useState<MetodoPagoOpcion[]>([])
+  const [metodoId, setMetodoId] = useState('')
+  const [monto, setMonto] = useState(deuda.saldo.toFixed(2))
+  const [desdeBoveda, setDesdeBoveda] = useState(false)
+  const [nota, setNota] = useState('')
+  const [guardando, setGuardando] = useState(false)
+
+  useEffect(() => {
+    metodoPagoApi
+      .opciones()
+      .then(setMetodos)
+      .catch(() => setMetodos([]))
+  }, [])
+
+  const cobrar = deuda.tipo === 'COBRAR'
+  const metodo = metodos.find((m) => String(m.id) === metodoId)
+  const montoNum = Number(monto)
+  const montoValido = montoNum > 0 && montoNum <= deuda.saldo + 0.001
+
+  const registrar = async () => {
+    if (!metodo || !montoValido) return
+    setGuardando(true)
+    try {
+      await deudaAnteriorApi.registrarPago(deuda.id, {
+        metodoPagoId: metodo.id,
+        monto: Math.round(montoNum * 100) / 100,
+        desdeBoveda: !cobrar && metodo.tipo === 'EFECTIVO' && desdeBoveda,
+        nota: nota.trim() || undefined,
+      })
+      toast.exito(`${cobrar ? 'Cobro' : 'Pago'} de ${soles(montoNum)} registrado`)
+      onListo()
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'No pudimos registrarlo.')
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  return (
+    <Modal
+      open
+      size="md"
+      title={`${cobrar ? 'Registrar cobro' : 'Registrar pago'} · ${deuda.documento}`}
+      description={deuda.nombre}
+      onClose={onClose}
+      footer={
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button onClick={() => void registrar()} disabled={!metodo || !montoValido} loading={guardando}>
+            <CheckCircle2 size={15} />
+            {cobrar ? 'Registrar cobro' : 'Registrar pago'}
+          </Button>
+        </div>
+      }
+    >
+      <div className="space-y-4">
+        <Cifras total={deuda.total} pagado={deuda.pagado} saldo={deuda.saldo} />
+        <p className="text-xs text-ink-muted">
+          Con los métodos de este sistema.{' '}
+          {cobrar
+            ? 'El efectivo entra a tu caja; los demás, a la cuenta del método.'
+            : 'El efectivo sale de tu caja (o de la bóveda); los demás, de la cuenta del método.'}
+        </p>
+        <Select label="Método de pago" value={metodoId} onChange={(e) => setMetodoId(e.target.value)}>
+          <option value="">Elige el método…</option>
+          {metodos.map((m) => (
+            <option key={m.id} value={m.id}>
+              {etiquetaMetodo(m)}
+            </option>
+          ))}
+        </Select>
+        <Input
+          label="Monto"
+          type="number"
+          min="0"
+          step="0.01"
+          value={monto}
+          onChange={(e) => setMonto(e.target.value)}
+          error={monto && !montoValido ? `Hasta ${soles(deuda.saldo)}` : undefined}
+        />
+        {!cobrar && metodo?.tipo === 'EFECTIVO' && (
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-ink-muted">
+            <input type="checkbox" checked={desdeBoveda} onChange={(e) => setDesdeBoveda(e.target.checked)} />
+            Sale de la bóveda de la empresa (no de mi caja)
+          </label>
+        )}
+        <Input label="Nota" optional value={nota} onChange={(e) => setNota(e.target.value)} maxLength={250} />
+      </div>
     </Modal>
   )
 }
@@ -570,7 +628,6 @@ function ImportarRespaldo({ onClose, onListo }: { onClose: () => void; onListo: 
           <span className="text-sm font-semibold text-ink">
             {leyendo ? 'Leyendo el respaldo… (puede tardar unos segundos)' : 'Elegir archivo .sql'}
           </span>
-          <span className="text-xs text-ink-soft">El respaldo exportado desde phpMyAdmin del sistema anterior</span>
           <input
             type="file"
             accept=".sql,text/plain"
