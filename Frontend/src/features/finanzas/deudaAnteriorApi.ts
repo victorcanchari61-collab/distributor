@@ -13,6 +13,8 @@ export interface DeudaAnterior {
   total: number
   pagado: number
   saldo: number
+  /** La ruta del cliente (solo en las de cobrar). */
+  ruta: string | null
   diasVencida: number
   fechaImportacion: string
 }
@@ -36,6 +38,8 @@ export interface ResumenDeudasAnteriores {
   deudasPorCobrar: number
   porPagar: number
   deudasPorPagar: number
+  /** Quien mira es un vendedor: ve solo las de cobrar de sus rutas. */
+  soloMisRutas: boolean
   cobrado: number
   pagado: number
 }
@@ -49,6 +53,10 @@ export interface DeudaImportada {
   fecha: string
   vencimiento: string | null
   total: number
+  /** DNI/RUC del cliente allá: solo para hallar su ruta de hoy (no se guarda). */
+  documentoCliente?: string | null
+  /** La ruta que tenía allá ("3"). */
+  rutaAnterior?: string | null
   detalle: { producto: string; unidad: string | null; cantidad: number; precio: number; subtotal: number }[]
   pagos: { fecha: string; monto: number; metodo: string }[]
 }
@@ -57,6 +65,7 @@ export interface ImportarDeudasResultado {
   creadas: number
   yaEstaban: number
   omitidas: number
+  rutasActualizadas: number
 }
 
 export const deudaAnteriorApi = {

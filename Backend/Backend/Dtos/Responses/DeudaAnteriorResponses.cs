@@ -12,6 +12,7 @@ public class DeudaAnteriorResponse
     public decimal Total { get; set; }
     public decimal Pagado { get; set; }
     public decimal Saldo { get; set; }
+    public string? Ruta { get; set; }
 
     /// <summary>Días desde que venció (o desde la emisión, si no tenía vencimiento); 0 si aún no vence.</summary>
     public int DiasVencida { get; set; }
@@ -54,6 +55,9 @@ public class ResumenDeudasAnterioresResponse
     public decimal PorPagar { get; set; }
     public int DeudasPorPagar { get; set; }
 
+    /// <summary>Quien mira solo ve las de cobrar de sus rutas (un vendedor): no ve las de proveedores.</summary>
+    public bool SoloMisRutas { get; set; }
+
     /// <summary>Lo cobrado y pagado aquí (sin lo anulado), desde que se importaron.</summary>
     public decimal Cobrado { get; set; }
     public decimal Pagado { get; set; }
@@ -68,4 +72,7 @@ public class ImportarDeudasResponse
 
     /// <summary>Llegaron sin saldo o con datos que no cuadran: no se guardan.</summary>
     public int Omitidas { get; set; }
+
+    /// <summary>De las que ya estaban, a cuántas se les completó o corrigió la ruta.</summary>
+    public int RutasActualizadas { get; set; }
 }

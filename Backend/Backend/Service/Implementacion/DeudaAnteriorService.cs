@@ -22,14 +22,19 @@ public class DeudaAnteriorService : IDeudaAnteriorService
     private readonly ICuentaFinancieraService _cuentas;
     private readonly IUsuarioActual _usuarioActual;
     private readonly INotificador _notificador;
+    private readonly IPermisoService _permisos;
+
+    private const string Submodulo = "finanzas.deudasanteriores";
 
     public DeudaAnteriorService(
         AppDbContext context,
         IFinanzasService finanzas,
         ICuentaFinancieraService cuentas,
         IUsuarioActual usuarioActual,
-        INotificador notificador)
+        INotificador notificador,
+        IPermisoService permisos)
     {
+        _permisos = permisos;
         _context = context;
         _finanzas = finanzas;
         _cuentas = cuentas;
@@ -38,6 +43,24 @@ public class DeudaAnteriorService : IDeudaAnteriorService
     }
 
     private static decimal R2(decimal v) => Math.Round(v, 2);
+
+    /// <summary>
+    /// Qué deudas puede ver quien pide: todas (la oficina) o solo las de cobrar de los clientes de sus rutas (un
+    /// vendedor, con "Qué ve" acotado en Accesos). Una deuda sin ruta solo la ve quien ve todas.
+    /// </summary>
+    private async Task<IQueryable<DeudaAnterior>> VisiblesAsync()
+    {
+        if (_usuarioActual.Id is not int uid) return _context.DeudasAnteriores.Where(_ => false);
+        var alcance = await _permisos.AlcanceFiltroAsync(uid, Submodulo);
+        if (alcance.SinRestriccion) return _context.DeudasAnteriores;
+
+        var rutas = alcance.RutaIds;
+        return _context.DeudasAnteriores.Where(d =>
+            d.Tipo == TipoDeudaAnterior.Cobrar && d.RutaId != null && rutas.Contains(d.RutaId.Value));
+    }
+
+    private async Task<bool> VeTodoAsync() =>
+        _usuarioActual.Id is int uid && (await _permisos.AlcanceFiltroAsync(uid, Submodulo)).SinRestriccion;
 
     private static string Texto(string? valor, int largo, string porDefecto = "")
     {
@@ -66,6 +89,7 @@ public class DeudaAnteriorService : IDeudaAnteriorService
         r.Total = d.Total;
         r.Pagado = d.Pagado;
         r.Saldo = R2(d.Total - d.Pagado);
+        r.Ruta = d.Ruta?.Nombre;
         r.DiasVencida = d.Total - d.Pagado > 0 ? DiasVencida(d) : 0;
         r.FechaImportacion = d.FechaImportacion;
         return r;
@@ -77,7 +101,7 @@ public class DeudaAnteriorService : IDeudaAnteriorService
     {
         if (!TipoDeudaAnterior.EsValido(tipo)) throw new BadRequestException("Elige COBRAR o PAGAR.");
 
-        var consulta = _context.DeudasAnteriores.AsNoTracking().Where(d => d.Tipo == tipo);
+        var consulta = (await VisiblesAsync()).AsNoTracking().Include(d => d.Ruta).Where(d => d.Tipo == tipo);
         if (!incluirSaldadas) consulta = consulta.Where(d => d.Total - d.Pagado > 0);
 
         return (await consulta.OrderBy(d => d.Fecha).ThenBy(d => d.Id).ToListAsync())
@@ -87,11 +111,12 @@ public class DeudaAnteriorService : IDeudaAnteriorService
 
     public async Task<DeudaAnteriorFichaResponse> FichaAsync(int id)
     {
-        var d = await _context.DeudasAnteriores.AsNoTracking()
+        var d = await (await VisiblesAsync()).AsNoTracking()
+            .Include(x => x.Ruta)
             .Include(x => x.Detalle)
             .Include(x => x.Pagos).ThenInclude(p => p.Usuario)
             .FirstOrDefaultAsync(x => x.Id == id)
-            ?? throw new NotFoundException("Esa deuda no existe.");
+            ?? throw new NotFoundException("Esa deuda no existe o no es de tus rutas.");
 
         var ficha = (DeudaAnteriorFichaResponse)Mapear(d, new DeudaAnteriorFichaResponse());
         ficha.Detalle = d.Detalle.OrderBy(x => x.Id).Select(x => new DeudaAnteriorDetalleResponse
@@ -118,13 +143,15 @@ public class DeudaAnteriorService : IDeudaAnteriorService
 
     public async Task<ResumenDeudasAnterioresResponse> ResumenAsync()
     {
-        var porTipo = await _context.DeudasAnteriores.AsNoTracking()
+        var visibles = await VisiblesAsync();
+        var porTipo = await visibles.AsNoTracking()
             .Where(d => d.Total - d.Pagado > 0)
             .GroupBy(d => d.Tipo)
             .Select(g => new { Tipo = g.Key, Saldo = g.Sum(d => d.Total - d.Pagado), Cantidad = g.Count() })
             .ToListAsync();
+        var ids = visibles.Select(d => d.Id);
         var aqui = await _context.DeudaAnteriorPagos.AsNoTracking()
-            .Where(p => !p.DelSistemaAnterior && !p.Anulado)
+            .Where(p => !p.DelSistemaAnterior && !p.Anulado && ids.Contains(p.DeudaAnteriorId))
             .GroupBy(p => p.DeudaAnterior!.Tipo)
             .Select(g => new { Tipo = g.Key, Monto = g.Sum(p => p.Monto) })
             .ToListAsync();
@@ -137,6 +164,7 @@ public class DeudaAnteriorService : IDeudaAnteriorService
             DeudasPorCobrar = cobrar?.Cantidad ?? 0,
             PorPagar = R2(pagar?.Saldo ?? 0),
             DeudasPorPagar = pagar?.Cantidad ?? 0,
+            SoloMisRutas = !await VeTodoAsync(),
             Cobrado = R2(aqui.FirstOrDefault(x => x.Tipo == TipoDeudaAnterior.Cobrar)?.Monto ?? 0),
             Pagado = R2(aqui.FirstOrDefault(x => x.Tipo == TipoDeudaAnterior.Pagar)?.Monto ?? 0),
         };
@@ -151,19 +179,50 @@ public class DeudaAnteriorService : IDeudaAnteriorService
 
         var respuesta = new ImportarDeudasResponse();
         var llaves = request.Deudas.Select(d => d.OrigenId).Distinct().ToList();
-        var existentes = (await _context.DeudasAnteriores.AsNoTracking()
+        var existentes = (await _context.DeudasAnteriores
                 .Where(d => llaves.Contains(d.OrigenId))
-                .Select(d => new { d.Tipo, d.OrigenId })
                 .ToListAsync())
-            .Select(d => (d.Tipo, d.OrigenId))
-            .ToHashSet();
+            .ToDictionary(d => (d.Tipo, d.OrigenId));
+
+        // La ruta de cada cliente: la que tiene HOY aquí (por su documento) y, si no está, la de su ruta en el
+        // sistema anterior (las rutas se migraron con el mismo nombre: la "3" de allá es la "3" de aquí).
+        var documentos = request.Deudas
+            .Select(d => d.DocumentoCliente?.Trim())
+            .Where(d => !string.IsNullOrEmpty(d))
+            .Distinct()
+            .ToList();
+        var rutaPorDocumento = (await _context.Clientes.AsNoTracking()
+                .Where(c => documentos.Contains(c.Documento) && c.RutaId != null)
+                .Select(c => new { c.Documento, c.RutaId })
+                .ToListAsync())
+            .GroupBy(c => c.Documento)
+            .ToDictionary(g => g.Key, g => g.First().RutaId);
+        var rutaPorNombre = (await _context.Rutas.AsNoTracking().Select(r => new { r.Id, r.Nombre }).ToListAsync())
+            .GroupBy(r => r.Nombre.Trim())
+            .ToDictionary(g => g.Key, g => (int?)g.First().Id);
+        int? RutaDe(DeudaImportadaRequest d) =>
+            d.Tipo?.Trim().ToUpperInvariant() != TipoDeudaAnterior.Cobrar ? null
+            : rutaPorDocumento.GetValueOrDefault(d.DocumentoCliente?.Trim() ?? "")
+              ?? rutaPorNombre.GetValueOrDefault(d.RutaAnterior?.Trim() ?? "");
 
         var ahora = DateTime.UtcNow;
         var vistas = new HashSet<(string, int)>();
         foreach (var d in request.Deudas)
         {
             var tipo = (d.Tipo ?? string.Empty).Trim().ToUpperInvariant();
-            if (existentes.Contains((tipo, d.OrigenId)) || !vistas.Add((tipo, d.OrigenId)))
+            if (existentes.TryGetValue((tipo, d.OrigenId), out var yaEsta))
+            {
+                // No se duplica ni se tocan sus pagos; solo se completa la ruta si faltaba o cambió.
+                respuesta.YaEstaban++;
+                vistas.Add((tipo, d.OrigenId));
+                if (RutaDe(d) is int ruta && yaEsta.RutaId != ruta)
+                {
+                    yaEsta.RutaId = ruta;
+                    respuesta.RutasActualizadas++;
+                }
+                continue;
+            }
+            if (!vistas.Add((tipo, d.OrigenId)))
             {
                 respuesta.YaEstaban++;
                 continue;
@@ -187,6 +246,7 @@ public class DeudaAnteriorService : IDeudaAnteriorService
                 Nombre = Texto(d.Nombre, 200, "Sin nombre"),
                 Fecha = d.Fecha.Date,
                 Vencimiento = d.Vencimiento?.Date,
+                RutaId = RutaDe(d),
                 Total = total,
                 Pagado = pagado,
                 FechaImportacion = ahora,
@@ -212,7 +272,7 @@ public class DeudaAnteriorService : IDeudaAnteriorService
         }
 
         await _context.SaveChangesAsync();
-        if (respuesta.Creadas > 0)
+        if (respuesta.Creadas > 0 || respuesta.RutasActualizadas > 0)
             await _notificador.AvisarAsync("deudasanteriores", "importadas", new { respuesta.Creadas });
         return respuesta;
     }
@@ -224,8 +284,8 @@ public class DeudaAnteriorService : IDeudaAnteriorService
         if (_usuarioActual.Id is not int usuarioId)
             throw new UnauthorizedException("Inicia sesión para registrar el pago.");
 
-        var deuda = await _context.DeudasAnteriores.FirstOrDefaultAsync(d => d.Id == id)
-                    ?? throw new NotFoundException("Esa deuda no existe.");
+        var deuda = await (await VisiblesAsync()).FirstOrDefaultAsync(d => d.Id == id)
+                    ?? throw new NotFoundException("Esa deuda no existe o no es de tus rutas.");
 
         var monto = R2(request.Monto);
         var saldo = R2(deuda.Total - deuda.Pagado);
@@ -300,6 +360,8 @@ public class DeudaAnteriorService : IDeudaAnteriorService
         var pago = await _context.DeudaAnteriorPagos.Include(p => p.DeudaAnterior)
                        .FirstOrDefaultAsync(p => p.Id == pagoId)
                    ?? throw new NotFoundException("Ese pago no existe.");
+        var deudaVisible = await (await VisiblesAsync()).AnyAsync(d => d.Id == pago.DeudaAnteriorId);
+        if (!deudaVisible) throw new NotFoundException("Ese pago no existe o no es de tus rutas.");
         if (pago.DelSistemaAnterior)
             throw new BadRequestException("Los pagos del sistema anterior son historial: no se anulan aquí.");
         if (pago.Anulado) throw new ConflictException("Ese pago ya está anulado.");

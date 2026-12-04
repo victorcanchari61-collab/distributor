@@ -138,7 +138,7 @@ export function leerRespaldoAnterior(sql: string): RespaldoLeido {
   const pagosCompra = agrupar(leerTabla(sql, 'dias_compras'), 'id_compra')
   const detalleCompra = agrupar(leerTabla(sql, 'productos_compras'), 'id_compra')
   const productos = new Map(leerTabla(sql, 'productos').map((p) => [p.id_producto, p.descripcion ?? '']))
-  const clientes = new Map(leerTabla(sql, 'clientes').map((c) => [c.id_cliente, c.datos ?? '']))
+  const clientes = new Map(leerTabla(sql, 'clientes').map((c) => [c.id_cliente, c]))
   const proveedores = new Map(
     leerTabla(sql, 'proveedores').map((p) => [p.proveedor_id, p.razon_social || p.nombre_comercial || '']),
   )
@@ -161,7 +161,10 @@ export function leerRespaldoAnterior(sql: string): RespaldoLeido {
       tipo: 'COBRAR',
       origenId: num(v.id_venta),
       documento: [v.serie, v.numero].filter(Boolean).join('-'),
-      nombre: (clientes.get(v.id_cliente) ?? '').trim() || `Cliente #${v.id_cliente}`,
+      nombre: (clientes.get(v.id_cliente)?.datos ?? '').trim() || `Cliente #${v.id_cliente}`,
+      // Para que cada vendedor vea las de sus rutas: con esto el servidor halla la ruta del cliente.
+      documentoCliente: clientes.get(v.id_cliente)?.documento ?? null,
+      rutaAnterior: clientes.get(v.id_cliente)?.id_ruta ?? null,
       fecha: dia(v.fecha_emision) ?? new Date().toISOString().slice(0, 10),
       vencimiento: dia(v.fecha_vencimiento),
       total,

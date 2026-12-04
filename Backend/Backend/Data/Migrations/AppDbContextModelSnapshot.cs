@@ -1689,6 +1689,9 @@ namespace Backend.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("RutaId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -1702,6 +1705,8 @@ namespace Backend.Data.Migrations
                         .HasColumnType("datetime(6)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RutaId");
 
                     b.HasIndex("Tipo", "Fecha");
 
@@ -6376,6 +6381,16 @@ namespace Backend.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Despacho");
+
+                    b.Navigation("Ruta");
+                });
+
+            modelBuilder.Entity("Backend.Models.DeudaAnterior", b =>
+                {
+                    b.HasOne("Backend.Models.Ruta", "Ruta")
+                        .WithMany()
+                        .HasForeignKey("RutaId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Ruta");
                 });

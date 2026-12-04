@@ -355,8 +355,9 @@ const menuGrupos = <MenuGrupo>[
       ),
       MenuItem(
         id: 'finanzas.deudasanteriores',
-        // Lo que quedó del sistema anterior: se sube y se salda desde el panel web.
-        pendiente: true,
+        // Lo que quedó por cobrar del sistema anterior: el vendedor ve y cobra las de sus rutas. Subir el respaldo y lo
+        // de proveedores quedan en el panel web.
+        pendiente: false,
         titulo: 'Deudas anteriores',
         icono: Icons.history,
       ),

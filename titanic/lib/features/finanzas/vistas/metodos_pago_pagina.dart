@@ -277,7 +277,8 @@ class _TarjetaMetodoPago extends StatelessWidget {
         ),
         AppBotonFila(
           icono: metodo.activo ? Icons.block : Icons.check_circle,
-          etiqueta: '${metodo.activo ? 'Desactivar' : 'Activar'} ${metodo.nombre}',
+          etiqueta:
+              '${metodo.activo ? 'Desactivar' : 'Activar'} ${metodo.nombre}',
           tono: metodo.activo ? TonoAccion.aviso : TonoAccion.exito,
           onPressed: onEstado,
           motivo: 'Efectivo es fijo',

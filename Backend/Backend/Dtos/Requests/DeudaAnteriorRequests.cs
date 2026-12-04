@@ -22,6 +22,15 @@ public class DeudaImportadaRequest
     public DateTime Fecha { get; set; }
     public DateTime? Vencimiento { get; set; }
     public decimal Total { get; set; }
+
+    /// <summary>
+    /// DNI/RUC del cliente en el sistema anterior: solo para encontrar su ruta de hoy (no se guarda ni se muestra).
+    /// </summary>
+    public string? DocumentoCliente { get; set; }
+
+    /// <summary>La ruta que el cliente tenía en el sistema anterior ("3"): si no está aquí, se busca la ruta de ese nombre.</summary>
+    public string? RutaAnterior { get; set; }
+
     public List<DeudaImportadaDetalleRequest> Detalle { get; set; } = [];
     public List<DeudaImportadaPagoRequest> Pagos { get; set; } = [];
 }

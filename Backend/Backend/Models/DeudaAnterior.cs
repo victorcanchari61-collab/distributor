@@ -41,6 +41,13 @@ public class DeudaAnterior
 
     public DateTime? Vencimiento { get; set; }
 
+    /// <summary>
+    /// La ruta del cliente (solo en las de cobrar): la que tiene hoy en este sistema, o la que tenía en el anterior.
+    /// Es lo que permite que cada vendedor vea y cobre solo las deudas de sus rutas.
+    /// </summary>
+    public int? RutaId { get; set; }
+    public Ruta? Ruta { get; set; }
+
     public decimal Total { get; set; }
 
     /// <summary>Lo pagado hasta hoy: lo del sistema anterior más lo cobrado aquí (sin lo anulado).</summary>

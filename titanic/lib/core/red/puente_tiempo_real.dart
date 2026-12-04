@@ -31,6 +31,7 @@ import '../../features/tms/estado/novedades_controlador.dart'
 import '../../features/dms/estado/dms_controlador.dart';
 import '../../features/config/estado/config_controlador.dart';
 import '../../features/facturacion/estado/facturacion_controlador.dart';
+import '../../features/finanzas/estado/deudas_anteriores_controlador.dart';
 import '../../features/finanzas/estado/finanzas_controlador.dart';
 import '../../features/finanzas/estado/mi_caja_controlador.dart';
 import '../../features/finanzas/estado/tesoreria_controlador.dart';
@@ -236,6 +237,12 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     cobranzaDashboardProvider,
   ],
   'financiamientos': [prestamosRecibidosProvider],
+  // Lo que quedó por cobrar del sistema anterior: otro vendedor cobró, o se subió el respaldo.
+  'deudasanteriores': [
+    deudasAnterioresProvider,
+    resumenDeudasAnterioresProvider,
+    fichaDeudaAnteriorProvider,
+  ],
   'mercados': [tms.mercadosProvider, clientesProvider],
   'rutas': [tms.rutasProvider, rutasProvider, clientesProvider],
   'flota': [

@@ -54,6 +54,9 @@ public static class AlcanceDatos
         // Cada solicitud de compra es de quien la pidió: el almacenero ve las suyas, Compras ve todas. Como en los
         // cierres, cualquier alcance que no sea "todos" es "solo las mías".
         "compras.solicitudes",
+        // Las deudas del sistema anterior: el vendedor ve y cobra las de los clientes de sus rutas; la oficina, todas
+        // (y solo quien ve todas ve las de proveedores).
+        "finanzas.deudasanteriores",
     ];
 }
 

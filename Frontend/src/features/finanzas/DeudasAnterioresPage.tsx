@@ -7,11 +7,25 @@ import {
   Eye,
   FileUp,
   HandCoins,
+  Package,
   History,
   ReceiptText,
   Wallet,
 } from 'lucide-react'
-import { Alert, Badge, Button, Input, ListPage, Modal, Select, StatCard, Tabs, cn, useToast } from '../../components/ui'
+import {
+  Alert,
+  Badge,
+  Button,
+  Input,
+  ListPage,
+  Modal,
+  Select,
+  StatCard,
+  SysDataTable,
+  Tabs,
+  cn,
+  useToast,
+} from '../../components/ui'
 import type { DataTableColumn } from '../../components/ui'
 import { ApiError } from '../../lib/apiClient'
 import { fechaHora } from '../../lib/fechas'
@@ -49,6 +63,21 @@ const ESTADO: Record<Estado, { etiqueta: string; tono: 'danger' | 'warning' | 's
   CON_ABONO: { etiqueta: 'Con abonos', tono: 'warning' },
   CANCELADA: { etiqueta: 'Cancelada', tono: 'success' },
 }
+
+/** Tramos de atraso para el filtro: de lo reciente a lo más viejo. */
+const TRAMOS_ATRASO = ['Al día', '1 a 30 días', '31 a 90 días', '91 a 180 días', 'Más de 180 días', 'Cancelada']
+const tramoAtraso = (d: { saldo: number; diasVencida: number }) =>
+  d.saldo <= 0.009
+    ? 'Cancelada'
+    : d.diasVencida <= 0
+      ? 'Al día'
+      : d.diasVencida <= 30
+        ? '1 a 30 días'
+        : d.diasVencida <= 90
+          ? '31 a 90 días'
+          : d.diasVencida <= 180
+            ? '91 a 180 días'
+            : 'Más de 180 días'
 
 /** Los filtros de arriba de la tabla: "Pendientes" junta las sin abono y las con abono. */
 type Filtro = 'PENDIENTES' | Estado | 'TODAS'
@@ -106,6 +135,7 @@ export function DeudasAnterioresPage() {
   useRealtime(['deudasanteriores'], () => void cargar())
 
   const cobrar = tipo === 'COBRAR'
+  const soloMisRutas = resumen?.soloMisRutas ?? false
   const conteo = useMemo(() => {
     const c: Record<Filtro, number> = { PENDIENTES: 0, SIN_ABONO: 0, CON_ABONO: 0, CANCELADA: 0, TODAS: filas.length }
     for (const d of filas) {
@@ -117,20 +147,58 @@ export function DeudasAnterioresPage() {
   }, [filas])
   const visibles = useMemo(() => filas.filter((d) => pasaFiltro(filtro, estadoDe(d))), [filas, filtro])
 
+  // Filtros con sentido: listas para ruta y atraso, rango de fechas para la fecha. Documento y cliente ya los cubre
+  // el buscador; los montos se ordenan con un clic en la cabecera.
+  const opcionesRuta = useMemo(
+    () =>
+      [...new Set(filas.map((d) => d.ruta ?? 'Sin ruta'))]
+        .sort((a, z) => a.localeCompare(z, 'es', { numeric: true }))
+        .map((r) => ({ value: r, label: r === 'Sin ruta' ? r : `Ruta ${r}` })),
+    [filas],
+  )
   const columnas: DataTableColumn<DeudaAnterior>[] = [
-    { key: 'documento', label: 'Documento', sortable: true, searchable: true, width: 140 },
+    { key: 'documento', label: 'Documento', sortable: true, searchable: true, filterable: false, width: 140 },
     {
       key: 'nombre',
       label: cobrar ? 'Cliente' : 'Proveedor',
       sortable: true,
       searchable: true,
+      filterable: false,
       width: 260,
     },
-    { key: 'fecha', label: 'Fecha', sortable: true, value: (d) => d.fecha, render: (d) => dia(d.fecha), width: 110 },
+    ...(cobrar
+      ? [
+          {
+            key: 'ruta',
+            label: 'Ruta',
+            sortable: true,
+            filterType: 'select' as const,
+            filterOptions: opcionesRuta,
+            width: 90,
+            value: (d: DeudaAnterior) => d.ruta ?? 'Sin ruta',
+            render: (d: DeudaAnterior) => (d.ruta ? `Ruta ${d.ruta}` : <span className="text-ink-soft">Sin ruta</span>),
+          },
+        ]
+      : []),
+    {
+      key: 'fecha',
+      label: 'Fecha',
+      sortable: true,
+      filterType: 'date',
+      // El filtro de fecha compara epochs: el día de calle, a medianoche de aquí.
+      value: (d) => {
+        const [y, m, dd] = d.fecha.slice(0, 10).split('-').map(Number)
+        return new Date(y, m - 1, dd).getTime()
+      },
+      render: (d) => dia(d.fecha),
+      width: 110,
+    },
     {
       key: 'estado',
       label: 'Estado',
       sortable: true,
+      // Ya se filtra con los botones de arriba (Pendientes, Sin abonos…).
+      filterable: false,
       width: 120,
       value: (d) => ESTADO[estadoDe(d)].etiqueta,
       render: (d) => <Badge tone={ESTADO[estadoDe(d)].tono}>{ESTADO[estadoDe(d)].etiqueta}</Badge>,
@@ -140,6 +208,10 @@ export function DeudasAnterioresPage() {
       label: 'Atraso',
       align: 'right',
       sortable: true,
+      filterType: 'select',
+      filterOptions: TRAMOS_ATRASO.map((t) => ({ value: t, label: t })),
+      // Se ordena por días; se filtra por tramo.
+      valores: (d) => [tramoAtraso(d)],
       width: 100,
       render: (d) =>
         d.saldo <= 0 ? (
@@ -152,13 +224,30 @@ export function DeudasAnterioresPage() {
           <span className="text-ink-soft">Al día</span>
         ),
     },
-    { key: 'total', label: 'Total', align: 'right', sortable: true, render: (d) => soles(d.total), width: 120 },
-    { key: 'pagado', label: 'Pagado', align: 'right', sortable: true, render: (d) => soles(d.pagado), width: 120 },
+    {
+      key: 'total',
+      label: 'Total',
+      align: 'right',
+      sortable: true,
+      filterable: false,
+      render: (d) => soles(d.total),
+      width: 120,
+    },
+    {
+      key: 'pagado',
+      label: 'Pagado',
+      align: 'right',
+      sortable: true,
+      filterable: false,
+      render: (d) => soles(d.pagado),
+      width: 120,
+    },
     {
       key: 'saldo',
       label: 'Saldo',
       align: 'right',
       sortable: true,
+      filterable: false,
       width: 120,
       render: (d) => <span className="font-bold text-ink">{soles(d.saldo)}</span>,
     },
@@ -187,39 +276,48 @@ export function DeudasAnterioresPage() {
             tono="sys"
             hint={`${resumen?.deudasPorCobrar ?? 0} ventas al crédito`}
           />
-          <StatCard
-            label="Por pagar"
-            value={soles(resumen?.porPagar ?? 0)}
-            icon={<ArrowUpRight size={18} />}
-            tono="warning"
-            hint={`${resumen?.deudasPorPagar ?? 0} compras`}
-          />
+          {!soloMisRutas && (
+            <StatCard
+              label="Por pagar"
+              value={soles(resumen?.porPagar ?? 0)}
+              icon={<ArrowUpRight size={18} />}
+              tono="warning"
+              hint={`${resumen?.deudasPorPagar ?? 0} compras`}
+            />
+          )}
           <StatCard
             label="Cobrado aquí"
             value={soles(resumen?.cobrado ?? 0)}
             icon={<HandCoins size={18} />}
             tono="success"
-            hint="Desde que se importaron"
+            hint={soloMisRutas ? 'En tus rutas, desde que se importaron' : 'Desde que se importaron'}
           />
-          <StatCard
-            label="Pagado aquí"
-            value={soles(resumen?.pagado ?? 0)}
-            icon={<Wallet size={18} />}
-            tono="neutral"
-            hint="A proveedores"
-          />
+          {!soloMisRutas && (
+            <StatCard
+              label="Pagado aquí"
+              value={soles(resumen?.pagado ?? 0)}
+              icon={<Wallet size={18} />}
+              tono="neutral"
+              hint="A proveedores"
+            />
+          )}
         </>
       }
       banner={
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs
-            active={tipo}
-            onChange={(id) => setTipo(id as TipoDeudaAnterior)}
-            items={[
-              { id: 'COBRAR', label: 'Por cobrar', icon: <ArrowDownLeft size={15} /> },
-              { id: 'PAGAR', label: 'Por pagar', icon: <ArrowUpRight size={15} /> },
-            ]}
-          />
+          {/* El vendedor solo cobra a los clientes de sus rutas: no ve lo que se les debe a los proveedores. */}
+          {soloMisRutas ? (
+            <span className="text-sm font-semibold text-ink-muted">Deudas de los clientes de tus rutas</span>
+          ) : (
+            <Tabs
+              active={tipo}
+              onChange={(id) => setTipo(id as TipoDeudaAnterior)}
+              items={[
+                { id: 'COBRAR', label: 'Por cobrar', icon: <ArrowDownLeft size={15} /> },
+                { id: 'PAGAR', label: 'Por pagar', icon: <ArrowUpRight size={15} /> },
+              ]}
+            />
+          )}
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Estado">
             {FILTROS.map((f) => (
               <button
@@ -348,6 +446,7 @@ function DetalleDeuda({
   const toast = useToast()
   const [ficha, setFicha] = useState<DeudaAnteriorFicha | null>(null)
   const [error, setError] = useState('')
+  const [pestana, setPestana] = useState<'productos' | 'pagos'>('productos')
 
   useEffect(() => {
     deudaAnteriorApi
@@ -387,84 +486,98 @@ function DetalleDeuda({
         <div className="space-y-5">
           <Cifras total={ficha.total} pagado={ficha.pagado} saldo={ficha.saldo} />
 
-          <section>
-            <h4 className="mb-2 text-sm font-bold text-ink">Productos</h4>
-            <div className="overflow-x-auto rounded-field border border-line">
-              <table className="w-full text-sm">
-                <thead className="bg-surface-alt text-xs text-ink-muted">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-semibold">Producto</th>
-                    <th className="px-3 py-2 text-right font-semibold">Cantidad</th>
-                    <th className="px-3 py-2 text-right font-semibold">Precio</th>
-                    <th className="px-3 py-2 text-right font-semibold">Subtotal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {ficha.detalle.length === 0 && (
-                    <tr>
-                      <td colSpan={4} className="px-3 py-3 text-center text-ink-soft">
-                        Sin detalle en el sistema anterior.
-                      </td>
-                    </tr>
-                  )}
-                  {ficha.detalle.map((d, i) => (
-                    <tr key={i}>
-                      <td className="px-3 py-2">{d.producto}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">
-                        {cantidad(d.cantidad)} {d.unidad ?? ''}
-                      </td>
-                      <td className="px-3 py-2 text-right tabular-nums">{soles(d.precio)}</td>
-                      <td className="px-3 py-2 text-right font-semibold tabular-nums">{soles(d.subtotal)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <Tabs
+            active={pestana}
+            onChange={(id) => setPestana(id as 'productos' | 'pagos')}
+            items={[
+              { id: 'productos', label: `Productos (${ficha.detalle.length})`, icon: <Package size={15} /> },
+              { id: 'pagos', label: `Pagos (${ficha.pagos.length})`, icon: <HandCoins size={15} /> },
+            ]}
+          />
 
-          <section>
-            <h4 className="mb-2 text-sm font-bold text-ink">Pagos</h4>
-            {ficha.pagos.length === 0 ? (
-              <p className="rounded-field border border-dashed border-line px-3 py-3 text-sm text-ink-soft">
-                Todavía no tiene pagos.
-              </p>
-            ) : (
-              <ul className="divide-y divide-line rounded-field border border-line">
-                {ficha.pagos.map((p) => (
-                  <li key={p.id} className={cn('flex items-center gap-3 px-3 py-2.5', p.anulado && 'opacity-50')}>
-                    <span className="min-w-0 flex-1">
-                      <span className={cn('block text-sm font-semibold text-ink', p.anulado && 'line-through')}>
-                        {soles(p.monto)} · {p.metodo}
-                      </span>
-                      <span className="block text-xs text-ink-muted">
-                        {fechaHora(p.fecha)}
-                        {p.usuario ? ` · ${p.usuario}` : ''}
-                        {p.nota ? ` · ${p.nota}` : ''}
-                      </span>
+          {pestana === 'productos' ? (
+            <SysDataTable
+              toolbar={false}
+              paginacion={false}
+              // Clave de texto: así la columna # numera 1, 2, 3… y no muestra un id.
+              rows={ficha.detalle.map((d, i) => ({ ...d, clave: `d${i}` }))}
+              rowKey="clave"
+              empty="Sin detalle en el sistema anterior."
+              columns={[
+                { key: 'producto', label: 'Producto', width: 320 },
+                {
+                  key: 'cantidad',
+                  label: 'Cantidad',
+                  align: 'right',
+                  width: 110,
+                  render: (d) => `${cantidad(d.cantidad)} ${d.unidad ?? ''}`,
+                },
+                { key: 'precio', label: 'Precio', align: 'right', width: 110, render: (d) => soles(d.precio) },
+                {
+                  key: 'subtotal',
+                  label: 'Subtotal',
+                  align: 'right',
+                  width: 120,
+                  render: (d) => <span className="font-semibold">{soles(d.subtotal)}</span>,
+                },
+              ]}
+            />
+          ) : (
+            <SysDataTable
+              toolbar={false}
+              paginacion={false}
+              rows={ficha.pagos.map((p) => ({ ...p, clave: `p${p.id}` }))}
+              rowKey="clave"
+              empty="Todavía no tiene pagos."
+              columns={[
+                { key: 'fecha', label: 'Fecha', width: 170, render: (p) => fechaHora(p.fecha) },
+                {
+                  key: 'monto',
+                  label: 'Monto',
+                  align: 'right',
+                  width: 110,
+                  render: (p) => (
+                    <span className={cn('font-semibold', p.anulado && 'line-through opacity-60')}>
+                      {soles(p.monto)}
                     </span>
-                    {p.delSistemaAnterior ? (
+                  ),
+                },
+                { key: 'metodo', label: 'Método', width: 200 },
+                {
+                  key: 'origen',
+                  label: 'Origen',
+                  width: 150,
+                  render: (p) =>
+                    p.delSistemaAnterior ? (
                       <Badge tone="neutral">Sistema anterior</Badge>
                     ) : p.anulado ? (
                       <Badge tone="danger">Anulado</Badge>
                     ) : (
                       <Badge tone="success">Registrado aquí</Badge>
-                    )}
-                    {!p.delSistemaAnterior && !p.anulado && puede(SUB, 'anular') && (
-                      <button
-                        type="button"
-                        onClick={() => void anular(p.id)}
-                        title="Anular este pago"
-                        aria-label="Anular este pago"
-                        className="cursor-pointer rounded-md p-1.5 text-ink-soft transition-colors hover:bg-red-50 hover:text-red-600"
-                      >
-                        <Ban size={15} />
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+                    ),
+                },
+                {
+                  key: 'usuario',
+                  label: 'Registró',
+                  width: 160,
+                  render: (p) => [p.usuario, p.nota].filter(Boolean).join(' · ') || '—',
+                },
+              ]}
+              actions={(p) =>
+                !p.delSistemaAnterior && !p.anulado && puede(SUB, 'anular') ? (
+                  <button
+                    type="button"
+                    onClick={() => void anular(p.id)}
+                    title="Anular este pago"
+                    aria-label="Anular este pago"
+                    className="cursor-pointer rounded-md p-1.5 text-ink-soft transition-colors hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Ban size={15} />
+                  </button>
+                ) : null
+              }
+            />
+          )}
         </div>
       )}
     </Modal>
@@ -623,17 +736,23 @@ function ImportarRespaldo({ onClose, onListo }: { onClose: () => void; onListo: 
     setProgreso(0)
     let creadas = 0
     let yaEstaban = 0
+    let rutas = 0
     try {
       for (let i = 0; i < elegidas.length; i += LOTE) {
         const r = await deudaAnteriorApi.importar(elegidas.slice(i, i + LOTE))
         creadas += r.creadas
         yaEstaban += r.yaEstaban
+        rutas += r.rutasActualizadas
         setProgreso(Math.min(elegidas.length, i + LOTE))
       }
       onListo(
-        yaEstaban > 0
-          ? `${creadas} deudas importadas; ${yaEstaban} ya estaban y no se duplicaron.`
-          : `${creadas} deudas importadas.`,
+        [
+          `${creadas} deudas importadas`,
+          yaEstaban > 0 ? `${yaEstaban} ya estaban y no se duplicaron` : '',
+          rutas > 0 ? `a ${rutas} se les completó la ruta` : '',
+        ]
+          .filter(Boolean)
+          .join('; ') + '.',
       )
     } catch (e) {
       setError(

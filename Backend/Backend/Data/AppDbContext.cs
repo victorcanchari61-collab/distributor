@@ -1957,6 +1957,8 @@ public class AppDbContext : DbContext
             // Importar dos veces el mismo respaldo no duplica nada.
             entity.HasIndex(d => new { d.Tipo, d.OrigenId }).IsUnique();
             entity.HasIndex(d => new { d.Tipo, d.Fecha });
+            entity.HasOne(d => d.Ruta).WithMany()
+                .HasForeignKey(d => d.RutaId).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<DeudaAnteriorDetalle>(entity =>

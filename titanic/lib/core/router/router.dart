@@ -27,6 +27,7 @@ import '../../features/dashboard/vistas/reparto_dashboard_pagina.dart';
 import '../../features/dashboard/vistas/ventas_dashboard_pagina.dart';
 import '../../features/facturacion/vistas/listas_precios_pagina.dart';
 import '../../features/finanzas/vistas/cuentas_por_cobrar_pagina.dart';
+import '../../features/finanzas/vistas/deudas_anteriores_pagina.dart';
 import '../../features/finanzas/vistas/cuentas_por_pagar_pagina.dart';
 import '../../features/finanzas/vistas/mis_ganancias_pagina.dart';
 import '../../features/finanzas/vistas/mi_caja_pagina.dart';
@@ -303,6 +304,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             const PuertaPermiso(child: CuentasPorCobrarPagina()),
       ),
       GoRoute(
+        path: DeudasAnterioresPagina.ruta,
+        builder: (context, estado) =>
+            const PuertaPermiso(child: DeudasAnterioresPagina()),
+      ),
+      GoRoute(
         path: MiCajaPagina.ruta,
         builder: (context, estado) =>
             const PuertaPermiso(child: MiCajaPagina()),
@@ -504,6 +510,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               item.ruta != NotasCreditoPagina.ruta &&
               item.ruta != NotasDebitoPagina.ruta &&
               item.ruta != CuentasPorCobrarPagina.ruta &&
+              item.ruta != DeudasAnterioresPagina.ruta &&
               item.ruta != CuentasPorPagarPagina.ruta &&
               item.ruta != MiCajaPagina.ruta &&
               item.ruta != CierresCajaPagina.ruta &&
