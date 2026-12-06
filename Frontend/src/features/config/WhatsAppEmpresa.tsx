@@ -122,7 +122,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       {/* ------------------------------------------------------------ El celular */}
-      <section className="flex flex-col rounded-panel border border-line bg-white">
+      <section className="flex flex-col rounded-panel border border-line bg-surface">
         <header className="flex items-center gap-3 border-b border-line px-4 py-3.5">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
             <Smartphone size={20} />
@@ -155,7 +155,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
             <div className="flex flex-col items-center gap-4">
               {estado?.qrImagen ? (
                 <div className="rounded-2xl border-2 border-dashed border-line-strong p-3">
-                  <img src={estado.qrImagen} alt="Código QR para vincular WhatsApp" className="size-52 rounded-lg bg-white sm:size-60" />
+                  <img src={estado.qrImagen} alt="Código QR para vincular WhatsApp" className="size-52 rounded-lg bg-surface sm:size-60" />
                 </div>
               ) : (
                 <div className="grid size-52 place-items-center rounded-2xl border-2 border-dashed border-line-strong text-xs text-ink-soft">
@@ -224,7 +224,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
       {/* ------------------------------------------------------- Lo que se manda */}
       <div className="flex min-w-0 flex-col gap-5">
         {/* Envío automático */}
-        <section className="flex items-start gap-4 rounded-panel border border-line bg-white p-4">
+        <section className="flex items-start gap-4 rounded-panel border border-line bg-surface p-4">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgb(var(--sys-rgb)/0.1)] text-[rgb(var(--sys-ink-rgb))]">
             <MessageCircle size={20} />
           </span>
@@ -249,7 +249,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
           >
             <span
               className={cn(
-                'absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200',
+                'absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow transition-transform duration-200',
                 automatico && 'translate-x-5',
               )}
             />
@@ -257,7 +257,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
         </section>
 
         {/* El mensaje y su vista previa */}
-        <section className="rounded-panel border border-line bg-white">
+        <section className="rounded-panel border border-line bg-surface">
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5">
             <div>
               <h3 className="text-sm font-bold text-ink">Mensaje</h3>
@@ -282,7 +282,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
                 placeholder={PLANTILLA_WHATSAPP}
                 aria-label="Mensaje"
                 onChange={(e) => onPlantilla(e.target.value)}
-                className="w-full flex-1 resize-none rounded-field border border-line-strong bg-white px-3 py-2.5 text-sm leading-relaxed outline-none placeholder:text-ink-soft/70 focus:border-[rgb(var(--sys-rgb))] focus:ring-4 focus:ring-[rgb(var(--sys-rgb)/0.12)] disabled:bg-surface-muted"
+                className="w-full flex-1 resize-none rounded-field border border-line-strong bg-surface px-3 py-2.5 text-sm leading-relaxed outline-none placeholder:text-ink-soft/70 focus:border-[rgb(var(--sys-rgb))] focus:ring-4 focus:ring-[rgb(var(--sys-rgb)/0.12)] disabled:bg-surface-muted"
               />
               <div>
                 <p className="mb-1.5 text-[11px] font-medium tracking-wide text-ink-soft uppercase">Toca una variable para insertarla</p>
@@ -322,7 +322,7 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
                     <CheckCheck size={13} className="text-sky-500" />
                   </p>
                 </div>
-                <div className="mt-2 ml-auto flex max-w-[94%] items-center gap-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-[11px] text-zinc-600 shadow-sm">
+                <div className="mt-2 ml-auto flex max-w-[94%] items-center gap-2 rounded-lg bg-surface/80 px-2.5 py-1.5 text-[11px] text-zinc-600 shadow-sm">
                   <FileDown size={14} className="shrink-0 text-emerald-600" />
                   Al tocar el enlace se descarga el PDF directo, sin abrir ninguna página.
                 </div>

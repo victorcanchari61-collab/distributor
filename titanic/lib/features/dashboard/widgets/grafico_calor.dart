@@ -125,7 +125,7 @@ class _GraficoCalorState extends State<GraficoCalor> {
             SizedBox(
               height: 34,
               child: elegida == null
-                  ? const Text(
+                  ? Text(
                       'Toca una celda para ver el detalle',
                       style: TextStyle(
                         fontSize: 11.5,
@@ -138,7 +138,7 @@ class _GraficoCalorState extends State<GraficoCalor> {
                           TextSpan(
                             text:
                                 '${_diasSemana[elegida.dia]} · ${elegida.hora}:00\n',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: Colores.tinta,
                             ),
@@ -146,7 +146,7 @@ class _GraficoCalorState extends State<GraficoCalor> {
                           TextSpan(text: celda?.detalle ?? 'Sin ventas'),
                         ],
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 1.3,
                         color: Colores.tintaSuave,

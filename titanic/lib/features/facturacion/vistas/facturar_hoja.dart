@@ -100,7 +100,7 @@ class _FacturarHojaState extends ConsumerState<FacturarHoja> {
                 const SizedBox(height: 2),
                 Text(
                   '${nota.numero} · S/ ${nota.total.toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -126,7 +126,7 @@ class _FacturarHojaState extends ConsumerState<FacturarHoja> {
             _tipo == TipoCpe.factura
                 ? 'La factura pide que el cliente tenga RUC. Se firma y se envía a SUNAT en el momento.'
                 : 'La boleta acepta DNI o RUC; desde S/ 700 exige el documento del cliente. Se firma y se envía a SUNAT en el momento.',
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
         ],
       ),

@@ -423,12 +423,12 @@ class _CamposPlan extends StatelessWidget {
             const SizedBox(height: Dimen.espacio1),
             Text(
               'En $cuantas ${cuantas == 1 ? 'semana' : 'semanas'}',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ],
         ],
         const SizedBox(height: Dimen.espacio2),
-        const Text(
+        Text(
           'En cada planilla puedes ajustar cuánto se le descuenta esa semana; '
           'lo que no se descuente queda para la siguiente.',
           style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
@@ -618,7 +618,7 @@ class _HojaNuevoState extends ConsumerState<_HojaNuevo> {
                     onTap: _guardando ? null : _elegirFecha,
                     borderRadius: BorderRadius.circular(Dimen.radioCampo),
                     child: InputDecorator(
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Fecha',
                         prefixIcon: Icon(
                           Icons.event_outlined,
@@ -833,7 +833,7 @@ class _HojaDetalle extends ConsumerWidget {
                   ),
                   const SizedBox(height: Dimen.espacio2),
                   if (a.descuentos.isEmpty)
-                    const Text(
+                    Text(
                       'Todavía no se le descontó nada.',
                       style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
                     )
@@ -881,7 +881,7 @@ class _Cifra extends StatelessWidget {
         children: [
           Text(
             etiqueta,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(height: 2),
           Text(
@@ -915,7 +915,7 @@ class _Linea extends StatelessWidget {
             width: 110,
             child: Text(
               etiqueta,
-              style: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
             ),
           ),
           Expanded(child: Text(valor, style: const TextStyle(fontSize: 13))),

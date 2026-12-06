@@ -87,7 +87,7 @@ class _CampoFotoState extends State<CampoFoto> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           'Foto',
           style: TextStyle(
             fontSize: 13,
@@ -120,7 +120,7 @@ class _CampoFotoState extends State<CampoFoto> {
                   fit: BoxFit.cover,
                   // Si la imagen no carga se dice, en vez de dejar un hueco
                   // gris que parece que la foto se perdió.
-                  errorBuilder: (_, _, _) => const Center(
+                  errorBuilder: (_, _, _) => Center(
                     child: Text(
                       'No se pudo cargar la foto',
                       style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
@@ -211,7 +211,7 @@ class CampoFecha extends StatelessWidget {
       child: InputDecorator(
         decoration: InputDecoration(
           labelText: etiqueta,
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.event_outlined,
             size: 19,
             color: Colores.tintaTenue,
@@ -220,7 +220,7 @@ class CampoFecha extends StatelessWidget {
               ? null
               : IconButton(
                   onPressed: habilitado ? () => onCambio(null) : null,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close,
                     size: 18,
                     color: Colores.tintaTenue,

@@ -66,7 +66,7 @@ class GraficoMedidor extends StatelessWidget {
                 children: [
                   Text(
                     v == null ? '—' : porcentaje(v, 0),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 26,
                       height: 1.1,
                       fontWeight: FontWeight.w800,
@@ -75,7 +75,7 @@ class GraficoMedidor extends StatelessWidget {
                   ),
                   Text(
                     titulo,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: Colores.tintaSuave,
                     ),

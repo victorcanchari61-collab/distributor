@@ -36,7 +36,7 @@ export function CatalogoPublicoPage() {
             {/* Quien ya tiene acceso al portal arma ahí su cotización (con sus precios y su carrito). */}
             <a
               href="/portal"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:bg-white/90"
+              className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-semibold text-navy shadow-sm transition hover:bg-surface/90"
             >
               <LogIn className="size-4" />
               Entrar para cotizar

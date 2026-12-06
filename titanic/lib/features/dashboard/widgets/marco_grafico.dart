@@ -74,7 +74,7 @@ class MarcoGrafico extends StatelessWidget {
             titulo,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colores.tinta,
@@ -84,7 +84,7 @@ class MarcoGrafico extends StatelessWidget {
             const SizedBox(height: 2),
             Text.rich(
               TextSpan(
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.35,
                   color: Colores.tintaSuave,
@@ -94,7 +94,7 @@ class MarcoGrafico extends StatelessWidget {
                   if (enfasis != null)
                     TextSpan(
                       text: enfasis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
                       ),
@@ -206,7 +206,7 @@ class _Vacio extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
+          Icon(
             Icons.bar_chart_rounded,
             size: 24,
             color: Colores.tintaTenue,
@@ -215,7 +215,7 @@ class _Vacio extends StatelessWidget {
           Text(
             mensaje,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaTenue),
+            style: TextStyle(fontSize: 12, color: Colores.tintaTenue),
           ),
         ],
       ),

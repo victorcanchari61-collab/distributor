@@ -216,7 +216,7 @@ class _Grupo extends StatelessWidget {
                 AnimatedRotation(
                   turns: abierto ? 0.5 : 0,
                   duration: const Duration(milliseconds: 180),
-                  child: const Icon(
+                  child: Icon(
                     Icons.keyboard_arrow_down,
                     size: 20,
                     color: Colores.tintaSuave,
@@ -301,7 +301,7 @@ class _Vista extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Colores.lineaFuerte,
                   shape: BoxShape.circle,
                 ),

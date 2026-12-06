@@ -225,7 +225,7 @@ export function ListaDesplegable({
           variante === 'pastilla' &&
             (abierto
               ? 'border-[rgb(var(--sys-rgb))] bg-[rgb(var(--sys-rgb)/0.08)] text-[rgb(var(--sys-ink-rgb))]'
-              : 'border-line bg-white text-ink-muted hover:border-line-strong'),
+              : 'border-line bg-surface text-ink-muted hover:border-line-strong'),
           className,
         )}
       >
@@ -255,7 +255,7 @@ export function ListaDesplegable({
               // un modal grande, y en una lista de 200 px dejan un marco vacio
               // alrededor de la unica fila. Ademas asi el menu tiene el mismo
               // radio que el campo del que sale.
-              'rounded-field bg-white shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200',
+              'rounded-field bg-surface shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200',
               'transition-all duration-150',
               visible ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-1 scale-95 opacity-0',
             )}

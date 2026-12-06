@@ -66,7 +66,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-panel border border-line bg-white',
+        'group relative flex flex-col overflow-hidden rounded-panel border border-line bg-surface',
         'transition-shadow duration-200 hover:shadow-md',
         // En la fila desplazable de movil cada tarjeta conserva un ancho
         // legible; en la grilla de escritorio se reparte el espacio.

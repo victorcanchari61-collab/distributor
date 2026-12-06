@@ -120,7 +120,7 @@ class AppTarjetaDato extends StatelessWidget {
                         etiqueta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w500,
                           color: Colores.tintaSuave,
@@ -133,7 +133,7 @@ class AppTarjetaDato extends StatelessWidget {
                               valor,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 color: Colores.tinta,
@@ -165,7 +165,7 @@ class AppTarjetaDato extends StatelessWidget {
                           notaArriba,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
                             color: Colores.tintaTenue,
                           ),
@@ -183,7 +183,7 @@ class AppTarjetaDato extends StatelessWidget {
               height: 4,
               child: Stack(
                 children: [
-                  const Positioned.fill(child: ColoredBox(color: Colores.fondo)),
+                  Positioned.fill(child: ColoredBox(color: Colores.fondo)),
                   FractionallySizedBox(
                     widthFactor: progreso!.clamp(0.0, 1.0),
                     heightFactor: 1,
@@ -201,7 +201,7 @@ class AppTarjetaDato extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Dimen.espacio3),
                 decoration: BoxDecoration(
                   border: progreso == null
-                      ? const Border(top: BorderSide(color: Colores.linea))
+                      ? Border(top: BorderSide(color: Colores.linea))
                       : null,
                 ),
                 child: Row(
@@ -211,7 +211,7 @@ class AppTarjetaDato extends StatelessWidget {
                         nota ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 10.5, color: Colores.tintaTenue),
+                        style: TextStyle(fontSize: 10.5, color: Colores.tintaTenue),
                       ),
                     ),
                     Text(

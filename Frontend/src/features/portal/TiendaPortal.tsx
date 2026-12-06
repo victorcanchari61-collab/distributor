@@ -365,7 +365,7 @@ function Cabecera({
               aria-current={seccion === id ? 'page' : undefined}
               className={cn(
                 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition',
-                seccion === id ? 'bg-white text-navy' : 'text-white/85 hover:bg-white/10 hover:text-white',
+                seccion === id ? 'bg-surface text-navy' : 'text-white/85 hover:bg-white/10 hover:text-white',
               )}
             >
               <Icono className="size-4" aria-hidden />
@@ -395,7 +395,7 @@ function Cabecera({
               aria-expanded={menu}
               className="inline-flex items-center gap-2 rounded-full bg-white/10 py-1 pr-3 pl-1 ring-1 ring-white/20 transition hover:bg-white/20"
             >
-              <span className="flex size-8 items-center justify-center rounded-full bg-white text-sm font-bold text-navy">
+              <span className="flex size-8 items-center justify-center rounded-full bg-surface text-sm font-bold text-navy">
                 {cliente.nombre.trim().charAt(0).toUpperCase()}
               </span>
               <span className="max-w-32 truncate text-sm font-medium">{cliente.usuario}</span>

@@ -162,7 +162,7 @@ class EstadoResultadosPagina extends ConsumerWidget {
   ) => [
     _Renglon(titulo, signo * total, fuerte: true),
     if (lineas.isEmpty)
-      const Padding(
+      Padding(
         padding: EdgeInsets.fromLTRB(
           Dimen.espacio5,
           0,
@@ -224,7 +224,7 @@ class _Panel extends StatelessWidget {
               ),
               child: Text(
                 apoyo!,
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
           const Divider(height: 1),
@@ -278,7 +278,7 @@ class _Renglon extends StatelessWidget {
                   if (detalle != null)
                     TextSpan(
                       text: '  $detalle',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         color: Colores.tintaTenue,
                       ),
@@ -333,7 +333,7 @@ class _Total extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: '  margen ${_pct(margen)}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0,

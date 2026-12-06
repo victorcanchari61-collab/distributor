@@ -92,7 +92,7 @@ class SolicitudesTab extends ConsumerWidget {
                   pendientes.length == 1
                       ? '1 solicitud espera respuesta'
                       : '${pendientes.length} solicitudes esperan respuesta',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: Colores.tinta,
@@ -107,7 +107,7 @@ class SolicitudesTab extends ConsumerWidget {
 
               if (resueltas.isNotEmpty) ...[
                 const SizedBox(height: Dimen.espacio2),
-                const Text(
+                Text(
                   'Ya resueltas',
                   style: TextStyle(
                     fontSize: 13,
@@ -181,7 +181,7 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
               Expanded(
                 child: Text(
                   s.usuario,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: Colores.tinta,
@@ -196,7 +196,7 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
           Text(
             'Quiere ${_accionPedida[s.accion] ?? s.accion} en '
             '${_pantalla(s.submodulo)}',
-            style: const TextStyle(fontSize: 13, color: Colores.tinta),
+            style: TextStyle(fontSize: 13, color: Colores.tinta),
           ),
 
           // El motivo lo escribió quien pide: es lo único que explica para qué
@@ -205,7 +205,7 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
             const SizedBox(height: Dimen.espacio2),
             Text(
               s.motivo!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontStyle: FontStyle.italic,
                 color: Colores.tintaSuave,
@@ -216,7 +216,7 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
           const SizedBox(height: Dimen.espacio2),
           Text(
             _diaYHora(s.fechaSolicitud),
-            style: const TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
           ),
 
           if (s.pendiente) ...[
@@ -249,7 +249,7 @@ class _TarjetaState extends ConsumerState<_Tarjeta> {
             const SizedBox(height: Dimen.espacio2),
             Text(
               s.respuesta!,
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ],
         ],
@@ -364,7 +364,7 @@ class _HojaAprobarState extends ConsumerState<_HojaAprobar> {
               const SizedBox(height: Dimen.espacio2),
               Text(
                 Alcance.explicacion(_alcance),
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
 
               if (_alcance == Alcance.temporal) ...[

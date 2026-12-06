@@ -120,7 +120,7 @@ class _HojaReporteCargaState extends ConsumerState<_HojaReporteCarga> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Elige qué entra. Sin marcar nada sale todo el camión.',
                     style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
                   ),

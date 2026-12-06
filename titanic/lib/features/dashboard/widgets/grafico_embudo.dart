@@ -78,7 +78,7 @@ class _Etapa extends StatelessWidget {
                 etapa.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
             if (c != null)

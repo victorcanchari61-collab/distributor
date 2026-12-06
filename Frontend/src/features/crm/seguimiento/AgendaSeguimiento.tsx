@@ -93,7 +93,7 @@ export function AgendaSeguimiento({
       {!agenda ? (
         <div className="h-48 animate-pulse rounded-panel bg-surface-alt" aria-busy="true" />
       ) : agenda.items.length === 0 ? (
-        <div className="rounded-panel border border-dashed border-line bg-white px-4 py-12 text-center">
+        <div className="rounded-panel border border-dashed border-line bg-surface px-4 py-12 text-center">
           <p className="font-medium text-ink">No hay contactos programados</p>
           <p className="mt-1 text-sm text-ink-soft">
             Cuando registres una gestión y dejes programado el siguiente contacto, aparecerá aquí.
@@ -115,7 +115,7 @@ export function AgendaSeguimiento({
                       tabIndex={0}
                       onClick={() => alElegir(i)}
                       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && alElegir(i)}
-                      className={`flex cursor-pointer flex-wrap items-center gap-3 rounded-panel border bg-white p-3 transition-shadow hover:shadow-md ${
+                      className={`flex cursor-pointer flex-wrap items-center gap-3 rounded-panel border bg-surface p-3 transition-shadow hover:shadow-md ${
                         i.vencida ? 'border-red-200' : 'border-line'
                       }`}
                     >

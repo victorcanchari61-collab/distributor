@@ -67,7 +67,7 @@ export function MenuContextual({ x, y, opciones, onCerrar }: { x: number; y: num
       onKeyDown={alTeclear}
       onContextMenu={(e) => e.preventDefault()}
       style={{ left: x, top: y }}
-      className="fixed z-[70] min-w-48 rounded-panel border border-line bg-white p-1 shadow-panel"
+      className="fixed z-[70] min-w-48 rounded-panel border border-line bg-surface p-1 shadow-panel"
     >
       {opciones.map((o) => (
         <button

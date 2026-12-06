@@ -369,7 +369,7 @@ class _AccesosPaginaState extends ConsumerState<AccesosPagina>
 
               Text(
                 '$habilitadas de ${catalogo.length} pantallas habilitadas',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   color: Colores.tintaSuave,
                 ),
@@ -396,7 +396,7 @@ class _AccesosPaginaState extends ConsumerState<AccesosPagina>
               ),
 
               const SizedBox(height: Dimen.espacio1),
-              const Text(
+              Text(
                 'Quitar Ver retira la pantalla por completo. Conceder cualquier '
                 'otra acción activa Ver automáticamente. Cada pantalla ofrece '
                 'solo las acciones que admite: el kardex no se anula, la '

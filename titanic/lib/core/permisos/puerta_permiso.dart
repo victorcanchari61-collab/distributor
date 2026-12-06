@@ -111,13 +111,13 @@ class _SinAccesoState extends ConsumerState<_SinAcceso> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.lock_outline,
                 size: 40,
                 color: Colores.tintaTenue,
               ),
               const SizedBox(height: Dimen.espacio3),
-              const Text(
+              Text(
                 'No tienes acceso a esta pantalla',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -127,7 +127,7 @@ class _SinAccesoState extends ConsumerState<_SinAcceso> {
                 ),
               ),
               const SizedBox(height: Dimen.espacio2),
-              const Text(
+              Text(
                 'Tu rol no la incluye. Si necesitas entrar, pídeselo a un administrador.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13, color: Colores.tintaSuave),

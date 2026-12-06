@@ -85,7 +85,7 @@ export function EnviarWhatsAppModal({
         {enviando && (
           <div
             role="status"
-            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-field bg-white/85 backdrop-blur-[1px]"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-field bg-surface/85 backdrop-blur-[1px]"
           >
             <Loader2 size={30} className="animate-spin text-emerald-600" />
             <p className="text-sm font-medium text-ink">Enviando por WhatsApp…</p>

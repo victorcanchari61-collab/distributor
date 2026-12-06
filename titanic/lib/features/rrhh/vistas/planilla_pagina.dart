@@ -423,7 +423,7 @@ class _Encabezado extends StatelessWidget {
                     Text(
                       'desde ${p.cuentaFinanciera}'
                       '${p.fechaPago != null ? ' el ${_diaHora(p.fechaPago!)}' : ''}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -649,7 +649,7 @@ class _HojaAjusteState extends ConsumerState<_HojaAjuste> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'Se conservan aunque se recalcule la planilla.',
                   style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
                 ),
@@ -711,7 +711,7 @@ class _HojaAjusteState extends ConsumerState<_HojaAjuste> {
                     'Debe ${formatoSoles(widget.detalle.adelantosSaldo)}; esta semana le toca '
                     '${formatoSoles(widget.detalle.adelantosSugerido)}. Vacío es lo que le toca, '
                     '0 es nada. Lo que no se descuente queda para la semana siguiente.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: Colores.tintaSuave,
                     ),
@@ -820,7 +820,7 @@ class _HojaPagarState extends ConsumerState<_HojaPagar> {
               ],
               Row(
                 children: [
-                  const Text(
+                  Text(
                     'Sale de la cuenta',
                     style: TextStyle(fontSize: 14, color: Colores.tintaSuave),
                   ),
@@ -838,7 +838,7 @@ class _HojaPagarState extends ConsumerState<_HojaPagar> {
               if (p.totalFaltantes > 0)
                 Text(
                   'Ya descontados ${formatoSoles(p.totalFaltantes)} de faltantes de caja.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),

@@ -38,7 +38,7 @@ class AppVacio extends StatelessWidget {
               Text(
                 detalle!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   color: Colores.tintaSuave,
                   height: 1.4,

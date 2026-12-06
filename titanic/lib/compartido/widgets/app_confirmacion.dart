@@ -58,7 +58,7 @@ Future<bool> confirmarAccion(
       ),
       title: Text(
         titulo,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,
           color: Colores.tinta,
@@ -84,7 +84,7 @@ Future<bool> confirmarAccion(
             Expanded(
               child: Text(
                 mensaje,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   height: 1.4,
                   color: Colores.tintaSuave,

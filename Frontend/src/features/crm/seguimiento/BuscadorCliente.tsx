@@ -87,7 +87,7 @@ export function BuscadorCliente({
       {abierto && texto.trim().length >= 2 && (
         <ul
           role="listbox"
-          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-field border border-line bg-white py-1 shadow-lg"
+          className="absolute z-30 mt-1 max-h-80 w-full overflow-auto rounded-field border border-line bg-surface py-1 shadow-lg"
         >
           {buscando && resultados.length === 0 && <li className="px-3 py-2 text-sm text-ink-soft">Buscando...</li>}
           {!buscando && resultados.length === 0 && <li className="px-3 py-2 text-sm text-ink-soft">Ningún cliente coincide.</li>}

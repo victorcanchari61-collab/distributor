@@ -74,7 +74,7 @@ class FilaDato extends StatelessWidget {
         children: [
           Text(
             campo.etiqueta,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(width: Dimen.espacio3),
           Expanded(
@@ -158,7 +158,7 @@ class AppTarjetaRegistro extends StatelessWidget {
       color: Colores.superficie,
       shape: RoundedRectangleBorder(
         borderRadius: radio,
-        side: const BorderSide(color: Colores.linea),
+        side: BorderSide(color: Colores.linea),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -258,7 +258,7 @@ class _Identificador extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: Colores.fondoSuave,
         border: Border.all(color: Colores.linea),
         borderRadius: BorderRadius.circular(999),
       ),
@@ -266,7 +266,7 @@ class _Identificador extends StatelessWidget {
         texto,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w700,
           color: Colores.tinta,

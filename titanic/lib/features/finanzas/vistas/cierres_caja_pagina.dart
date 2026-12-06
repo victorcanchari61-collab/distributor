@@ -794,7 +794,7 @@ class _Cifra extends StatelessWidget {
         children: [
           Text(
             etiqueta,
-            style: const TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
           ),
           const SizedBox(height: 2),
           Text(
@@ -811,7 +811,7 @@ class _Cifra extends StatelessWidget {
               nota!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
             ),
           ],
         ],
@@ -871,7 +871,7 @@ class _FilaEfectivo extends StatelessWidget {
                     fechaHora(m.fecha),
                     if (m.detalle != null) m.detalle!,
                   ].join(' · '),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     color: Colores.tintaSuave,
                   ),
@@ -915,8 +915,8 @@ class _Billetes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = detalle.cierre;
-    const suave = TextStyle(fontSize: 12, color: Colores.tintaSuave);
-    const texto = TextStyle(fontSize: 12.5, color: Colores.tinta);
+    final suave = TextStyle(fontSize: 12, color: Colores.tintaSuave);
+    final texto = TextStyle(fontSize: 12.5, color: Colores.tinta);
 
     Widget linea(String etiqueta, double monto, {bool fuerte = false}) =>
         Padding(
@@ -1029,7 +1029,7 @@ class _Vacio extends StatelessWidget {
       child: Text(
         texto,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
+        style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
       ),
     );
   }

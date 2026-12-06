@@ -411,7 +411,7 @@ class _PreciosProductoFormularioState
           children: [
             Text(
               'Lista ${widget.lista.nombre}',
-              style: const TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
             ),
             const SizedBox(height: Dimen.espacio3),
 
@@ -469,7 +469,7 @@ class _PreciosProductoFormularioState
                 'Costo del ${producto!.unidadBase}: '
                 'S/ ${formatoCosto(producto.costoReferencia!)}. Los tramos por '
                 'volumen no se tocan.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   color: Colores.tintaSuave,
                 ),
@@ -479,7 +479,7 @@ class _PreciosProductoFormularioState
             const SizedBox(height: Dimen.espacio4),
 
             if (producto == null)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimen.espacio6),
                 child: Text(
                   'Elige un producto para ver sus presentaciones.',
@@ -488,7 +488,7 @@ class _PreciosProductoFormularioState
                 ),
               )
             else if (_filas.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimen.espacio6),
                 child: Text(
                   'Este producto no tiene ninguna presentación marcada como se '
@@ -591,7 +591,7 @@ class _TarjetaFila extends StatelessWidget {
                   children: [
                     Text(
                       fila.presentacion.nombre,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -759,12 +759,12 @@ class _Dato extends StatelessWidget {
     return Text.rich(
       TextSpan(
         text: '$etiqueta  ',
-        style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+        style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
         children: [
           TextSpan(
             text: valor,
             // En negro, no gris: es un dato que se lee, no una ayuda.
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: Colores.tinta,
@@ -804,7 +804,7 @@ class _Numero extends StatelessWidget {
         ),
       ],
       onChanged: (_) => onCambio(),
-      style: const TextStyle(fontSize: 14, color: Colores.tinta),
+      style: TextStyle(fontSize: 14, color: Colores.tinta),
       decoration: InputDecoration(
         labelText: etiqueta,
         isDense: true,

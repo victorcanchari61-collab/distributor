@@ -444,7 +444,7 @@ Widget? fotoFicha(String? ruta) {
       fit: BoxFit.cover,
       // Si no carga se dice, en vez de dejar un hueco gris que parece que la
       // foto se perdio.
-      errorBuilder: (_, _, _) => const Center(
+      errorBuilder: (_, _, _) => Center(
         child: Text(
           'No se pudo cargar la foto',
           style: TextStyle(fontSize: 12, color: Colores.tintaSuave),

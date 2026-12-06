@@ -325,7 +325,7 @@ class _HojaPagosCobrarState extends ConsumerState<_HojaPagosCobrar> {
                   const SizedBox(height: Dimen.espacio2),
                 ],
                 if (nota.pagos.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
                     child: Text(
                       'Todavía no hay pagos registrados.',
@@ -340,7 +340,7 @@ class _HojaPagosCobrarState extends ConsumerState<_HojaPagosCobrar> {
                 const Divider(height: 1),
                 const SizedBox(height: Dimen.espacio3),
 
-                const Text(
+                Text(
                   'Agregar pago',
                   style: TextStyle(
                     fontSize: 14,
@@ -565,7 +565,7 @@ class _FilaPago extends StatelessWidget {
               children: [
                 Text(
                   '${_fecha(pago.fecha)} · ${pago.metodoPago}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colores.tinta,
@@ -576,7 +576,7 @@ class _FilaPago extends StatelessWidget {
                   pago.numeroOperacion == null
                       ? 'Cobrado por ${pago.usuario ?? '—'}'
                       : 'Op. ${pago.numeroOperacion} · ${pago.usuario ?? '—'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     color: Colores.tintaSuave,
                   ),

@@ -204,7 +204,7 @@ class _Tarjeta extends StatelessWidget {
               estado.etiqueta,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: Colores.tintaSuave,
@@ -223,7 +223,7 @@ class _Tarjeta extends StatelessWidget {
               nota?.call(r) ?? estado.rango,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
             ),
           ],
         ),
@@ -259,7 +259,7 @@ class DatoRecuadro extends StatelessWidget {
       children: [
         Text(
           etiqueta.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
             color: Colores.tintaSuave,
@@ -277,7 +277,7 @@ class DatoRecuadro extends StatelessWidget {
         if (nota != null)
           Text(
             nota!,
-            style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
           ),
       ],
     ),
@@ -305,7 +305,7 @@ class ListaProductosSituacion extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (productos.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(Dimen.espacio5),
         child: Center(
           child: Text(
@@ -358,7 +358,7 @@ class ListaProductosSituacion extends StatelessWidget {
                       child: Text(
                         '$rotuloAnterior ${soles(p.ventaAnterior)}  ·  '
                         '$rotuloActual ${soles(p.ventaActual)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: Colores.tintaSuave,
                         ),
@@ -428,7 +428,7 @@ class _HojaQueDejo extends ConsumerWidget {
                 children: [
                   Text(
                     '${d.periodo.etiqueta} frente a ${d.periodo.etiquetaAnterior}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: Colores.tintaSuave,
                     ),

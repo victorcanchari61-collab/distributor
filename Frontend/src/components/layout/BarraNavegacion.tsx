@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, Home } from 'lucide-react'
 import { cn } from '../ui'
 import { usePermisos } from '../../lib/permisos'
@@ -83,6 +83,13 @@ export function BarraNavegacion({
     return () => observador.disconnect()
   }, [superior, compacta, grupos.length])
 
+  // El módulo abierto siempre a la vista: en el celular la barra se desliza sola hasta él (si es de los últimos,
+  // quedaba fuera de la pantalla).
+  useEffect(() => {
+    const el = visor.current?.querySelector<HTMLElement>('[data-modulo-activo]')
+    el?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' })
+  }, [active])
+
   const boton = superior ? BOTON_SUPERIOR : BOTON
   const activo = superior ? ACTIVO_SUPERIOR : ACTIVO
 
@@ -100,7 +107,7 @@ export function BarraNavegacion({
         data-barra-inferior={superior ? undefined : true}
         className={cn(
           'pointer-events-auto flex max-w-full items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-          superior ? 'min-w-0 flex-1' : 'rounded-full border border-line bg-white p-1.5 shadow-panel',
+          superior ? 'min-w-0 flex-1' : 'rounded-full border border-line bg-surface p-1.5 shadow-panel',
         )}
       >
         <div ref={fila} className={cn('flex shrink-0 items-center', superior ? 'gap-0.5' : 'gap-1')}>
@@ -131,6 +138,7 @@ export function BarraNavegacion({
                 aria-expanded={desplegado}
                 aria-label={grupo.label}
                 title={grupo.label}
+                data-modulo-activo={tieneActiva || undefined}
                 onClick={(e) => {
                   const ancla = e.currentTarget
                   setAbierto((previo) => (previo?.id === grupo.id ? null : { id: grupo.id, ancla }))

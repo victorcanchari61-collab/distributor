@@ -69,7 +69,7 @@ export function Tabs({ items, active, onChange, className }: TabsProps) {
                 'transition-colors duration-150',
                 activa
                   ? 'border-[rgb(var(--sys-rgb))] bg-[rgb(var(--sys-rgb)/0.12)] font-semibold text-[rgb(var(--sys-ink-rgb))] ring-1 ring-[rgb(var(--sys-rgb))]'
-                  : 'border-line bg-white font-medium text-ink-muted hover:border-line-strong hover:text-ink',
+                  : 'border-line bg-surface font-medium text-ink-muted hover:border-line-strong hover:text-ink',
               )}
             >
               {item.icon && (

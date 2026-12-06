@@ -139,7 +139,7 @@ class _MotivoNovedadFormularioState
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text(
+              title: Text(
                 'La mercadería viaja en el camión y vuelve al almacén',
                 style: TextStyle(
                   fontSize: 14.5,

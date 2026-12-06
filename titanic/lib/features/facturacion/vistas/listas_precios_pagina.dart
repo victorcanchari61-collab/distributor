@@ -158,7 +158,7 @@ class ListasPreciosPagina extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         '${activa.nombre} no es la lista predeterminada.',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: Colores.tinta,
                         ),

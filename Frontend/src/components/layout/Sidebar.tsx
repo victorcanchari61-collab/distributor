@@ -148,7 +148,7 @@ export function Sidebar({
         onMouseEnter={entrar}
         onMouseLeave={salir}
         className={cn(
-          'fixed inset-y-0 z-40 flex w-64 flex-col bg-white',
+          'fixed inset-y-0 z-40 flex w-64 flex-col bg-surface',
           'border-line transition-[width,transform] duration-200',
           derecha ? 'right-0 border-l' : 'left-0 border-r',
           // En escritorio manda el estado contraido; en movil el panel deslizante siempre va entero.
@@ -170,7 +170,7 @@ export function Sidebar({
             title={collapsed ? 'Fijar menú expandido' : 'Contraer menú'}
             className={cn(
               'absolute top-1/2 z-50 hidden size-6 -translate-y-1/2 cursor-pointer items-center justify-center',
-              'rounded-full border border-line bg-white text-ink-muted shadow-sm transition-colors',
+              'rounded-full border border-line bg-surface text-ink-muted shadow-sm transition-colors',
               'hover:border-line-strong hover:text-ink lg:flex',
               derecha ? '-left-3' : '-right-3',
             )}

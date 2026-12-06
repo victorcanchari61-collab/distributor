@@ -172,7 +172,7 @@ export function Encabezado({
                   'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
                   tablero.periodo.id === o.id
                     ? 'border-transparent bg-[rgb(var(--sys-rgb))] text-[var(--sys-on)]'
-                    : 'border-line bg-white text-ink-muted hover:bg-surface-alt',
+                    : 'border-line bg-surface text-ink-muted hover:bg-surface-alt',
                 )}
               >
                 {o.etiqueta}

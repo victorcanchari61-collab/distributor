@@ -714,7 +714,7 @@ class _Desglose extends StatelessWidget {
   static const _flexCantidad = 20;
   static const _flexTotal = 40;
 
-  static const _texto = TextStyle(fontSize: 12.5, color: Colores.tinta);
+  static final _texto = TextStyle(fontSize: 12.5, color: Colores.tinta);
 
   @override
   Widget build(BuildContext context) {
@@ -745,7 +745,7 @@ class _Desglose extends StatelessWidget {
                     flex: _flexNumero,
                     child: Text(
                       '${i + 1}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -830,7 +830,7 @@ class _Subtotal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const estilo = TextStyle(fontSize: 12, color: Colores.tintaSuave);
+    final estilo = TextStyle(fontSize: 12, color: Colores.tintaSuave);
     return Row(
       children: [
         const Spacer(),
@@ -874,7 +874,7 @@ class _DatoCierre extends StatelessWidget {
         children: [
           Text(
             etiqueta,
-            style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
           ),
           const SizedBox(height: 2),
           Text(

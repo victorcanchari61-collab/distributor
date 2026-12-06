@@ -91,7 +91,7 @@ class TabSeguimiento extends ConsumerWidget {
             ),
             const SizedBox(height: Dimen.espacio2),
             if (d.items.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
                 child: Text(
                   'Todavía no hay gestiones con este cliente.',
@@ -186,7 +186,7 @@ class _TarjetaGestion extends ConsumerWidget {
               ),
               Text(
                 fechaHora(g.fecha),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   color: Colores.tintaSuave,
                 ),
@@ -195,7 +195,7 @@ class _TarjetaGestion extends ConsumerWidget {
           ),
           Text(
             '${g.tipoEtiqueta}${g.registradoPor == null ? '' : ' · ${g.registradoPor}'}',
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           if (g.comentario != null && g.comentario!.trim().isNotEmpty) ...[
             const SizedBox(height: Dimen.espacio1),
@@ -477,7 +477,7 @@ class _FormularioGestionState extends ConsumerState<_FormularioGestion> {
               padding: const EdgeInsets.only(top: Dimen.espacio1),
               child: Text(
                 elegido.cuando,
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
           const SizedBox(height: Dimen.espacio3),

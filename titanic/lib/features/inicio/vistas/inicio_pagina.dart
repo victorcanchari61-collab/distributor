@@ -103,7 +103,7 @@ class _Bienvenida extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Hola,',
                     style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                   ),
@@ -189,7 +189,7 @@ class _TarjetaModulo extends StatelessWidget {
                 ),
                 Text(
                   '${grupo.items.length} vistas',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: Colores.tintaSuave,
                   ),

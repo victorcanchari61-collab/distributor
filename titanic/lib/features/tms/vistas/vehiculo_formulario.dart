@@ -382,7 +382,7 @@ class _VehiculoFormularioState extends ConsumerState<VehiculoFormulario>
                         controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: EdgeInsets.zero,
                         dense: true,
-                        title: const Text(
+                        title: Text(
                           'Activo',
                           style: TextStyle(
                             fontSize: 14.5,
@@ -390,7 +390,7 @@ class _VehiculoFormularioState extends ConsumerState<VehiculoFormulario>
                             color: Colores.tinta,
                           ),
                         ),
-                        subtitle: const Text(
+                        subtitle: Text(
                           'Un vehículo inactivo deja de ofrecerse para repartos, pero conserva su '
                           'historial.',
                           style: TextStyle(
@@ -467,7 +467,7 @@ class _RecorridoTab extends ConsumerWidget {
         .toList();
 
     if (rutas.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(Dimen.espacio5),
           child: Text(
@@ -481,7 +481,7 @@ class _RecorridoTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(Dimen.espacio4),
       children: [
-        const Text(
+        Text(
           'Marca las rutas que el vehículo atiende cada día. Al armar un despacho con este vehículo y '
           'ese día de visita, se proponen solas.',
           style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
@@ -492,7 +492,7 @@ class _RecorridoTab extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
               etiqueta,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w700,
                 color: Colores.tinta,

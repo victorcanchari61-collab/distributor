@@ -406,7 +406,7 @@ class _PagoEntregaState extends State<PagoEntrega> {
             const SizedBox(height: Dimen.espacio3),
           ],
 
-          const Text(
+          Text(
             'Pagos',
             style: TextStyle(
               fontSize: 13,
@@ -443,7 +443,7 @@ class _PagoEntregaState extends State<PagoEntrega> {
           const SizedBox(height: Dimen.espacio3),
 
           if (widget.filas.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
               child: Text(
                 'Todavía no se cobró nada. Si el cliente pagó algo, agrégalo; si no, la venta '
@@ -508,7 +508,7 @@ class _PagoEntregaState extends State<PagoEntrega> {
                     const SizedBox(height: 2),
                     Text(
                       'Op. ${fila.numeroOperacion}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -638,7 +638,7 @@ class _PagoEntregaState extends State<PagoEntrega> {
 
 /// Un indicador del cobro: etiqueta chica y el monto debajo.
 class _Dato extends StatelessWidget {
-  const _Dato(this.etiqueta, this.valor, {this.color = Colores.tinta});
+  _Dato(this.etiqueta, this.valor, {Color? color}) : color = color ?? Colores.tinta;
 
   final String etiqueta;
   final String valor;
@@ -662,7 +662,7 @@ class _Dato extends StatelessWidget {
             etiqueta,
             maxLines: 2,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: Colores.tintaSuave,

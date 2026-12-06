@@ -48,8 +48,8 @@ export function ModuleCarousel() {
               'inline-flex h-10 w-full min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2 text-xs font-semibold',
               'transition-all duration-200 focus-visible:ring-4 focus-visible:ring-brand-ring focus-visible:outline-none',
               i === index
-                ? 'border-(--accent) bg-white text-(--accent) shadow-sm'
-                : 'border-line bg-white/60 text-ink-muted hover:border-line-strong hover:text-ink',
+                ? 'border-(--accent) bg-surface text-(--accent) shadow-sm'
+                : 'border-line bg-surface/60 text-ink-muted hover:border-line-strong hover:text-ink',
             )}
           >
             <span className="shrink-0 text-(--accent)" aria-hidden="true">
@@ -72,7 +72,7 @@ export function ModuleCarousel() {
 
         <div
           style={{ '--accent': active.accent } as CSSProperties}
-          className="ui-surface mt-2 overflow-hidden bg-white/80 shadow-panel backdrop-blur-sm"
+          className="ui-surface mt-2 overflow-hidden bg-surface/80 shadow-panel backdrop-blur-sm"
         >
           <ul className="divide-y divide-line">
             {active.rows.map((row) => (

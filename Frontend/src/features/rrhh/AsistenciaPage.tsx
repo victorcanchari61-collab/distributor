@@ -157,10 +157,10 @@ function DiaCalendario({
         feriado
           ? 'border-violet-200 bg-violet-50'
           : sinMarcar
-            ? 'border-dashed border-amber-300 bg-white'
+            ? 'border-dashed border-amber-300 bg-surface'
             : apagado
               ? 'border-line/70 bg-surface-alt'
-              : 'border-line bg-white',
+              : 'border-line bg-surface',
         clicable
           ? 'cursor-pointer hover:border-[rgb(var(--sys-rgb)/0.55)] hover:shadow-[0_3px_10px_-4px_rgb(15_23_42/0.18)]'
           : 'cursor-default',
@@ -499,7 +499,7 @@ export function AsistenciaPage() {
       />
 
       {pestana === 'calendario' ? (
-        <div className="rounded-panel border border-line bg-white p-3 sm:p-5">
+        <div className="rounded-panel border border-line bg-surface p-3 sm:p-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="flex shrink-0 overflow-hidden rounded-field border border-line">

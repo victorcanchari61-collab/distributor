@@ -88,7 +88,7 @@ class TableroPagina extends ConsumerWidget {
           children: [
             Text(
               descripcion,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
                 color: Colores.tintaSuave,
@@ -251,7 +251,7 @@ class _CampoRango extends StatelessWidget {
                 _texto,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: Colores.tinta),
+                style: TextStyle(fontSize: 13, color: Colores.tinta),
               ),
             ),
             Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: color),

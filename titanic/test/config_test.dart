@@ -309,6 +309,16 @@ void main() {
 
     // El formulario sale lleno con la empresa; no hay botones de activar ni retirar.
     expect(find.text('TITANIC D SAC'), findsOneWidget);
+    // Con la barra de módulos abajo, el botón queda más abajo: se baja hasta él (la lista solo arma lo visible).
+    await tester.scrollUntilVisible(
+      find.text('Guardar cambios'),
+      200,
+      scrollable: find
+          .byWidgetPredicate(
+            (w) => w is Scrollable && w.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     expect(find.text('Guardar cambios'), findsOneWidget);
     expect(find.byIcon(Icons.check_circle_outline), findsNothing);
     expect(find.byIcon(Icons.block), findsNothing);

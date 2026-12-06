@@ -297,12 +297,12 @@ class _RecepcionFormularioState extends ConsumerState<RecepcionFormulario> {
                   decoration: InputDecoration(
                     labelText: 'Compra',
                     errorText: _errorCompra,
-                    prefixIcon: const Icon(
+                    prefixIcon: Icon(
                       Icons.shopping_bag_outlined,
                       size: 19,
                       color: Colores.tintaTenue,
                     ),
-                    suffixIcon: const Icon(
+                    suffixIcon: Icon(
                       Icons.search,
                       size: 18,
                       color: Colores.tintaTenue,
@@ -331,7 +331,7 @@ class _RecepcionFormularioState extends ConsumerState<RecepcionFormulario> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.shopping_bag_outlined,
                       size: 18,
                       color: Colores.tintaSuave,
@@ -339,7 +339,7 @@ class _RecepcionFormularioState extends ConsumerState<RecepcionFormulario> {
                     const SizedBox(width: Dimen.espacio2),
                     Text(
                       '${_compra!.numero} · ${_compra!.proveedor}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: Colores.tinta,
@@ -436,7 +436,7 @@ class _RecepcionFormularioState extends ConsumerState<RecepcionFormulario> {
                       ),
                     ],
                     if (lugaresDelAlmacen.isEmpty && _almacenId != null)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: Dimen.espacio2),
                         child: Text(
                           'Este almacén todavía no tiene pisos ni lugares: se '
@@ -464,7 +464,7 @@ class _RecepcionFormularioState extends ConsumerState<RecepcionFormulario> {
             const SizedBox(height: Dimen.espacio5),
 
             if (_compra != null) ...[
-              const Text(
+              Text(
                 'Productos pendientes',
                 style: TextStyle(
                   fontSize: 15,
@@ -475,7 +475,7 @@ class _RecepcionFormularioState extends ConsumerState<RecepcionFormulario> {
               const SizedBox(height: Dimen.espacio3),
 
               if (_filas.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
                   child: Text(
                     'Esta compra ya no tiene nada pendiente por recibir.',
@@ -530,7 +530,7 @@ class _TarjetaFilaRecepcion extends StatelessWidget {
         children: [
           Text(
             d.producto,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colores.tinta,
@@ -540,7 +540,7 @@ class _TarjetaFilaRecepcion extends StatelessWidget {
           Text(
             'Pendiente: ${formatoNumero(fila.pendienteEnPresentacion)} ${fila.unidad}'
             '${d.presentacion == null ? '' : ' · ${formatoNumero(d.cantidadPendiente)} ${d.unidadBase}'}',
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(height: Dimen.espacio3),
           Row(
@@ -569,7 +569,7 @@ class _TarjetaFilaRecepcion extends StatelessWidget {
             onTap: onVencimiento,
             borderRadius: BorderRadius.circular(Dimen.radioCampo),
             child: InputDecorator(
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 label: Text.rich(
                   TextSpan(
                     text: 'Vencimiento',

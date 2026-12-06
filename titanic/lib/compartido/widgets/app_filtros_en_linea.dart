@@ -81,14 +81,14 @@ class FiltroEnLinea extends StatelessWidget {
           value: valor,
           hint: Text(
             etiqueta,
-            style: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
           ),
           items: [
             DropdownMenuItem(value: null, child: Text('Todas · $etiqueta')),
             ...opciones.map((o) => DropdownMenuItem(value: o, child: Text(o))),
           ],
           onChanged: onChanged,
-          style: const TextStyle(fontSize: 13, color: Colores.tinta),
+          style: TextStyle(fontSize: 13, color: Colores.tinta),
         ),
       ),
     );

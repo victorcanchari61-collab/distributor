@@ -539,7 +539,7 @@ export function SolicitudesCompraPage() {
                         ? u === 'URGENTE'
                           ? 'border-red-500 bg-red-50 font-semibold text-red-700'
                           : 'border-blue-500 bg-blue-50 font-semibold text-blue-700'
-                        : 'border-line bg-white text-ink-muted hover:bg-surface-alt'
+                        : 'border-line bg-surface text-ink-muted hover:bg-surface-alt'
                     }`}
                   >
                     {u === 'URGENTE' ? 'Urgente' : 'Normal'}

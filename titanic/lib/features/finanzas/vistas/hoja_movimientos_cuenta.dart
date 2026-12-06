@@ -48,7 +48,7 @@ class HojaMovimientosCuenta extends ConsumerWidget {
                       : 'No pudimos cargar los movimientos.',
                 ),
                 data: (lista) => lista.isEmpty
-                    ? const Padding(
+                    ? Padding(
                         padding: EdgeInsets.all(Dimen.espacio5),
                         child: Text(
                           'Sin movimientos en los últimos 30 días.',
@@ -93,7 +93,7 @@ class HojaMovimientosCuenta extends ConsumerWidget {
                                 ),
                                 Text(
                                   formatoSoles(m.saldoResultante),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     color: Colores.tintaSuave,
                                   ),

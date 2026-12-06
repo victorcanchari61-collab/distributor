@@ -714,7 +714,7 @@ export function PedidosPage() {
             <button
               type="button"
               onClick={() => setCotizacion(null)}
-              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-ink-muted hover:bg-white hover:text-ink"
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium text-ink-muted hover:bg-surface hover:text-ink"
             >
               <X size={13} /> Soltar cotización
             </button>

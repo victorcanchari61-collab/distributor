@@ -156,7 +156,7 @@ class _EmpresaSeriesTabState extends ConsumerState<EmpresaSeriesTab> {
     return ListView(
       padding: const EdgeInsets.all(Dimen.espacio4),
       children: [
-        const Text(
+        Text(
           'Cada serie lleva su propia numeración. Si la empresa ya emitía comprobantes, escribe en «Último número» el '
           'último que usó: el siguiente saldrá con ese número más uno. Si hay varias series activas del mismo '
           'documento, se usa la primera.',
@@ -173,7 +173,7 @@ class _EmpresaSeriesTabState extends ConsumerState<EmpresaSeriesTab> {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (series != null && series.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: Dimen.espacio4),
             child: Text(
               'Esta empresa todavía no tiene series: agrégalas abajo o crea las estándar.',
@@ -261,7 +261,7 @@ class _EmpresaSeriesTabState extends ConsumerState<EmpresaSeriesTab> {
                 const SizedBox(height: Dimen.espacio2),
                 Text(
                   'Empieza con $_letra: así lo exige SUNAT para este documento.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -365,7 +365,7 @@ class _FilaSerieState extends State<_FilaSerie> {
               ),
               Text(
                 '${s.emitidos} emitidos',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ],
           ),

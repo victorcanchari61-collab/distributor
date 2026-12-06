@@ -800,7 +800,7 @@ export function ListasPreciosPage() {
         }
         banner={
           lista && !lista.esPredeterminada && puede('fact.precios', 'editar') ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-line bg-surface p-4">
               <p className="text-sm text-ink-muted">
                 Los clientes sin lista propia compran con la predeterminada.
               </p>

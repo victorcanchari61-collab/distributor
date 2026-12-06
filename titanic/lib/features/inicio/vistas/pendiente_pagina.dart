@@ -45,7 +45,7 @@ class PendientePagina extends StatelessWidget {
             Text(
               '${modulo == null ? '' : 'Módulo $modulo. '}Esta pantalla todavía no está construida.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 color: Colores.tintaSuave,
                 height: 1.4,

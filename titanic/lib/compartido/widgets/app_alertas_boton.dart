@@ -175,7 +175,7 @@ class _HojaAlertasState extends ConsumerState<_HojaAlertas> {
                                   alertas.isEmpty
                                       ? 'No hay nada pendiente.'
                                       : 'No queda nada sin leer.',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     color: Colores.tintaSuave,
                                   ),
@@ -304,7 +304,7 @@ class _FilaAlerta extends ConsumerWidget {
                           children: [
                             Text(
                               alerta.titulo,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
                                 color: Colores.tinta,
@@ -313,7 +313,7 @@ class _FilaAlerta extends ConsumerWidget {
                             const SizedBox(height: 2),
                             Text(
                               _detalle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: Colores.tintaSuave,
                               ),

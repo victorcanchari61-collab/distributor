@@ -144,7 +144,7 @@ class _MatrizPermisosState extends State<MatrizPermisos> {
     }
 
     if (modulos.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: Dimen.espacio5),
         child: Text(
           'Ninguna pantalla se llama así.',
@@ -255,7 +255,7 @@ class _BloqueModulo extends StatelessWidget {
                   Expanded(
                     child: Text(
                       grupo.titulo,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -275,7 +275,7 @@ class _BloqueModulo extends StatelessWidget {
                   else
                     Text(
                       '$visibles de ${submodulos.length}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         color: Colores.tintaSuave,
                       ),
@@ -286,7 +286,7 @@ class _BloqueModulo extends StatelessWidget {
           ),
 
           if (abierto) ...[
-            const Divider(height: 1, color: Colores.linea),
+            Divider(height: 1, color: Colores.linea),
             if (matriz.onMarcarModulo != null)
               Align(
                 alignment: Alignment.centerRight,
@@ -420,7 +420,7 @@ class _FilaPantalla extends StatelessWidget {
                     children: [
                       Text(
                         vista.titulo,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: Colores.tinta,
@@ -431,7 +431,7 @@ class _FilaPantalla extends StatelessWidget {
                       if (elegido != null && !sinVer)
                         Text(
                           'Qué ve: ${textoNivel(elegido)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             color: Colores.tintaSuave,
                           ),
@@ -447,7 +447,7 @@ class _FilaPantalla extends StatelessWidget {
                     tono: EtiquetaTono.exito,
                   )
                 else if (concedidas == 0)
-                  const Text(
+                  Text(
                     'sin acceso',
                     style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
                   )
@@ -498,7 +498,7 @@ class _FilaPantalla extends StatelessWidget {
                     padding: const EdgeInsets.only(top: Dimen.espacio1),
                     child: Text(
                       '${e.value.join(', ')}: ${e.key.substring(0, 1).toLowerCase()}${e.key.substring(1)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         color: Colores.tintaSuave,
                       ),
@@ -528,7 +528,7 @@ class _FilaPantalla extends StatelessWidget {
                             if (elegido != null && elegido.valor != '')
                               elegido.nota,
                           ].join(' · '),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: Colores.tintaSuave,
                     ),
@@ -556,7 +556,7 @@ class _FilaPantalla extends StatelessWidget {
               ],
             ),
           ),
-        const Divider(height: 1, indent: Dimen.espacio3, color: Colores.linea),
+        Divider(height: 1, indent: Dimen.espacio3, color: Colores.linea),
       ],
     );
   }
@@ -589,14 +589,14 @@ class _ChipAccion extends StatelessWidget {
           selected: true,
           onSelected: null,
           showCheckmark: false,
-          avatar: const Icon(Icons.check, size: 16, color: Colores.tintaTenue),
+          avatar: Icon(Icons.check, size: 16, color: Colores.tintaTenue),
           visualDensity: VisualDensity.compact,
-          labelStyle: const TextStyle(
+          labelStyle: TextStyle(
             fontSize: 12.5,
             color: Colores.tintaTenue,
           ),
           disabledColor: Colores.fondo,
-          side: const BorderSide(color: Colores.linea),
+          side: BorderSide(color: Colores.linea),
         ),
       );
     }

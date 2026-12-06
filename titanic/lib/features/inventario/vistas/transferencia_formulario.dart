@@ -182,7 +182,7 @@ class _TransferenciaFormularioState
             ),
             if (almacenes.length < 2) ...[
               const SizedBox(height: Dimen.espacio1),
-              const Text(
+              Text(
                 'Necesitas al menos dos almacenes activos para transferir.',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),

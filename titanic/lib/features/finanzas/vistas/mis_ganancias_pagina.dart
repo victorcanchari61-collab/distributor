@@ -276,7 +276,7 @@ class _Encabezado extends StatelessWidget {
             Text(
               'Se muestran $cargados de $total productos, los que más ganancia dejan. '
               'Los totales incluyen todos.',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ],
         ],
@@ -345,7 +345,7 @@ class _TarjetaGanancia extends StatelessWidget {
   static Widget _lista(List<String> valores) => Text(
     valores.join(', '),
     textAlign: TextAlign.right,
-    style: const TextStyle(fontSize: 12, color: Colores.tinta),
+    style: TextStyle(fontSize: 12, color: Colores.tinta),
   );
 
   @override

@@ -397,7 +397,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
               onTap: _elegirFecha,
               borderRadius: BorderRadius.circular(Dimen.radioCampo),
               child: InputDecorator(
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Fecha del reparto',
                   prefixIcon: Icon(
                     Icons.event_outlined,
@@ -446,12 +446,12 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: 'Vehículo',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.local_shipping_outlined,
                     size: 19,
                     color: Colores.tintaTenue,
                   ),
-                  suffixIcon: const Icon(
+                  suffixIcon: Icon(
                     Icons.search,
                     size: 18,
                     color: Colores.tintaTenue,
@@ -477,12 +477,12 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: 'Conductor',
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.badge_outlined,
                     size: 19,
                     color: Colores.tintaTenue,
                   ),
-                  suffixIcon: const Icon(
+                  suffixIcon: Icon(
                     Icons.search,
                     size: 18,
                     color: Colores.tintaTenue,
@@ -540,7 +540,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
                   : _rutasDelDia.isEmpty
                   ? 'Este vehículo no tiene rutas los $_diaTexto. Elígelas a mano o cárgalas en Flota → Recorrido.'
                   : 'Del recorrido del vehículo para el $_diaTexto.',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
             const SizedBox(height: Dimen.espacio5),
 
@@ -549,7 +549,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 2),
-            const Text(
+            Text(
               'Los pendientes de esas rutas, tomados entre estas fechas. Incluye el '
               'día en que se pesa: los aumentos de ese día también suben al camión.',
               style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
@@ -557,7 +557,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
             const SizedBox(height: Dimen.espacio2),
             Text(
               'Solo salen los clientes que se visitan el $_diaTexto.',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
             const SizedBox(height: Dimen.espacio3),
 
@@ -623,7 +623,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
               ),
 
             if (_rutaIds.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimen.espacio5),
                 child: Center(
                   child: Text(
@@ -638,7 +638,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
                 child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
               )
             else if (disponibles.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimen.espacio5),
                 child: Center(
                   child: Text(
@@ -649,7 +649,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
                 ),
               )
             else if (visibles.isEmpty)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: Dimen.espacio5),
                 child: Center(
                   child: Text(
@@ -774,7 +774,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Carga del camión',
                     style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                   ),
@@ -787,7 +787,7 @@ class _DespachoFormularioState extends ConsumerState<DespachoFormulario> {
                   ),
                   Text(
                     'S/ ${totalElegido.toStringAsFixed(2)}',
-                    style: const TextStyle(fontSize: 14, color: Colores.tinta),
+                    style: TextStyle(fontSize: 14, color: Colores.tinta),
                   ),
                 ],
               ),

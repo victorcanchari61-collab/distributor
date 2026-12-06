@@ -41,7 +41,7 @@ class AppIconoAccion extends StatelessWidget {
     // oscura debajo, igual que las píldoras del panel web. Sin permiso, en gris.
     if (AccionesDeTarjeta.dentro(context)) {
       final fondo = sinPermiso
-          ? const Color(0xFFE2E8F0)
+          ? Colores.linea
           : (color ?? Acento.de(context));
       final base = Color.lerp(fondo, Colors.black, 0.28)!;
       return Tooltip(
@@ -118,6 +118,6 @@ PopupMenuItem<String> itemMenu(
   value: permitido ? valor : _valorSinPermiso,
   child: Text(
     texto,
-    style: permitido ? null : const TextStyle(color: Colores.tintaTenue),
+    style: permitido ? null : TextStyle(color: Colores.tintaTenue),
   ),
 );

@@ -66,7 +66,7 @@ class TarjetaKpi extends StatelessWidget {
                   child: Text(
                     titulo,
                     maxLines: 1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: Colores.tintaSuave,
@@ -91,7 +91,7 @@ class TarjetaKpi extends StatelessWidget {
             child: Text(
               valor,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 height: 1.1,
                 fontWeight: FontWeight.w800,
@@ -122,7 +122,7 @@ class TarjetaKpi extends StatelessWidget {
               nota!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 height: 1.3,
                 color: Colores.tintaTenue,

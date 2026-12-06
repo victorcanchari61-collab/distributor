@@ -87,7 +87,7 @@ class CalendarioAsistencia extends ConsumerWidget {
                   child: Center(
                     child: Text(
                       d,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: Colores.tintaSuave,
@@ -128,7 +128,7 @@ class CalendarioAsistencia extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Dimen.espacio1),
-          const Text(
+          Text(
             'Marcados / los que trabajaban. Toca un día para pasar lista.',
             style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
           ),
@@ -360,7 +360,7 @@ class _HojaFeriadosState extends ConsumerState<_HojaFeriados> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'No se trabajan y no se descuentan. Quien trabaja uno cobra ese día doble.',
                   style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
                 ),
@@ -374,7 +374,7 @@ class _HojaFeriadosState extends ConsumerState<_HojaFeriados> {
                     onTap: _guardando ? null : _elegirFecha,
                     borderRadius: BorderRadius.circular(Dimen.radioCampo),
                     child: InputDecorator(
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Fecha',
                         prefixIcon: Icon(
                           Icons.event_outlined,
@@ -435,7 +435,7 @@ class _HojaFeriadosState extends ConsumerState<_HojaFeriados> {
                   ),
                   data: (lista) {
                     if (lista.isEmpty) {
-                      return const Padding(
+                      return Padding(
                         padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
                         child: Text(
                           'Todavía no hay feriados registrados.',

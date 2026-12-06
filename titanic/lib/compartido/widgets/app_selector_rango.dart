@@ -47,7 +47,7 @@ class AppSelectorRango extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.date_range_outlined,
               size: 18,
               color: Colores.tintaSuave,
@@ -71,7 +71,7 @@ class AppSelectorRango extends StatelessWidget {
                 onPressed: () => onCambio(null),
                 tooltip: 'Quitar el rango',
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(
+                icon: Icon(
                   Icons.close,
                   size: 18,
                   color: Colores.tintaTenue,

@@ -99,7 +99,7 @@ class ExcepcionesTab extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Lo que se da aquí se suma a lo del rol, nunca lo quita. '
                   'Qué clientes y ventas ve también se cambia ahí.',
@@ -205,7 +205,7 @@ class _Tarjeta extends ConsumerWidget {
               Expanded(
                 child: Text(
                   '${_acciones[permiso.accion] ?? permiso.accion} en $pantalla',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: Colores.tinta,
@@ -227,14 +227,14 @@ class _Tarjeta extends ConsumerWidget {
 
           Text(
             _detalle,
-            style: const TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
           ),
 
           if (permiso.motivo != null && permiso.motivo!.trim().isNotEmpty) ...[
             const SizedBox(height: Dimen.espacio2),
             Text(
               permiso.motivo!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontStyle: FontStyle.italic,
                 color: Colores.tintaSuave,
@@ -561,7 +561,7 @@ class _HojaDarPermisosState extends ConsumerState<_HojaDarPermisos> {
             AppAlerta(_error!),
             const SizedBox(height: Dimen.espacio3),
           ],
-          const Text(
+          Text(
             '¿Qué necesita hacer? Lo que ya tiene sale marcado en gris.',
             style: TextStyle(
               fontSize: 13,
@@ -602,7 +602,7 @@ class _HojaDarPermisosState extends ConsumerState<_HojaDarPermisos> {
             'Qué ve dice de qué clientes y ventas: no se gasta ni vence, '
             'queda hasta que lo cambies.'
             '${_usuario.rutaIds.isEmpty ? ' Esta persona no tiene ruta asignada (se asigna en Usuarios): con "Solo mis rutas" no verá ningún cliente.' : ''}',
-            style: const TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
           ),
 
           if (resumen.isNotEmpty) ...[
@@ -660,7 +660,7 @@ class _HojaDarPermisosState extends ConsumerState<_HojaDarPermisos> {
                   ? 'No vence. Si varias personas lo necesitan, es mejor '
                         'ponerlo en el rol.'
                   : Alcance.explicacion(_alcance),
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
             if (_alcance == Alcance.temporal) ...[
               const SizedBox(height: Dimen.espacio3),
@@ -701,7 +701,7 @@ class _HojaDarPermisosState extends ConsumerState<_HojaDarPermisos> {
         children: [
           Text(
             estado.isEmpty ? 'Marca lo que necesita.' : estado,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(height: Dimen.espacio2),
           AppBotonesFormulario(

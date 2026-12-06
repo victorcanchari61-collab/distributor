@@ -49,7 +49,7 @@ export function SelectorTipoContacto({ valor, onChange }: { valor: TipoContacto;
             onClick={() => onChange(clave)}
             className={cn(
               'flex flex-col items-center gap-1 rounded-lg border px-1 py-2 text-xs transition-colors',
-              activo ? 'border-blue-500 bg-blue-50 font-semibold text-blue-700' : 'border-line bg-white text-ink-muted hover:bg-surface-alt',
+              activo ? 'border-blue-500 bg-blue-50 font-semibold text-blue-700' : 'border-line bg-surface text-ink-muted hover:bg-surface-alt',
             )}
           >
             <Icono size={17} style={{ color: ui.color }} />
@@ -71,7 +71,7 @@ function Interruptor({ activo, onChange }: { activo: boolean; onChange: (activo:
       onClick={() => onChange(!activo)}
       className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', activo ? 'bg-blue-500' : 'bg-slate-300')}
     >
-      <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform', activo && 'translate-x-5')} />
+      <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow transition-transform', activo && 'translate-x-5')} />
     </button>
   )
 }

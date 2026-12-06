@@ -356,7 +356,7 @@ class _EmpresasPaginaState extends ConsumerState<EmpresasPagina> {
       child: Text(
         'Crea la empresa primero (pestaña Datos): $que se registran sobre ella.',
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+        style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
       ),
     ),
   );
@@ -523,7 +523,7 @@ class _EmpresasPaginaState extends ConsumerState<EmpresasPagina> {
           AppAlerta(_error!),
           const SizedBox(height: Dimen.espacio4),
         ],
-        const Text(
+        Text(
           'Con estos datos se firman y se envían a SUNAT las facturas, boletas y notas de esta empresa.',
           style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
         ),

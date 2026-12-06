@@ -186,7 +186,7 @@ class DevolucionesProveedorPagina extends ConsumerWidget {
                       children: [
                         Text(
                           s.proveedor,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: Colores.tinta,
@@ -194,7 +194,7 @@ class DevolucionesProveedorPagina extends ConsumerWidget {
                         ),
                         Text(
                           'Generado en total: S/ ${s.totalGenerado.toStringAsFixed(2)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: Colores.tintaSuave,
                           ),
@@ -214,7 +214,7 @@ class DevolucionesProveedorPagina extends ConsumerWidget {
               ),
             ),
           const SizedBox(height: Dimen.espacio2),
-          const Text(
+          Text(
             'Cuando el proveedor devuelva la plata, regístralo en el panel web. '
             'Para usarlo en otra compra suya, págala desde Cuentas por pagar.',
             style: TextStyle(fontSize: 12, color: Colores.tintaSuave),

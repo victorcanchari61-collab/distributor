@@ -31,7 +31,7 @@ class PaletaDash {
   static const neutro = Color(0xFF94A3B8);
 
   /// Fondo de las barras vacías, de los esqueletos y de los casilleros sin dato.
-  static const fondoSuave = Color(0xFFF1F5F9);
+  static Color get fondoSuave => Colores.fondoSuave;
 
   static const lima = Color(0xFF65A30D);
   static const naranja = Color(0xFFEA580C);
@@ -87,7 +87,7 @@ Color semaforoCobertura(double dias) => dias < 7
     : PaletaDash.bien;
 
 /// Texto pequeño de los ejes y de las etiquetas.
-const estiloEje = TextStyle(fontSize: 10.5, color: Colores.tintaTenue);
+final estiloEje = TextStyle(fontSize: 10.5, color: Colores.tintaTenue);
 
 // ------------------------------------------------------------------ Formatos
 

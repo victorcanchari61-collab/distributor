@@ -914,7 +914,7 @@ export function SysDataTable<T>({
                   .map(([key, value]) => (
                     <span
                       key={key}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white py-1 pr-1.5 pl-2.5 text-[11px] text-zinc-600"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-surface py-1 pr-1.5 pl-2.5 text-[11px] text-zinc-600"
                     >
                       <Search size={10} />
                       <span className="font-medium">{byKey[key]?.label}</span>
@@ -1191,14 +1191,14 @@ export function SysDataTable<T>({
           onWheel={onBodyWheel}
           className={cn(
             alturaFija ? 'overflow-auto [scrollbar-gutter:stable]' : 'overflow-auto',
-            alturaFija ? 'min-h-[140px] bg-white' : 'max-h-[55vh]',
+            alturaFija ? 'min-h-[140px] bg-surface' : 'max-h-[55vh]',
             alturaFija && altoCuerpo === null && 'h-[55vh]',
           )}
           style={alturaFija && altoCuerpo !== null ? { height: altoCuerpo } : undefined}
         >
           <table
             className={cn(
-              'w-full border-collapse bg-white text-sm',
+              'w-full border-collapse bg-surface text-sm',
               // Sin filas, el aviso queda en el medio del espacio fijo y no pegado arriba.
               alturaFija && pageRows.length === 0 && 'h-full',
             )}
@@ -1254,7 +1254,7 @@ export function SysDataTable<T>({
                         className={cn(
                           // Opaca para tapar lo que pasa por debajo; el tinte del hover se superpone con un degradado
                           // de un solo color, porque un fondo translucido dejaria ver las celdas.
-                          'sticky right-0 z-10 bg-white px-3 py-1 whitespace-nowrap',
+                          'sticky right-0 z-10 bg-surface px-3 py-1 whitespace-nowrap',
                           'transition-[box-shadow,background-image] duration-300',
                           'group-hover/fila:bg-[linear-gradient(rgb(var(--sys-rgb)/0.05),rgb(var(--sys-rgb)/0.05))]',
                           sombra && 'shadow-[-6px_0_8px_-4px_rgba(0,0,0,0.12)]',
@@ -1274,7 +1274,7 @@ export function SysDataTable<T>({
       {/* movil: cada fila se convierte en una tarjeta */}
       <div className="space-y-2 sm:hidden">
         {pageRows.length === 0 ? (
-          <p className="rounded-xl bg-white px-4 py-10 text-center text-sm text-zinc-500 ring-1 ring-zinc-200">
+          <p className="rounded-xl bg-surface px-4 py-10 text-center text-sm text-zinc-500 ring-1 ring-zinc-200">
             {empty}
           </p>
         ) : (
@@ -1286,7 +1286,7 @@ export function SysDataTable<T>({
                 key={String((row as Row)[rowKey])}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
                 className={cn(
-                  'relative overflow-hidden rounded-xl bg-white p-3 shadow-sm ring-1 ring-zinc-200 transition-colors',
+                  'relative overflow-hidden rounded-xl bg-surface p-3 shadow-sm ring-1 ring-zinc-200 transition-colors',
                   onRowClick && 'cursor-pointer active:bg-[rgb(var(--sys-rgb)/0.05)]',
                 )}
               >
@@ -1401,7 +1401,7 @@ export function SysDataTable<T>({
                     'inline-flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg border px-2 text-[13px] tabular-nums transition-colors',
                     n === page
                       ? 'border-[rgb(var(--sys-rgb))] bg-[rgb(var(--sys-rgb)/0.12)] font-semibold text-[rgb(var(--sys-ink-rgb))] ring-1 ring-[rgb(var(--sys-rgb))]'
-                      : 'border-line bg-white font-medium text-ink-muted hover:border-line-strong hover:text-ink',
+                      : 'border-line bg-surface font-medium text-ink-muted hover:border-line-strong hover:text-ink',
                   )}
                 >
                   {n}
@@ -1467,7 +1467,7 @@ function PageButton({
       aria-label={label}
       title={label}
       className={cn(
-        'inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-white text-ink-muted transition-colors',
+        'inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface text-ink-muted transition-colors',
         'hover:border-line-strong hover:text-ink',
         'disabled:cursor-not-allowed disabled:bg-transparent disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink-muted',
       )}
@@ -1534,7 +1534,7 @@ function ColumnSearchPopover<T>({
       ref={ref}
       style={{ top: pos.top, left: pos.left }}
       className={cn(
-        'fixed z-50 w-[min(14rem,calc(100vw-2rem))] origin-top rounded-lg bg-white p-2 shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200 transition-all duration-150',
+        'fixed z-50 w-[min(14rem,calc(100vw-2rem))] origin-top rounded-lg bg-surface p-2 shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200 transition-all duration-150',
         shown ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-1 scale-95 opacity-0',
       )}
     >
@@ -1603,7 +1603,7 @@ function ColumnsButton<T>({
         className={cn(
           // z-40: la franja oscura de la cabecera sobre la barra de desplazamiento es z-30 y viene después en la
           // página; con la misma capa se dibujaba encima del menú y le tapaba la esquina (y el botón "Todas").
-          'absolute right-0 z-40 mt-2 w-[min(15rem,calc(100vw-2rem))] origin-top-right rounded-xl bg-white shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-200 transition-all duration-150',
+          'absolute right-0 z-40 mt-2 w-[min(15rem,calc(100vw-2rem))] origin-top-right rounded-xl bg-surface shadow-xl shadow-zinc-900/10 ring-1 ring-zinc-200 transition-all duration-150',
           open ? 'scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0',
         )}
       >

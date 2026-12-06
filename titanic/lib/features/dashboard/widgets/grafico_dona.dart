@@ -180,7 +180,7 @@ class _GraficoDonaState extends State<GraficoDona> {
             titulo.toUpperCase(),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               letterSpacing: 0.4,
               fontWeight: FontWeight.w600,
@@ -192,7 +192,7 @@ class _GraficoDonaState extends State<GraficoDona> {
             child: Text(
               valor,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 height: 1.15,
                 fontWeight: FontWeight.w800,
@@ -203,7 +203,7 @@ class _GraficoDonaState extends State<GraficoDona> {
           if (elegida != null && total > 0)
             Text(
               porcentaje(math.max(0, elegida.valor) / total * 100),
-              style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
             ),
         ],
       ),
@@ -252,7 +252,7 @@ class _FilaLeyenda extends StatelessWidget {
                 porcion.nombre,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
             const SizedBox(width: 8),
@@ -261,14 +261,14 @@ class _FilaLeyenda extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: texto,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: Colores.tinta,
                     ),
                   ),
                   TextSpan(
                     text: '  $porcentaje',
-                    style: const TextStyle(color: Colores.tintaTenue),
+                    style: TextStyle(color: Colores.tintaTenue),
                   ),
                 ],
               ),

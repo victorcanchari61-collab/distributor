@@ -223,7 +223,7 @@ class _HojaImportarState extends State<_HojaImportar> {
       cuerpo: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Desde un archivo CSV. Cada fila se procesa por separado.',
             style: TextStyle(color: Colores.tintaSuave),
           ),
@@ -263,7 +263,7 @@ class _HojaImportarState extends State<_HojaImportar> {
               if (r.errores.length > 30)
                 Text(
                   'y ${r.errores.length - 30} más.',
-                  style: const TextStyle(color: Colores.tintaSuave),
+                  style: TextStyle(color: Colores.tintaSuave),
                 ),
             ],
           ] else ...[

@@ -509,7 +509,7 @@ class _CampoFecha extends StatelessWidget {
           label: Text.rich(
             TextSpan(
               text: etiqueta,
-              children: const [
+              children: [
                 TextSpan(
                   text: ' (opcional)',
                   style: TextStyle(color: Colores.tintaTenue),
@@ -517,7 +517,7 @@ class _CampoFecha extends StatelessWidget {
               ],
             ),
           ),
-          prefixIcon: const Icon(
+          prefixIcon: Icon(
             Icons.event_outlined,
             size: 19,
             color: Colores.tintaTenue,
@@ -527,7 +527,7 @@ class _CampoFecha extends StatelessWidget {
               : IconButton(
                   onPressed: onBorrar,
                   tooltip: 'Quitar la fecha',
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close,
                     size: 18,
                     color: Colores.tintaTenue,

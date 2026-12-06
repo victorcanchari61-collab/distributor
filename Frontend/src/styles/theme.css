@@ -66,6 +66,48 @@
   --height-button-lg: 3rem;
 }
 
+/*
+ * Modo oscuro (Mi cuenta › Tema). Se cambian los tokens de superficie, texto, líneas y campos: como las vistas los
+ * usan (bg-surface, text-ink, border-line…), todo el panel se oscurece sin tocar cada pantalla. Los grises sueltos
+ * (slate/zinc) se invierten para que los fondos claros pasen a oscuros y los textos oscuros a claros. Los colores de
+ * cada módulo y los de estado (verde, ámbar, rojo) se quedan: se leen bien sobre fondo oscuro.
+ */
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+  --color-surface: #111827;
+  --color-surface-alt: #0b1120;
+  --color-ink: #e5e7eb;
+  --color-ink-muted: #9ca3af;
+  --color-ink-soft: #6b7280;
+  --color-line: #1f2937;
+  --color-line-strong: #374151;
+  --color-field: #1f2937;
+  --color-field-hover: #273244;
+  --shadow-panel: 0 18px 45px -18px rgb(0 0 0 / 0.6);
+
+  --color-slate-50: #0f172a;
+  --color-slate-100: #162033;
+  --color-slate-200: #1e293b;
+  --color-slate-300: #334155;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f8fafc;
+
+  --color-zinc-50: #18181b;
+  --color-zinc-100: #27272a;
+  --color-zinc-200: #3f3f46;
+  --color-zinc-300: #52525b;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-500: #a1a1aa;
+  --color-zinc-600: #d4d4d8;
+  --color-zinc-700: #e4e4e7;
+  --color-zinc-800: #f4f4f5;
+  --color-zinc-900: #fafafa;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);

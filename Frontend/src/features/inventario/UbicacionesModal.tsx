@@ -278,7 +278,7 @@ export function UbicacionesModal({
             </div>
           )}
 
-          <div className="max-h-[26rem] overflow-y-auto rounded-panel border border-line bg-white">
+          <div className="max-h-[26rem] overflow-y-auto rounded-panel border border-line bg-surface">
             {cargando ? (
               <p className="p-6 text-center text-sm text-ink-soft">Cargando lugares...</p>
             ) : lugares.length === 0 ? (
@@ -359,7 +359,7 @@ export function UbicacionesModal({
         </section>
 
         {/* Lo que hay en el lugar elegido */}
-        <section className="min-w-0 space-y-2 rounded-panel border border-line bg-white p-3">
+        <section className="min-w-0 space-y-2 rounded-panel border border-line bg-surface p-3">
           {!lugarElegido ? (
             <p className="py-10 text-center text-sm text-ink-soft">
               Elige un lugar para ver qué productos hay puestos ahí.

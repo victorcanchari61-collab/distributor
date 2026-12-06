@@ -240,7 +240,7 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
                           if (detalle.isNotEmpty)
                             Text(
                               detalle,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 color: Colores.tintaSuave,
                               ),
@@ -291,7 +291,7 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
                         ),
                 ),
                 const SizedBox(height: Dimen.espacio3),
-                const Text(
+                Text(
                   '1. Abre WhatsApp en el celular de la empresa\n2. Entra a Dispositivos vinculados\n3. Toca «Vincular un dispositivo» y escanea este código',
                   style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
                 ),
@@ -301,7 +301,7 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
                   const SizedBox(height: Dimen.espacio3),
                   Text(
                     '${estado!.enCola} ${estado.enCola == 1 ? 'mensaje esperando' : 'mensajes esperando'} su turno: salen con una pausa entre uno y otro.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: Colores.tintaSuave,
                     ),
@@ -357,13 +357,13 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
                 maxLength: 1000,
                 decoration: InputDecoration(
                   hintText: plantillaWhatsAppPorDefecto,
-                  hintStyle: const TextStyle(color: Colores.tintaTenue),
+                  hintStyle: TextStyle(color: Colores.tintaTenue),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(Dimen.radioCampo),
                   ),
                 ),
               ),
-              const Text(
+              Text(
                 'Toca una variable para insertarla:',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
@@ -380,7 +380,7 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
                 ],
               ),
               const SizedBox(height: Dimen.espacio2),
-              const Text(
+              Text(
                 'El enlace siempre se agrega, aunque lo quites del texto.',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
@@ -390,7 +390,7 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
         const SizedBox(height: Dimen.espacio4),
 
         // Como lo recibe el cliente
-        const Text(
+        Text(
           'Así lo recibe el cliente',
           style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
         ),
@@ -418,7 +418,7 @@ class _EmpresaWhatsAppTabState extends ConsumerState<EmpresaWhatsAppTab> {
           ),
         ),
         const SizedBox(height: Dimen.espacio2),
-        const Text(
+        Text(
           'El enlace descarga el PDF directo al abrirlo: no abre ninguna página.',
           style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
         ),

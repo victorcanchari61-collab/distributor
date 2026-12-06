@@ -78,7 +78,7 @@ class GrupoFiltroFechas extends StatelessWidget {
           padding: const EdgeInsets.only(bottom: 6),
           child: Text(
             titulo,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
               color: Colores.tintaSuave,

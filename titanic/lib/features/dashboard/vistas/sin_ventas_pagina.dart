@@ -161,7 +161,7 @@ class _Cabecera extends ConsumerWidget {
                   'frente a ${consulta.comparar.referencia}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     color: Colores.tintaSuave,
                   ),
@@ -278,7 +278,7 @@ class _TarjetaEstado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const suave = TextStyle(fontSize: 11, color: Colores.tintaSuave);
+    final suave = TextStyle(fontSize: 11, color: Colores.tintaSuave);
 
     return InkWell(
       onTap: onTap,
@@ -302,7 +302,7 @@ class _TarjetaEstado extends StatelessWidget {
               titulo,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
                 color: Colores.tintaSuave,
@@ -529,7 +529,7 @@ class _LeyendaLinea extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           texto,
-          style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+          style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
         ),
       ],
     );
@@ -569,7 +569,7 @@ class _EncabezadoLista extends ConsumerWidget {
         children: [
           Text(
             '$cuantos ${cuantos == 1 ? 'producto' : 'productos'}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colores.tinta,
@@ -719,7 +719,7 @@ class _TarjetaProducto extends StatelessWidget {
                       p.producto,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -732,7 +732,7 @@ class _TarjetaProducto extends StatelessWidget {
                           subtitulo,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             color: Colores.tintaSuave,
                           ),
@@ -783,7 +783,7 @@ class _Foto extends StatelessWidget {
         border: Border.all(color: Colores.linea),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: const Icon(
+      child: Icon(
         Icons.inventory_2_outlined,
         size: 22,
         color: Colores.tintaTenue,
@@ -828,7 +828,7 @@ class _DatoProducto extends StatelessWidget {
           etiqueta,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+          style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
         ),
         Text(
           valor,

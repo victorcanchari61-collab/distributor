@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/tema/acento.dart';
+import '../../core/tema/tema_controlador.dart';
 import '../../core/tema/colores.dart';
 import '../../core/tema/dimensiones.dart';
 import '../../features/auth/estado/auth_controlador.dart';
 import '../../features/perfil/vistas/perfil_pagina.dart';
 import '../../features/tms/datos/flota_api.dart';
 import 'app_alertas_boton.dart';
+import 'app_barra_modulos.dart';
 import 'app_drawer.dart';
 
 /// Armazon de las pantallas internas: barra superior, menu lateral y contenido.
@@ -86,7 +88,7 @@ class AppShell extends ConsumerWidget {
             if (usuario != null)
               Padding(
                 padding: const EdgeInsets.only(right: Dimen.espacio3),
-                child: PopupMenuButton<_AccionUsuario>(
+                child: PopupMenuButton<Object>(
                   tooltip: '${usuario.nombre}\n${usuario.rol}',
                   position: PopupMenuPosition.under,
                   onSelected: (accion) {
@@ -95,9 +97,46 @@ class AppShell extends ConsumerWidget {
                         context.go(PerfilPagina.ruta);
                       case _AccionUsuario.salir:
                         ref.read(authProvider.notifier).salir();
+                      // Claro, oscuro o lo del teléfono: se recuerda en este equipo.
+                      case final ModoTema modo:
+                        ref.read(modoTemaProvider.notifier).cambiar(modo);
                     }
                   },
-                  itemBuilder: (context) => const [
+                  itemBuilder: (context) => [
+                    PopupMenuItem<Object>(
+                      enabled: false,
+                      height: 30,
+                      child: Text(
+                        'TEMA',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: Colores.tintaTenue,
+                        ),
+                      ),
+                    ),
+                    for (final modo in ModoTema.values)
+                      PopupMenuItem<Object>(
+                        value: modo,
+                        child: ListTile(
+                          leading: Icon(switch (modo) {
+                            ModoTema.claro => Icons.light_mode_outlined,
+                            ModoTema.oscuro => Icons.dark_mode_outlined,
+                            ModoTema.sistema => Icons.phone_android_outlined,
+                          }),
+                          title: Text(modo.texto),
+                          trailing: ref.read(modoTemaProvider) == modo
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 18,
+                                  color: Colores.marca,
+                                )
+                              : null,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    const PopupMenuDivider(),
                     PopupMenuItem(
                       value: _AccionUsuario.perfil,
                       child: ListTile(
@@ -144,6 +183,8 @@ class AppShell extends ConsumerWidget {
           ),
         ),
         body: child,
+        // Los módulos abajo, como el panel web en el celular: se desliza y cada uno abre la lista de sus vistas.
+        bottomNavigationBar: AppBarraModulos(rutaActual: rutaActual),
         floatingActionButton: accionFlotante,
       ),
     );

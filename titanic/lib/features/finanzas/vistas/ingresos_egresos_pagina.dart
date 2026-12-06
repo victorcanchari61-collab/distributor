@@ -921,7 +921,7 @@ class _HojaCategoriaState extends ConsumerState<_HojaCategoria> {
             ),
             if (tipoFijo) ...[
               const SizedBox(height: Dimen.espacio1),
-              const Text(
+              Text(
                 'Ya se usó: no cambia de tipo.',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),

@@ -293,7 +293,7 @@ class _PlanoAlmacenPaginaState extends ConsumerState<PlanoAlmacenPagina> {
                   setState(() => _claveAmpliada = ampliado ? clave : null),
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(
               Dimen.espacio4,
               Dimen.espacio2,
@@ -456,7 +456,7 @@ class _ElegirLugarPlanoState extends ConsumerState<ElegirLugarPlano> {
                 onAmpliado: (a) => setState(() => _ampliado = a),
               ),
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(
                 Dimen.espacio4,
                 Dimen.espacio2,
@@ -766,7 +766,7 @@ class _Resultados extends StatelessWidget {
               '${coincidencias.length} '
               '${coincidencias.length == 1 ? 'producto' : 'productos'} · '
               '${lugares.length} ${lugares.length == 1 ? 'lugar' : 'lugares'}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: Colores.tintaSuave,
@@ -831,7 +831,7 @@ class _FilaResultado extends StatelessWidget {
           ),
           Text(
             producto.codigo,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(height: 6),
           if (producto.sinLugar)
@@ -910,7 +910,7 @@ class _Mensaje extends StatelessWidget {
     child: Text(
       texto,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
+      style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
     ),
   );
 }
@@ -1754,7 +1754,7 @@ class _PintorElemento extends CustomPainter {
     final caja = Offset.zero & size;
     canvas.drawRect(
       caja,
-      Paint()..color = escalera ? Colores.fondo : const Color(0xFFF1F5F9),
+      Paint()..color = escalera ? Colores.fondo : Colores.fondoSuave,
     );
 
     final rayas = Paint()
@@ -1844,7 +1844,7 @@ class _SinDibujar extends StatelessWidget {
         children: [
           Text(
             'Sin dibujar en el plano (${lugares.length})',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
               color: Colores.tintaSuave,
@@ -1917,7 +1917,7 @@ class _FilaSinDibujar extends StatelessWidget {
                         lugar.nombre ?? lugar.tipoEtiqueta,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: Colores.tintaSuave,
                         ),
@@ -2030,7 +2030,7 @@ class _HojaLugar extends ConsumerWidget {
                           '${aqui.length} '
                           '${aqui.length == 1 ? 'producto' : 'productos'} · '
                           'stock del almacén',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: Colores.tintaSuave,

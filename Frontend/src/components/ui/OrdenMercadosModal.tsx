@@ -132,7 +132,7 @@ export function OrdenMercadosModal({
                   setSobre(null)
                 }}
                 className={cn(
-                  'flex cursor-grab items-center gap-3 rounded-field border bg-white px-2.5 py-2 transition active:cursor-grabbing',
+                  'flex cursor-grab items-center gap-3 rounded-field border bg-surface px-2.5 py-2 transition active:cursor-grabbing',
                   sobre === mid && arrastrando !== mid ? 'border-blue-500 bg-blue-50' : 'border-line',
                   arrastrando === mid && 'opacity-40',
                 )}

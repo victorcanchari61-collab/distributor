@@ -43,7 +43,7 @@ AxisTitles ejeVertical({
   required double paso,
   required String Function(double) formato,
   double tamano = ejeIzquierdo,
-  Color color = Colores.tintaTenue,
+  Color? color,
 }) => AxisTitles(
   sideTitles: SideTitles(
     showTitles: true,
@@ -52,7 +52,7 @@ AxisTitles ejeVertical({
     getTitlesWidget: (valor, meta) => SideTitleWidget(
       meta: meta,
       space: 6,
-      child: Text(formato(valor), style: estiloEje.copyWith(color: color)),
+      child: Text(formato(valor), style: estiloEje.copyWith(color: color ?? Colores.tintaTenue)),
     ),
   ),
 );
@@ -104,8 +104,8 @@ FlGridData rejillaHorizontal(double paso) => FlGridData(
   drawVerticalLine: false,
   horizontalInterval: paso,
   getDrawingHorizontalLine: (valor) => valor.abs() < 1e-9
-      ? const FlLine(color: Colores.lineaFuerte, strokeWidth: 1)
-      : const FlLine(color: Colores.linea, strokeWidth: 1, dashArray: [3, 4]),
+      ? FlLine(color: Colores.lineaFuerte, strokeWidth: 1)
+      : FlLine(color: Colores.linea, strokeWidth: 1, dashArray: [3, 4]),
 );
 
 /// Cada cuántos puntos se escribe una etiqueta del eje horizontal para que no
@@ -168,7 +168,7 @@ class GloboDetalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const estilo = TextStyle(
+    final estilo = TextStyle(
       fontSize: 11.5,
       height: 1.35,
       color: Colores.tinta,
@@ -178,7 +178,7 @@ class GloboDetalle extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 240),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colores.superficie,
         border: Border.all(color: Colores.lineaFuerte),
         borderRadius: BorderRadius.circular(8),
         boxShadow: const [

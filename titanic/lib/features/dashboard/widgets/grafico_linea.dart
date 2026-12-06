@@ -165,7 +165,7 @@ class _GraficoLineaState extends State<GraficoLinea> {
           getTouchedSpotIndicator: (barra, indices) => [
             for (final _ in indices)
               TouchedSpotIndicatorData(
-                const FlLine(
+                FlLine(
                   color: Colores.tintaTenue,
                   strokeWidth: 1,
                   dashArray: [3, 3],

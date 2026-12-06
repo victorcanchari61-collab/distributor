@@ -137,7 +137,7 @@ class CaidaPagina extends ConsumerWidget {
                 'Del ${datos.periodo.etiqueta} frente al '
                 '${datos.periodo.etiquetaAnterior}. '
                 '${soles(datos.ventaActual)} vendidos y ${soles(datos.ventaAnterior)} ${comparar.referencia}.',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
           TarjetasEstado(
@@ -423,7 +423,7 @@ class _EvolucionVentasState extends State<_EvolucionVentas> {
       color: Colores.superficie,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Dimen.radioCampo),
-        side: const BorderSide(color: Colores.linea),
+        side: BorderSide(color: Colores.linea),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -444,7 +444,7 @@ class _EvolucionVentasState extends State<_EvolucionVentas> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Evolución de ventas',
                           style: TextStyle(
                             fontSize: 13,
@@ -457,7 +457,7 @@ class _EvolucionVentasState extends State<_EvolucionVentas> {
                           '${e.anio - 1}: ${soles(e.totalAnterior)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             color: Colores.tintaSuave,
                           ),
@@ -468,7 +468,7 @@ class _EvolucionVentasState extends State<_EvolucionVentas> {
                   AnimatedRotation(
                     turns: _abierto ? 0.5 : 0,
                     duration: const Duration(milliseconds: 200),
-                    child: const Icon(
+                    child: Icon(
                       Icons.expand_more,
                       color: Colores.tintaSuave,
                     ),
@@ -491,7 +491,7 @@ class _EvolucionVentasState extends State<_EvolucionVentas> {
                       Dimen.espacio2,
                     ),
                     child: vacio
-                        ? const Padding(
+                        ? Padding(
                             padding: EdgeInsets.all(Dimen.espacio4),
                             child: Text(
                               'Estos clientes no tienen ventas en los dos últimos años.',

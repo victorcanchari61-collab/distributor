@@ -36,10 +36,10 @@ export function PageHeader({
         gastaban tres alturas antes del primer dato y empujaban la tabla fuera
         de la pantalla.
       */}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <div className="flex items-center justify-between gap-3">
         {/* flex-1 con un minimo: el titulo se lleva el ancho sobrante y nunca
             se recorta a dos letras para dejarle sitio a los botones. */}
-        <div className="order-1 flex min-w-[7rem] flex-1 items-center gap-3">
+        <div className="order-1 flex min-w-[6rem] flex-1 items-center gap-3">
           {izquierda}
           {icon && (
             <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-field bg-[rgb(var(--sys-rgb)/0.1)] text-[rgb(var(--sys-ink-rgb))]">
@@ -66,20 +66,21 @@ export function PageHeader({
           título (order-2) y los botones de la vista bajan a la suya; desde sm
           los botones van antes y la cuenta cierra la fila, como en el diseño.
         */}
-        {derecha && <div className="order-2 flex shrink-0 items-center gap-2 sm:order-3">{derecha}</div>}
+        {derecha && <div className="order-3 flex shrink-0 items-center gap-2">{derecha}</div>}
 
         {actions && (
           <div
             // Los accesos rápidos del menú buscan aquí el botón que tienen que pulsar (ver accesosRapidos.ts).
             data-acciones-cabecera=""
             className={cn(
-              'order-3 sm:order-2',
-              '-mx-4 flex w-full shrink-0 snap-x snap-mandatory items-center gap-2 overflow-x-auto px-4 pb-1',
+              // En la MISMA fila que el título también en el celular: a la derecha, y si no caben todos los botones
+              // se deslizan dentro de su espacio en vez de bajar a una fila propia.
+              'order-2 ml-auto flex min-w-0 max-w-[65%] snap-x items-center justify-end gap-2 overflow-x-auto',
               // Sin esto un boton de texto largo (Eliminar lista) se
               // encogia hasta partir el texto en vez de dejar que la fila
               // se deslice, que es justo lo que el scroll esta para evitar.
               '[&>*]:shrink-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
-              'sm:mr-0 sm:ml-auto sm:w-auto sm:flex-wrap sm:justify-end sm:overflow-visible sm:px-0 sm:pb-0',
+              'sm:max-w-none sm:flex-wrap sm:overflow-visible',
             )}
           >
             {actions}

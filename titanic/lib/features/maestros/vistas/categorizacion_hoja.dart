@@ -285,7 +285,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
                 'Cada cliente recibe una categoría según el monto total de '
                 'sus compras durante el ${_ciclo.evalua}. La categoría se '
                 'actualiza automáticamente ${_ciclo.renueva}.',
-                style: const TextStyle(color: Colores.tintaSuave),
+                style: TextStyle(color: Colores.tintaSuave),
               ),
             const SizedBox(height: Dimen.espacio4),
 
@@ -300,7 +300,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
                         'guardar; cambiar los montos, solo al calcular.'
                   : 'Los montos están en soles, con IGV y sin ventas '
                         'anuladas.',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ],
         ],
@@ -313,7 +313,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
     final periodo = datos.periodos[_ciclo];
 
     return [
-      const Text(
+      Text(
         'CICLO DE ACTUALIZACIÓN',
         style: TextStyle(
           fontSize: 11,
@@ -367,7 +367,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
       children: [
         Text(
           etiqueta.toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             color: Colores.tintaSuave,
@@ -377,7 +377,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
         if (nota != null)
           Text(
             nota,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
       ],
     ),
@@ -451,7 +451,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
               const Spacer(),
               Text(
                 '${datos!.categorias[i].clientes} clientes',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ],
           );
@@ -498,7 +498,7 @@ class _HojaCategorizacionState extends ConsumerState<_HojaCategorizacion> {
                   textAlign: widget.puedeEditar
                       ? TextAlign.start
                       : TextAlign.end,
-                  style: const TextStyle(color: Colores.tintaSuave),
+                  style: TextStyle(color: Colores.tintaSuave),
                 ),
               ),
             ],

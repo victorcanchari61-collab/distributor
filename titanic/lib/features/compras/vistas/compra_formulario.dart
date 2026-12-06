@@ -575,12 +575,12 @@ class _CompraFormularioState extends ConsumerState<CompraFormulario> {
                 decoration: InputDecoration(
                   labelText: 'Proveedor',
                   errorText: _errorProveedor,
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.business_outlined,
                     size: 19,
                     color: Colores.tintaTenue,
                   ),
-                  suffixIcon: const Icon(
+                  suffixIcon: Icon(
                     Icons.search,
                     size: 18,
                     color: Colores.tintaTenue,
@@ -693,7 +693,7 @@ class _CompraFormularioState extends ConsumerState<CompraFormulario> {
            * lineas no se sabe cuanto se debe pagar, y pedirlo antes obligaba a
            * volver a subir para corregir el monto cada vez que se agregaba algo.
            */
-            const Text(
+            Text(
               'Pago',
               style: TextStyle(
                 fontSize: 15,
@@ -763,7 +763,7 @@ class _CompraFormularioState extends ConsumerState<CompraFormulario> {
                 ),
               ],
             ] else
-              const Text(
+              Text(
                 'Al crédito no se registra un pago ahora: queda pendiente para Cuentas por pagar.',
                 style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
               ),

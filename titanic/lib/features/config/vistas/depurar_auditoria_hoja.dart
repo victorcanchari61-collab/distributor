@@ -236,7 +236,7 @@ class _HojaDepurarState extends ConsumerState<_HojaDepurar> {
                             ),
                             const SizedBox(height: Dimen.espacio2),
                           ],
-                          const Text(
+                          Text(
                             'Queda un registro con quién depuró, cuántos y con qué filtros.',
                             style: TextStyle(
                               fontSize: 12,
@@ -326,7 +326,7 @@ class _Conteo extends StatelessWidget {
 
         final n = instantanea.data;
         if (n == null) {
-          return const Row(
+          return Row(
             children: [
               SizedBox(
                 width: 16,
@@ -344,7 +344,7 @@ class _Conteo extends StatelessWidget {
 
         return Text.rich(
           TextSpan(
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               height: 1.4,
               color: Colores.tintaSuave,
@@ -353,7 +353,7 @@ class _Conteo extends StatelessWidget {
               const TextSpan(text: 'Se eliminarán '),
               TextSpan(
                 text: '${_miles(n)} ${n == 1 ? 'registro' : 'registros'}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: Colores.tinta,
                 ),

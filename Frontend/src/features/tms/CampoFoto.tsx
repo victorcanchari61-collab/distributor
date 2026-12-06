@@ -125,7 +125,7 @@ export function CampoFoto({
           )}
 
           {subiendo && (
-            <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/80 text-sm font-medium text-ink">
+            <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/80 text-sm font-medium text-ink">
               <LoaderCircle size={22} className="animate-spin text-[rgb(var(--sys-rgb))]" />
               Subiendo…
             </span>
@@ -135,7 +135,7 @@ export function CampoFoto({
         {valor && !subiendo ? (
           <div className="flex items-center gap-2">
             <VisorImagen src={urlImagen(valor)} titulo={label} zoom={false} className="flex-1">
-              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-field border border-line bg-white px-2 py-1.5 text-xs font-semibold text-ink hover:bg-slate-50">
+              <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-field border border-line bg-surface px-2 py-1.5 text-xs font-semibold text-ink hover:bg-slate-50">
                 <Expand size={13} />
                 Ampliar
               </span>
@@ -144,7 +144,7 @@ export function CampoFoto({
               type="button"
               disabled={disabled}
               onClick={() => onChange(null)}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-field border border-line bg-white px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-field border border-line bg-surface px-2 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Trash2 size={13} />
               Quitar

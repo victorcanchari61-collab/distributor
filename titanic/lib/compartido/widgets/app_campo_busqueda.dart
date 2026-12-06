@@ -212,7 +212,7 @@ class _AppCampoBusquedaState<T> extends State<AppCampoBusqueda<T>> {
             // un nombre que ya no es el que se guardaría.
             _resuelto = false;
           }),
-          style: const TextStyle(fontSize: 15, color: Colores.tinta),
+          style: TextStyle(fontSize: 15, color: Colores.tinta),
           decoration: InputDecoration(
             labelText: widget.etiqueta,
             hintText: widget.pista,
@@ -244,7 +244,7 @@ class _AppCampoBusquedaState<T> extends State<AppCampoBusqueda<T>> {
                     onPressed: widget.habilitado
                         ? () => _abrirHoja(context)
                         : null,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.search,
                       size: 18,
                       color: Colores.tintaTenue,
@@ -341,7 +341,7 @@ class _Sugerencias<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(Dimen.radioCampo),
       ),
       child: items.isEmpty
-          ? const Padding(
+          ? Padding(
               padding: EdgeInsets.all(Dimen.espacio4),
               child: Text(
                 'Nada coincide con lo que escribiste.',
@@ -412,7 +412,7 @@ class _Fila<T> extends StatelessWidget {
           children: [
             Text(
               titulo(item),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: Colores.tinta,
@@ -423,7 +423,7 @@ class _Fila<T> extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   sub,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -537,7 +537,7 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
       maxChildSize: 0.95,
       expand: false,
       builder: (context, scroll) => Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: Colores.fondo,
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(Dimen.radioPanel),
@@ -573,13 +573,13 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
                           controller: _controlador,
                           autofocus: true,
                           onChanged: (v) => setState(() => _texto = v),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             color: Colores.tinta,
                           ),
                           decoration: InputDecoration(
                             hintText: widget.pista,
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.search,
                               size: 19,
                               color: Colores.tintaTenue,
@@ -628,7 +628,7 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
                           ? 'Cargando…'
                           : '${visibles.length} resultado'
                                 '${visibles.length == 1 ? '' : 's'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -646,7 +646,7 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
                         padding: const EdgeInsets.all(Dimen.espacio6),
                         child: cargando
                             ? const CircularProgressIndicator()
-                            : const Text(
+                            : Text(
                                 'Nada coincide con lo que buscaste.',
                                 style: TextStyle(
                                   fontSize: 14,
@@ -665,7 +665,7 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
                       ),
                       itemCount: visibles.length,
                       separatorBuilder: (_, _) =>
-                          const Divider(height: 1, color: Colores.linea),
+                          Divider(height: 1, color: Colores.linea),
                       itemBuilder: (_, i) => _Fila<T>(
                         item: visibles[i],
                         titulo: widget.titulos,

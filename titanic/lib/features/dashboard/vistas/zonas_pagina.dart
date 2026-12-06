@@ -137,7 +137,7 @@ class ZonasPagina extends ConsumerWidget {
               ),
               child: Text(
                 'Del ${d.periodo.etiqueta} frente al ${d.periodo.etiquetaAnterior}.',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
           if (d != null && d.soloPropios)

@@ -420,7 +420,7 @@ export function PlanoLienzo({
           f.tipo === 'LUGAR' && 'text-ink',
           // La escalera lleva su nombre en una etiqueta oscura sobre los peldaños, como un cartel.
           f.tipo === 'ESCALERA' && 'inline-block max-w-full rounded-sm bg-slate-800 px-1.5',
-          f.tipo === 'VACIO' && 'inline-block max-w-full rounded-sm bg-white/80 px-1.5',
+          f.tipo === 'VACIO' && 'inline-block max-w-full rounded-sm bg-surface/80 px-1.5',
           vertical && 'max-h-full [writing-mode:vertical-rl]',
         )}
         style={f.tipo === 'LUGAR' ? undefined : { color: colorTexto }}
@@ -433,7 +433,7 @@ export function PlanoLienzo({
           title={f.detalleCompleto ?? f.detalle}
           className={cn(
             'pointer-events-auto mt-0.5 block w-fit max-w-full truncate rounded-sm px-1.5 text-[10px] font-semibold',
-            f.tipo === 'VACIO' ? 'bg-white/80 text-slate-800' : 'bg-indigo-600 text-white',
+            f.tipo === 'VACIO' ? 'bg-surface/80 text-slate-800' : 'bg-indigo-600 text-white',
           )}
         >
           {f.detalle}
@@ -458,7 +458,7 @@ export function PlanoLienzo({
       type="button"
       aria-label={`Girar ${f.nombre}`}
       title="Girar"
-      className="absolute top-1 left-1/2 z-30 flex size-7 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-slate-700 shadow hover:bg-surface-alt"
+      className="absolute top-1 left-1/2 z-30 flex size-7 -translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-slate-700 shadow hover:bg-surface-alt"
       onPointerDown={(e) => e.stopPropagation()}
       onClick={() => onGirar?.(f.clave)}
     >
@@ -471,7 +471,7 @@ export function PlanoLienzo({
       <div
         ref={lienzo}
         className={cn(
-          'relative box-content rounded-lg border-[3px] border-[rgb(var(--sys-dark-rgb))] bg-white',
+          'relative box-content rounded-lg border-[3px] border-[rgb(var(--sys-dark-rgb))] bg-surface',
           ampliando && 'cursor-crosshair',
         )}
         style={fondo}

@@ -184,7 +184,7 @@ class _Vista extends ConsumerWidget {
           const SizedBox(height: Dimen.espacio2),
 
           if (acciones.isEmpty)
-            const Text(
+            Text(
               'Todavía no se puede pedir: esta pantalla aún no existe.',
               style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
             )

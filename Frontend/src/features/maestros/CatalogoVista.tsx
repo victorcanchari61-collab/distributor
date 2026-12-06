@@ -306,7 +306,7 @@ function Corazon({
       aria-label={marcado ? `Quitar ${nombre} de mis favoritos` : `Agregar ${nombre} a mis favoritos`}
       title={marcado ? 'Quitar de mis favoritos' : 'Agregar a mis favoritos'}
       className={cn(
-        'inline-flex size-9 items-center justify-center rounded-full bg-white/95 shadow-sm ring-1 ring-black/5 backdrop-blur transition hover:scale-105',
+        'inline-flex size-9 items-center justify-center rounded-full bg-surface/95 shadow-sm ring-1 ring-black/5 backdrop-blur transition hover:scale-105',
         className,
       )}
     >
@@ -338,7 +338,7 @@ function Tarjeta({
         <div className="relative aspect-square overflow-hidden bg-surface-alt">
           <Foto producto={producto} className="transition duration-300 group-hover:scale-105" />
           {producto.categoria && (
-            <span className="absolute left-2 top-2 max-w-[80%] truncate rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-muted shadow-sm backdrop-blur">
+            <span className="absolute left-2 top-2 max-w-[80%] truncate rounded-full bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-muted shadow-sm backdrop-blur">
               {producto.categoria}
             </span>
           )}

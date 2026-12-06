@@ -94,7 +94,7 @@ class AppSelector<T> extends StatelessWidget {
                   etiqueta,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -153,12 +153,12 @@ class AppSelector<T> extends StatelessWidget {
       dropdownColor: Colores.superficie,
       borderRadius: BorderRadius.circular(Dimen.radioCampo),
       elevation: 3,
-      icon: const Icon(
+      icon: Icon(
         Icons.keyboard_arrow_down_rounded,
         size: 20,
         color: Colores.tintaSuave,
       ),
-      style: const TextStyle(fontSize: 15, color: Colores.tinta),
+      style: TextStyle(fontSize: 15, color: Colores.tinta),
       decoration: InputDecoration(
         labelText: conEtiqueta ? etiqueta : null,
         errorText: error,
@@ -185,7 +185,7 @@ class AppSelector<T> extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: o.habilitada
                         ? null
-                        : const TextStyle(color: Colores.tintaTenue),
+                        : TextStyle(color: Colores.tintaTenue),
                   ),
                 ),
               ],

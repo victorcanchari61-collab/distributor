@@ -86,7 +86,7 @@ class _AppBotonFilaState extends State<AppBotonFila> {
     final sinPermiso = accion != null && esSinPermiso(accion);
     final activo = accion != null && !sinPermiso;
 
-    final fondo = activo ? widget.tono.fondo : const Color(0xFFE2E8F0);
+    final fondo = activo ? widget.tono.fondo : Colores.linea;
     final hundido = activo && _abajo;
 
     void alTocar() {

@@ -367,7 +367,7 @@ class _HojaBuscadorProductosState extends State<_HojaBuscadorProductos> {
                   children: [
                     Text(
                       '${visibles.length} producto${visibles.length == 1 ? '' : 's'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -386,7 +386,7 @@ class _HojaBuscadorProductosState extends State<_HojaBuscadorProductos> {
               ],
             ),
           ),
-          const Divider(height: 1, color: Colores.linea),
+          Divider(height: 1, color: Colores.linea),
           Expanded(
             child: visibles.isEmpty
                 ? const AppVacio(
@@ -421,7 +421,7 @@ class _HojaBuscadorProductosState extends State<_HojaBuscadorProductos> {
                     },
                   ),
           ),
-          const Divider(height: 1, color: Colores.linea),
+          Divider(height: 1, color: Colores.linea),
           Padding(
             padding: const EdgeInsets.all(Dimen.espacio4),
             child: Row(
@@ -539,7 +539,7 @@ class _FilaProducto extends StatelessWidget {
                     children: [
                       Text(
                         producto.nombre,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Colores.tinta,
@@ -550,7 +550,7 @@ class _FilaProducto extends StatelessWidget {
                         detalle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: Colores.tintaSuave,
                         ),
@@ -682,7 +682,7 @@ class _CampoUnidad extends StatelessWidget {
           isDense: true,
           items: items,
           onChanged: (v) => onChanged(v ?? 0),
-          style: const TextStyle(fontSize: 13, color: Colores.tinta),
+          style: TextStyle(fontSize: 13, color: Colores.tinta),
         ),
       ),
     );
@@ -731,7 +731,7 @@ class _CampoNumeroState extends State<_CampoNumero> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: widget.onChanged,
           textAlignVertical: TextAlignVertical.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             height: 1.2,
             color: Colores.tinta,
@@ -785,14 +785,14 @@ class _CajaCampo extends StatelessWidget {
           horizontal: Dimen.espacio3,
           vertical: Dimen.espacio2,
         ),
-        labelStyle: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+        labelStyle: TextStyle(fontSize: 13, color: Colores.tintaSuave),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Dimen.radioCampo),
-          borderSide: const BorderSide(color: Colores.linea),
+          borderSide: BorderSide(color: Colores.linea),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Dimen.radioCampo),
-          borderSide: const BorderSide(color: Colores.linea),
+          borderSide: BorderSide(color: Colores.linea),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(Dimen.radioCampo),

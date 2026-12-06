@@ -321,7 +321,7 @@ class _AjusteFormularioState extends ConsumerState<AjusteFormulario> {
               Text(
                 'No hay motivos de ${_tipo == TipoMotivo.entrada ? 'ingreso' : 'salida'}. '
                 'Créalos en la pestaña Motivos.',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ],
             const SizedBox(height: Dimen.espacio4),
@@ -364,7 +364,7 @@ class _AjusteFormularioState extends ConsumerState<AjusteFormulario> {
             ),
             if (motivo == null) ...[
               const SizedBox(height: Dimen.espacio2),
-              const Text(
+              Text(
                 'Elige primero el motivo: de él depende si se pide costo, lote y vencimiento.',
                 style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
               ),

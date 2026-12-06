@@ -277,7 +277,7 @@ class _PerfilPaginaState extends ConsumerState<PerfilPagina> {
                 const Divider(),
                 const SizedBox(height: Dimen.espacio4),
 
-                const Text(
+                Text(
                   'Cambiar contraseña',
                   style: TextStyle(
                     fontSize: 16,
@@ -286,7 +286,7 @@ class _PerfilPaginaState extends ConsumerState<PerfilPagina> {
                   ),
                 ),
                 const SizedBox(height: Dimen.espacio1),
-                const Text(
+                Text(
                   'Se pide la actual para que nadie la cambie desde una sesión ajena.',
                   style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
                 ),

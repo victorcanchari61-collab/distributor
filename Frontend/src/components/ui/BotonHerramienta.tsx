@@ -38,7 +38,7 @@ export const BotonHerramienta = forwardRef<HTMLButtonElement, BotonHerramientaPr
       >
         {children}
         {contador > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[10px] leading-none font-bold text-[rgb(var(--sys-ink-rgb))] shadow-sm ring-1 ring-[rgb(var(--sys-rgb)/0.35)]">
+          <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-surface px-1 text-[10px] leading-none font-bold text-[rgb(var(--sys-ink-rgb))] shadow-sm ring-1 ring-[rgb(var(--sys-rgb)/0.35)]">
             {contador}
           </span>
         )}

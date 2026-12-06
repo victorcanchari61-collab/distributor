@@ -8,12 +8,15 @@ import {
   ChevronDown,
   LockKeyhole,
   LogOut,
+  Monitor,
+  Moon,
   PackageCheck,
   PanelBottom,
   PanelLeft,
   PanelRight,
   PanelTop,
   PackageX,
+  Sun,
   UserRound,
 } from 'lucide-react'
 import { cn } from '../ui'
@@ -23,6 +26,8 @@ import { alertasLeidas, marcarLeida, marcarTodasLeidas } from '../../lib/alertas
 import { useRealtime } from '../../lib/realtime'
 import { resolveNav } from './navigation'
 import type { FormatoNavegacion, LadoNavegacion } from './formatoNavegacion'
+import { useTema } from '../../lib/tema'
+import type { Tema } from '../../lib/tema'
 import { urlImagen } from '../../features/tms/flotaApi'
 
 /** Como se lee la accion pedida, sin la pantalla al lado. */
@@ -55,7 +60,7 @@ function useCerrarAlTocarFuera(abierto: boolean, ref: RefObject<HTMLElement | nu
 
 /** El botón redondo blanco de la cabecera: la campana. */
 const BOTON_REDONDO =
-  'relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink-muted shadow-sm transition-colors hover:text-ink'
+  'relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-surface text-ink-muted shadow-sm transition-colors hover:text-ink'
 
 /**
  * La campana de alertas, en la cabecera de cada vista (ya no hay barra superior).
@@ -151,7 +156,7 @@ export function CampanaAlertas({ onNavigate }: { onNavigate: (id: string) => voi
 
       {abierto && (
         // Cuelga de la campana hacia la izquierda: va pegada al borde derecho de la pantalla.
-        <div className="absolute top-full right-0 z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-panel border border-line bg-white shadow-panel">
+        <div className="absolute top-full right-0 z-30 mt-2 w-[min(24rem,calc(100vw-2rem))] rounded-panel border border-line bg-surface shadow-panel">
           <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
             <div>
               <h3 className="text-sm font-bold text-ink">Alertas</h3>
@@ -281,6 +286,12 @@ const FORMATOS: { id: FormatoNavegacion; etiqueta: string; icono: typeof PanelLe
   { id: 'superior', etiqueta: 'Barra superior', icono: PanelTop },
 ]
 
+const TEMAS: { id: Tema; etiqueta: string; icono: typeof PanelLeft }[] = [
+  { id: 'claro', etiqueta: 'Claro', icono: Sun },
+  { id: 'oscuro', etiqueta: 'Oscuro', icono: Moon },
+  { id: 'sistema', etiqueta: 'Sistema', icono: Monitor },
+]
+
 const LADOS: { id: LadoNavegacion; etiqueta: string; icono: typeof PanelLeft }[] = [
   { id: 'izquierda', etiqueta: 'Izquierda', icono: PanelLeft },
   { id: 'derecha', etiqueta: 'Derecha', icono: PanelRight },
@@ -293,6 +304,7 @@ const LADOS: { id: LadoNavegacion; etiqueta: string; icono: typeof PanelLeft }[]
  */
 export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, onFormato, lado, onLado }: MenuCuentaProps) {
   const [abierto, setAbierto] = useState(false)
+  const [tema, setTema] = useTema()
   const contenedorRef = useRef<HTMLDivElement>(null)
   const cerrar = useCallback(() => setAbierto(false), [])
   useCerrarAlTocarFuera(abierto, contenedorRef, cerrar)
@@ -308,7 +320,7 @@ export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, o
         type="button"
         onClick={() => setAbierto((a) => !a)}
         aria-label="Mi cuenta"
-        className="flex h-7 cursor-pointer items-center gap-2 rounded-full border border-line bg-white pr-2.5 pl-0.5 shadow-sm transition-shadow hover:shadow-md"
+        className="flex h-7 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface pr-2.5 pl-0.5 shadow-sm transition-shadow hover:shadow-md"
       >
         <span className="inline-flex size-[22px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[rgb(var(--sys-rgb))] text-[11px] font-bold text-[var(--sys-on)]">
           {foto ? (
@@ -325,7 +337,7 @@ export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, o
       </button>
 
       {abierto && (
-        <div className="absolute top-full right-0 z-30 mt-2 w-52 overflow-hidden rounded-panel border border-line bg-white py-1 shadow-panel">
+        <div className="absolute top-full right-0 z-30 mt-2 w-52 overflow-hidden rounded-panel border border-line bg-surface py-1 shadow-panel">
           {/* En el celular la pastilla no dice quién es: el menú sí. */}
           <div className="border-b border-line px-4 py-2 sm:hidden">
             <p className="truncate text-sm font-semibold text-ink">{nombre}</p>
@@ -389,6 +401,27 @@ export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, o
               )}
             </div>
           )}
+          {/* Claro, oscuro o lo que tenga el equipo: se recuerda en este navegador. */}
+          <div className="border-b border-line py-1">
+            <p className="px-4 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-soft uppercase">Tema</p>
+            {TEMAS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={tema === t.id}
+                onClick={() => setTema(t.id)}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-alt',
+                  tema === t.id ? 'font-semibold text-[rgb(var(--sys-ink-rgb))]' : 'text-ink',
+                )}
+              >
+                <t.icono size={16} className={tema === t.id ? 'text-[rgb(var(--sys-rgb))]' : 'text-ink-soft'} />
+                <span className="flex-1">{t.etiqueta}</span>
+                {tema === t.id && <Check size={15} className="text-[rgb(var(--sys-rgb))]" />}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={() => elegir(onLogout)}

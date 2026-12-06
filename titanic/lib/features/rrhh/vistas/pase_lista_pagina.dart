@@ -256,7 +256,7 @@ class _PaseListaPaginaState extends ConsumerState<PaseListaPagina> {
                     const SizedBox(height: Dimen.espacio3),
                   ],
                   if (_lista.isEmpty)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.all(Dimen.espacio5),
                       child: Text(
                         'Nadie trabajaba en esta fecha según su fecha de ingreso y cese.',
@@ -270,14 +270,14 @@ class _PaseListaPaginaState extends ConsumerState<PaseListaPagina> {
                         Text.rich(
                           TextSpan(
                             text: 'Marcados ',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
                               color: Colores.tintaSuave,
                             ),
                             children: [
                               TextSpan(
                                 text: '$marcados',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontWeight: FontWeight.w700,
                                   color: Colores.tinta,
                                 ),
@@ -366,7 +366,7 @@ class _FilaEmpleado extends StatelessWidget {
           Text(
             '${empleado.cargo?.trim().isNotEmpty == true ? empleado.cargo : 'Sin cargo'}'
             '${bloqueada ? ' · ya marcado (corregir pide permiso de editar)' : ''}',
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(height: Dimen.espacio2),
           Row(

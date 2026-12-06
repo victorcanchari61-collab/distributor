@@ -263,7 +263,7 @@ export function AccesosPage() {
           className={cn(
             'cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold transition-colors',
             rolId === r.id
-              ? 'bg-white text-[rgb(var(--sys-ink-rgb))] shadow-sm'
+              ? 'bg-surface text-[rgb(var(--sys-ink-rgb))] shadow-sm'
               : 'text-ink-muted hover:text-ink',
           )}
         >

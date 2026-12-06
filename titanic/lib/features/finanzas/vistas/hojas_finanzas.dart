@@ -164,7 +164,7 @@ class _TituloHojaState extends State<TituloHoja> {
           if (!enFranja) const SizedBox(height: Dimen.espacio1),
           Text(
             widget.apoyo!,
-            style: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
           ),
         ],
         const SizedBox(height: Dimen.espacio4),

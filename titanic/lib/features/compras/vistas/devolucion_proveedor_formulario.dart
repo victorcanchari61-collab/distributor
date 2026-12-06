@@ -331,13 +331,13 @@ class _DevolucionProveedorFormularioState
                 decoration: InputDecoration(
                   labelText: 'Compra',
                   errorText: _errorCompra,
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.shopping_bag_outlined,
                     size: 19,
                     color: Colores.tintaTenue,
                   ),
                   suffixIcon: widget.compraFija == null
-                      ? const Icon(
+                      ? Icon(
                           Icons.search,
                           size: 18,
                           color: Colores.tintaTenue,
@@ -391,7 +391,7 @@ class _DevolucionProveedorFormularioState
               const SizedBox(height: Dimen.espacio4),
             ],
             if (compra != null) ...[
-              const Text(
+              Text(
                 'Productos',
                 style: TextStyle(
                   fontSize: 15,
@@ -401,7 +401,7 @@ class _DevolucionProveedorFormularioState
               ),
               const SizedBox(height: Dimen.espacio3),
               if (_filas.isEmpty)
-                const Text(
+                Text(
                   'De esta compra no queda nada por devolver.',
                   style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
                 ),
@@ -426,7 +426,7 @@ class _DevolucionProveedorFormularioState
                 onTap: _elegirFechaReposicion,
                 borderRadius: BorderRadius.circular(Dimen.radioCampo),
                 child: InputDecorator(
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Lo repone el (opcional)',
                     prefixIcon: Icon(
                       Icons.event_outlined,
@@ -441,7 +441,7 @@ class _DevolucionProveedorFormularioState
                         : '${_fechaReposicion!.day.toString().padLeft(2, '0')}/'
                               '${_fechaReposicion!.month.toString().padLeft(2, '0')}/'
                               '${_fechaReposicion!.year}',
-                    style: const TextStyle(fontSize: 14, color: Colores.tinta),
+                    style: TextStyle(fontSize: 14, color: Colores.tinta),
                   ),
                 ),
               ),
@@ -519,7 +519,7 @@ class _TarjetaFilaDevolucion extends StatelessWidget {
         children: [
           Text(
             d.producto,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colores.tinta,
@@ -529,7 +529,7 @@ class _TarjetaFilaDevolucion extends StatelessWidget {
           Text(
             'Llegaron ${formatoNumero(fila.enCompra(d.cantidadRecibida))} · '
             'faltan ${formatoNumero(fila.enCompra(d.cantidadPendiente))} ${fila.unidad}',
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           const SizedBox(height: Dimen.espacio3),
           Row(
@@ -575,7 +575,7 @@ class _TarjetaFilaDevolucion extends StatelessWidget {
               padding: const EdgeInsets.only(top: Dimen.espacio2),
               child: Text(
                 'Importe: S/ ${fila.importe.toStringAsFixed(2)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: Colores.tinta,
@@ -614,7 +614,7 @@ class _Resumen extends StatelessWidget {
               Expanded(
                 child: Text(
                   nota == null ? etiqueta : '$etiqueta · $nota',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: Colores.tintaSuave,
                   ),

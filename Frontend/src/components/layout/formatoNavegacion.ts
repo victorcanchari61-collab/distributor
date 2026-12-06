@@ -1,7 +1,24 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 /** Cómo se navega: el menú lateral, la barra fija de abajo o la barra de arriba. */
 export type FormatoNavegacion = 'lateral' | 'barra' | 'superior'
+
+/** Ancho de celular: ahí la navegación es siempre la barra de módulos de abajo, como en la app. */
+const CONSULTA_CELULAR = '(max-width: 767px)'
+
+const esCelular = () => typeof window !== 'undefined' && window.matchMedia(CONSULTA_CELULAR).matches
+
+/** Si la pantalla tiene ancho de celular; cambia al girar el teléfono o achicar la ventana. */
+export function useEsCelular() {
+  const [celular, setCelular] = useState(esCelular)
+  useEffect(() => {
+    const consulta = window.matchMedia(CONSULTA_CELULAR)
+    const alCambiar = () => setCelular(consulta.matches)
+    consulta.addEventListener('change', alCambiar)
+    return () => consulta.removeEventListener('change', alCambiar)
+  }, [])
+  return celular
+}
 
 /** De qué lado de la pantalla va el menú lateral. */
 export type LadoNavegacion = 'izquierda' | 'derecha'

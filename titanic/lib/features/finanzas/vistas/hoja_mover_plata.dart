@@ -247,7 +247,7 @@ class _CuentaFija extends StatelessWidget {
               cuenta.etiqueta,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: Colores.tinta,
@@ -257,7 +257,7 @@ class _CuentaFija extends StatelessWidget {
           if (cuenta.saldo != null)
             Text(
               formatoSoles(cuenta.saldo!),
-              style: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
             ),
         ],
       ),

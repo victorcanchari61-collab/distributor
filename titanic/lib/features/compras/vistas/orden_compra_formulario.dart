@@ -287,12 +287,12 @@ class _OrdenCompraFormularioState extends ConsumerState<OrdenCompraFormulario> {
                 decoration: InputDecoration(
                   labelText: 'Proveedor',
                   errorText: _errorProveedor,
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.business_outlined,
                     size: 19,
                     color: Colores.tintaTenue,
                   ),
-                  suffixIcon: const Icon(
+                  suffixIcon: Icon(
                     Icons.search,
                     size: 18,
                     color: Colores.tintaTenue,
@@ -316,7 +316,7 @@ class _OrdenCompraFormularioState extends ConsumerState<OrdenCompraFormulario> {
               onTap: _elegirFechaEsperada,
               borderRadius: BorderRadius.circular(Dimen.radioCampo),
               child: InputDecorator(
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   label: Text.rich(
                     TextSpan(
                       text: 'Fecha esperada',

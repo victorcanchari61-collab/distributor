@@ -261,16 +261,24 @@ public static class Comprobante
             {
                 row.RelativeItem().PaddingRight(10 * e).Column(obs =>
                 {
-                    obs.Item().Text("Observaciones:").FontSize(7.5f * e);
+                    // "Observaciones:" solo si hay alguna: suelto y vacío empujaba el QR hacia abajo.
                     if (!string.IsNullOrWhiteSpace(doc.Observacion))
-                        obs.Item().PaddingTop(2 * e).Text(doc.Observacion).FontSize(7.5f * e);
-
-                    // Un comprobante electrónico lleva su QR y la leyenda de que es una representación impresa.
-                    if (doc.QrTexto is { Length: > 0 } qr)
-                        obs.Item().PaddingTop(8 * e).Row(fila =>
+                    {
+                        obs.Item().Text(t =>
                         {
-                            fila.ConstantItem(72 * e).Image(CodigoQr.Png(qr)).FitArea();
-                            fila.RelativeItem().PaddingLeft(8 * e).Column(texto =>
+                            t.Span("Observaciones: ").FontSize(7.5f * e).Bold();
+                            t.Span(doc.Observacion).FontSize(7.5f * e);
+                        });
+                    }
+
+                    // Un comprobante electrónico lleva su QR y la leyenda de que es una representación impresa: el
+                    // hash y la leyenda al lado del QR, centrados a su altura.
+                    if (doc.QrTexto is { Length: > 0 } qr)
+                    {
+                        obs.Item().PaddingTop(string.IsNullOrWhiteSpace(doc.Observacion) ? 0 : 6 * e).Row(fila =>
+                        {
+                            fila.ConstantItem(70 * e).Height(70 * e).Image(CodigoQr.Png(qr)).FitArea();
+                            fila.RelativeItem().PaddingLeft(8 * e).AlignMiddle().Column(texto =>
                             {
                                 if (!string.IsNullOrWhiteSpace(doc.Hash))
                                     texto.Item().Text($"Hash: {doc.Hash}").FontSize(6.5f * e);
@@ -278,28 +286,36 @@ public static class Comprobante
                                     texto.Item().PaddingTop(3 * e).Text(doc.PieLegal).FontSize(6.5f * e);
                             });
                         });
+                    }
                 });
 
-                row.ConstantItem(185 * e).Border(Linea).BorderColor(Colores.BordeTabla).Column(totales =>
+                // AlignTop: el recuadro mide lo que sus filas, no el alto del QR de al lado (antes quedaba un hueco
+                // vacío debajo del total y la línea vertical cortada a la mitad).
+                row.ConstantItem(185 * e).AlignTop().Border(Linea).BorderColor(Colores.BordeTabla).Column(totales =>
                 {
                     // Solo la nota de venta trae el desglose de IGV; los demás
                     // documentos lo dejan en cero y muestran solo el total.
                     if (doc.OpGravada > 0) totales.Item().Element(c => FilaTotal(c, "Op. Gravada:", doc.OpGravada, e));
                     if (doc.Igv > 0) totales.Item().Element(c => FilaTotal(c, "IGV:", doc.Igv, e));
                     if (doc.OpExonerada > 0) totales.Item().Element(c => FilaTotal(c, "Op. Exonerada:", doc.OpExonerada, e));
-                    totales.Item().Element(c => FilaTotal(c, "Total a Pagar:", doc.Total, e));
+                    totales.Item().Element(c => FilaTotal(c, "Total a Pagar:", doc.Total, e, total: true));
                 });
             });
         });
 
     /// <summary>Una fila de los totales: el rótulo y el monto separados por una vertical.</summary>
-    private static void FilaTotal(IContainer container, string rotulo, decimal monto, float e) =>
-        container.DefaultTextStyle(x => x.FontSize(9 * e)).Row(row =>
-        {
-            row.RelativeItem().PaddingVertical(2 * e).PaddingHorizontal(5 * e).AlignRight().Text(rotulo);
-            row.ConstantItem(80 * e).BorderLeft(Linea).BorderColor(Colores.BordeTabla)
-                .PaddingVertical(2 * e).PaddingHorizontal(5 * e).AlignRight().Text(Textos.Monto(monto));
-        });
+    /// El total va separado de las filas de arriba y sobre gris, para que sea lo primero que se lee.
+    private static void FilaTotal(IContainer container, string rotulo, decimal monto, float e, bool total = false) =>
+        container
+            .BorderTop(total ? Linea : 0).BorderColor(Colores.BordeTabla)
+            .Background(total ? Colores.Cabecera : "#FFFFFF")
+            .DefaultTextStyle(x => total ? x.FontSize(10 * e).Bold() : x.FontSize(9 * e))
+            .Row(row =>
+            {
+                row.RelativeItem().PaddingVertical(3 * e).PaddingHorizontal(6 * e).AlignRight().Text(rotulo);
+                row.ConstantItem(80 * e).BorderLeft(Linea).BorderColor(Colores.BordeTabla)
+                    .PaddingVertical(3 * e).PaddingHorizontal(6 * e).AlignRight().Text(Textos.Monto(monto));
+            });
 
     /// <summary>
     /// El comprobante entero en un recuadro, para la media hoja del pedido de

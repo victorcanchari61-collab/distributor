@@ -116,7 +116,7 @@ class _DarDeBajaHojaState extends ConsumerState<DarDeBajaHoja> {
           ],
           Text(
             _c.clienteNombre,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
               color: Colores.tinta,

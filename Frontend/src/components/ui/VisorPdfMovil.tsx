@@ -72,7 +72,7 @@ export function VisorPdfMovil({ url, onError }: { url: string; onError: () => vo
           const lienzo = document.createElement('canvas')
           lienzo.width = vista.width
           lienzo.height = vista.height
-          lienzo.className = 'mb-2 block h-auto w-full rounded bg-white'
+          lienzo.className = 'mb-2 block h-auto w-full rounded bg-surface'
 
           const ctx = lienzo.getContext('2d')
           if (!ctx) continue

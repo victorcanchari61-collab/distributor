@@ -770,7 +770,7 @@ export function PlanoPage() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="flex min-w-0 flex-col gap-3 rounded-panel border border-line bg-white p-3">
+        <section className="flex min-w-0 flex-col gap-3 rounded-panel border border-line bg-surface p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             {usaPisos ? (
               <Tabs
@@ -903,7 +903,7 @@ export function PlanoPage() {
           )}
         </section>
 
-        <aside className="flex flex-col gap-3 self-start rounded-panel border border-line bg-white p-4 lg:sticky lg:top-4">
+        <aside className="flex flex-col gap-3 self-start rounded-panel border border-line bg-surface p-4 lg:sticky lg:top-4">
           {panel()}
         </aside>
       </div>

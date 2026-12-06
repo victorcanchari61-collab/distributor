@@ -87,7 +87,7 @@ Future<void> mostrarFormularioMotivo(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'Suma o resta stock según el tipo. Los ingresos piden '
                     'costo; las salidas lo heredan del stock que sale.',
                     style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),

@@ -327,7 +327,7 @@ export function TabSeguimiento({
       </div>
 
       {/* Historial de gestiones. */}
-      <section className="min-w-0 rounded-panel border border-line bg-white p-4">
+      <section className="min-w-0 rounded-panel border border-line bg-surface p-4">
         <h3 className="mb-3 text-base font-semibold text-ink">Historial de gestiones</h3>
 
         <SysDataTable
@@ -359,7 +359,7 @@ export function TabSeguimiento({
       </section>
 
       {/* Registrar nueva gestión. */}
-      <section className="h-fit rounded-panel border border-line bg-white p-4">
+      <section className="h-fit rounded-panel border border-line bg-surface p-4">
         <h3 className="mb-3 text-base font-semibold text-ink">Registrar nueva gestión</h3>
 
         {puedeRegistrar ? (

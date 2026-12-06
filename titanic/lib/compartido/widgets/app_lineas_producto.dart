@@ -116,7 +116,7 @@ class AppLineasProducto extends StatelessWidget {
               color: Acento.de(context),
             ),
             const SizedBox(width: Dimen.espacio2),
-            const Text(
+            Text(
               'Productos',
               style: TextStyle(
                 fontSize: 15,
@@ -145,7 +145,7 @@ class AppLineasProducto extends StatelessWidget {
         const SizedBox(height: Dimen.espacio3),
 
         if (lineas.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
             child: Text(
               'Todavía no agregaste productos.',
@@ -262,7 +262,7 @@ class _TarjetaLineaState extends State<_TarjetaLinea> {
                   children: [
                     Text(
                       linea.producto,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -270,7 +270,7 @@ class _TarjetaLineaState extends State<_TarjetaLinea> {
                     ),
                     Text(
                       linea.codigo,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -346,7 +346,7 @@ class _TarjetaLineaState extends State<_TarjetaLinea> {
               child: Text.rich(
                 TextSpan(
                   text: 'Subtotal ',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -427,7 +427,7 @@ class _Unidad extends StatelessWidget {
               ),
           ],
           onChanged: habilitado ? (v) => onCambio(v ?? 0) : null,
-          style: const TextStyle(fontSize: 14, color: Colores.tinta),
+          style: TextStyle(fontSize: 14, color: Colores.tinta),
         ),
       ),
     );
@@ -454,7 +454,7 @@ class _Numero extends StatelessWidget {
       enabled: habilitado,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       onChanged: onCambio,
-      style: const TextStyle(fontSize: 15, color: Colores.tinta),
+      style: TextStyle(fontSize: 15, color: Colores.tinta),
       decoration: InputDecoration(
         labelText: etiqueta,
         constraints: const BoxConstraints(minHeight: Dimen.campoLg),

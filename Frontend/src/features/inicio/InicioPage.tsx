@@ -112,7 +112,7 @@ export function InicioPage() {
                 type="button"
                 data-sys={grupo.sys}
                 onClick={() => setAbierto(grupo)}
-                className="flex cursor-pointer flex-col items-start justify-between gap-6 rounded-panel border border-line bg-white p-4 text-left transition-colors hover:bg-surface-alt"
+                className="flex cursor-pointer flex-col items-start justify-between gap-6 rounded-panel border border-line bg-surface p-4 text-left transition-colors hover:bg-surface-alt"
               >
                 <span className="flex size-10 items-center justify-center rounded-lg bg-[rgb(var(--sys-rgb)/0.12)] text-[rgb(var(--sys-ink-rgb))]">
                   <Icono size={20} />

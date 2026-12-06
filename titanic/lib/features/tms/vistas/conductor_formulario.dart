@@ -199,7 +199,7 @@ class _ConductorFormularioState extends ConsumerState<ConductorFormulario> {
             ),
             const SizedBox(height: Dimen.espacio5),
 
-            const Text(
+            Text(
               'Licencia',
               style: TextStyle(
                 fontSize: 15,
@@ -273,7 +273,7 @@ class _ConductorFormularioState extends ConsumerState<ConductorFormulario> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               title: const Text('Activo', style: TextStyle(fontSize: 14)),
-              subtitle: const Text(
+              subtitle: Text(
                 'Un conductor inactivo no se ofrece al asignar vehículos ni entra en las alertas.',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),

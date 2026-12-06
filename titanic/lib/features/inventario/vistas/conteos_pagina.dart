@@ -320,7 +320,7 @@ class _FilaConteo extends StatelessWidget {
               children: [
                 Text(
                   stock.producto,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: Colores.tinta,

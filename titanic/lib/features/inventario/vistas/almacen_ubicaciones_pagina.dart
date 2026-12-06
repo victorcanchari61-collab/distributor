@@ -38,7 +38,7 @@ class AlmacenUbicacionesPagina extends ConsumerWidget {
               ),
               Text(
                 almacen.nombre,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   color: Colores.tintaSuave,
                   fontWeight: FontWeight.w500,
@@ -97,7 +97,7 @@ class _FilaLugar extends StatelessWidget {
         child: Material(
           color: Colores.superficie,
           shape: RoundedRectangleBorder(
-            side: const BorderSide(color: Colores.linea),
+            side: BorderSide(color: Colores.linea),
             borderRadius: BorderRadius.circular(Dimen.radioCampo),
           ),
           child: InkWell(
@@ -133,7 +133,7 @@ class _FilaLugar extends StatelessWidget {
                           lugar.nombre ?? lugar.tipoEtiqueta,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             color: Colores.tintaSuave,
                           ),
@@ -217,7 +217,7 @@ class _HojaProductos extends ConsumerWidget {
                           ),
                         ),
                         data: (lista) => lista.isEmpty
-                            ? const Padding(
+                            ? Padding(
                                 padding: EdgeInsets.symmetric(
                                   vertical: Dimen.espacio5,
                                 ),

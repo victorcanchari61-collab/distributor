@@ -51,7 +51,7 @@ export function TarjetaReporte({
     </>
   )
 
-  const base = 'flex w-full items-start gap-3 rounded-panel border bg-white p-4'
+  const base = 'flex w-full items-start gap-3 rounded-panel border bg-surface p-4'
 
   if (!onClick) return <div className={cn(base, 'border-line')}>{contenido}</div>
 

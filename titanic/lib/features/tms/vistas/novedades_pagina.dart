@@ -284,7 +284,7 @@ class NovedadesPagina extends ConsumerWidget {
                       Text(
                         'No se entregó ${novedad.cantidad(novedad.cantidadNoEntregada)} (${novedad.motivo}). '
                         '¿Qué encontraste al contar lo que volvió?',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: Colores.tintaSuave,
                         ),

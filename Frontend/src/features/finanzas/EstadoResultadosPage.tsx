@@ -141,7 +141,7 @@ export function EstadoResultadosPage() {
 
       {e && (
         <div className="grid gap-4 lg:grid-cols-3">
-          <section className="rounded-panel border border-line bg-white lg:col-span-2">
+          <section className="rounded-panel border border-line bg-surface lg:col-span-2">
             <h2 className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">
               Del {fechaCorta(e.desde)} al {fechaCorta(e.hasta)}
             </h2>
@@ -157,7 +157,7 @@ export function EstadoResultadosPage() {
             </div>
           </section>
 
-          <section className="self-start rounded-panel border border-line bg-white">
+          <section className="self-start rounded-panel border border-line bg-surface">
             <h2 className="border-b border-line px-4 py-3 text-sm font-semibold text-ink">No operativo</h2>
             <p className="px-4 pt-3 text-xs text-ink-soft">
               Préstamos, aportes, retiros y activos. Mueven plata, pero no son ganancia ni gasto del negocio: no suman a la

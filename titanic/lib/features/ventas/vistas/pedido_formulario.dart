@@ -507,7 +507,7 @@ class _PedidoFormularioState extends ConsumerState<PedidoFormulario> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text(
+              title: Text(
                 'Reservar stock',
                 style: TextStyle(
                   fontSize: 14.5,
@@ -515,7 +515,7 @@ class _PedidoFormularioState extends ConsumerState<PedidoFormulario> {
                   color: Colores.tinta,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Aparta el stock de ese almacén mientras el pedido esté pendiente, para que '
                 'no se pueda prometer dos veces. Se libera al confirmar o anular.',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
@@ -624,7 +624,7 @@ class _AvisoCotizacion extends StatelessWidget {
             child: Text(
               'Armado con la cotización $numero: al guardar queda atendida. '
               'Revisa precios y cantidades.',
-              style: const TextStyle(fontSize: 13, color: Colores.tinta),
+              style: TextStyle(fontSize: 13, color: Colores.tinta),
             ),
           ),
           TextButton(onPressed: onSoltar, child: const Text('Soltar')),
@@ -659,7 +659,7 @@ class _ListaJalar extends StatelessWidget {
         }
         final lista = foto.data!;
         if (lista.isEmpty) {
-          return const Padding(
+          return Padding(
             padding: EdgeInsets.symmetric(vertical: Dimen.espacio5),
             child: Text(
               'No hay cotizaciones en espera. Aparecen aquí apenas el cliente '
@@ -681,7 +681,7 @@ class _ListaJalar extends StatelessWidget {
                 ),
                 title: Text(
                   '${c.numero} · ${c.cliente}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: Colores.tinta,

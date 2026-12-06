@@ -208,7 +208,7 @@ class _Pestana<T> extends StatelessWidget {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: activa ? acento : const Color(0xFFF1F5F9),
+                    color: activa ? acento : Colores.fondoSuave,
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Text(

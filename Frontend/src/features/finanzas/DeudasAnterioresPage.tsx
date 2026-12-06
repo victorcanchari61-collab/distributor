@@ -328,7 +328,7 @@ export function DeudasAnterioresPage() {
                   'flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
                   filtro === f.id
                     ? 'border-transparent bg-[rgb(var(--sys-rgb))] text-[var(--sys-on)]'
-                    : 'border-line bg-white text-ink-muted hover:bg-surface-alt',
+                    : 'border-line bg-surface text-ink-muted hover:bg-surface-alt',
                 )}
               >
                 {f.etiqueta}

@@ -155,7 +155,7 @@ Future<void> mostrarHojaDevolucion(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (prestamoActual.devoluciones.isNotEmpty) ...[
-                      const Text(
+                      Text(
                         'Devoluciones registradas',
                         style: TextStyle(
                           fontSize: 13.5,
@@ -180,7 +180,7 @@ Future<void> mostrarHojaDevolucion(
                     ],
 
                     if (pendientes.isNotEmpty) ...[
-                      const Text(
+                      Text(
                         'Registrar nueva devolución',
                         style: TextStyle(
                           fontSize: 13.5,
@@ -207,7 +207,7 @@ Future<void> mostrarHojaDevolucion(
                       for (final d in pendientes) ...[
                         Text(
                           d.producto,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: Colores.tinta,
@@ -231,7 +231,7 @@ Future<void> mostrarHojaDevolucion(
                         onPressed: guardar,
                       ),
                     ] else
-                      const Text(
+                      Text(
                         'Ya se devolvió todo. Anula una devolución si hace '
                         'falta corregir algo.',
                         style: TextStyle(
@@ -285,7 +285,7 @@ class _FilaDevolucion extends StatelessWidget {
                   children: [
                     Text(
                       devolucion.numero,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -303,7 +303,7 @@ class _FilaDevolucion extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '$resumen · ${devolucion.almacen} · ${_fecha(devolucion.fecha)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),

@@ -35,7 +35,7 @@ class LineaProductoTarjeta extends StatelessWidget {
         children: [
           Text(
             titulo,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
               color: Colores.tinta,
@@ -44,7 +44,7 @@ class LineaProductoTarjeta extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             subtitulo,
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           for (final fila in filas) ...[
             const SizedBox(height: Dimen.espacio2),
@@ -57,7 +57,7 @@ class LineaProductoTarjeta extends StatelessWidget {
                       children: [
                         Text(
                           etiqueta,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 10.5,
                             color: Colores.tintaTenue,
                           ),
@@ -65,7 +65,7 @@ class LineaProductoTarjeta extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           valor,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: Colores.tinta,

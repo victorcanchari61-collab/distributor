@@ -102,7 +102,7 @@ class TabResumen extends StatelessWidget {
         const SizedBox(height: Dimen.espacio4),
         const _Titulo('Lo que más compra'),
         if (ficha.productosPrincipales.isEmpty)
-          const Text(
+          Text(
             'Sin compras en el período.',
             style: TextStyle(color: Colores.tintaSuave),
           )
@@ -211,7 +211,7 @@ class _BarrasMeses extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (meses.length < 12) {
-      return const Text(
+      return Text(
         'Sin compras que mostrar.',
         style: TextStyle(color: Colores.tintaSuave),
       );
@@ -272,7 +272,7 @@ class _BarrasMeses extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             _mesCorto(actual[i].mes),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 9,
                               color: Colores.tintaSuave,
                             ),
@@ -289,14 +289,14 @@ class _BarrasMeses extends StatelessWidget {
             children: [
               Container(width: 10, height: 10, color: Colores.lineaFuerte),
               const SizedBox(width: 4),
-              const Text(
+              Text(
                 'Año anterior',
                 style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
               ),
               const SizedBox(width: Dimen.espacio3),
               Container(width: 10, height: 10, color: acento),
               const SizedBox(width: 4),
-              const Text(
+              Text(
                 'Este año',
                 style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
               ),
@@ -331,7 +331,7 @@ class _BarraProducto extends StatelessWidget {
             ),
             Text(
               '${soles(producto.monto)} · ${producto.porcentaje.toStringAsFixed(0)} %',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ],
         ),

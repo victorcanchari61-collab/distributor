@@ -166,7 +166,7 @@ export function Kpi({
   return (
     // @container: la cifra achica su letra en una tarjeta angosta en vez de cortarse ("S/ 3...").
     <div
-      className="group/kpi @container relative flex min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-panel border border-line bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-12px_rgba(15,23,42,0.25)]"
+      className="group/kpi @container relative flex min-w-0 flex-col justify-between gap-2.5 overflow-hidden rounded-panel border border-line bg-surface p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-12px_rgba(15,23,42,0.25)]"
       style={{ ['--kpi' as string]: color }}
     >
       {/* Un halo del color del indicador en la esquina: da identidad sin recargar. */}

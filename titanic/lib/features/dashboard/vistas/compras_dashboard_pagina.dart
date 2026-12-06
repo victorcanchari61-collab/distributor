@@ -331,7 +331,7 @@ class _ListaCostos extends StatelessWidget {
     return Column(
       children: [
         for (var i = 0; i < costos.length; i++) ...[
-          if (i > 0) const Divider(height: 1, color: Colores.linea),
+          if (i > 0) Divider(height: 1, color: Colores.linea),
           _FilaCosto(costo: costos[i]),
         ],
       ],
@@ -362,7 +362,7 @@ class _FilaCosto extends StatelessWidget {
                   costo.producto,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                     color: Colores.tinta,
@@ -374,7 +374,7 @@ class _FilaCosto extends StatelessWidget {
                 Text(
                   '${moneda(costo.costoAnterior, 2)} → '
                   '${moneda(costo.costoActual, 2)} por $unidad',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     color: Colores.tintaSuave,
                   ),

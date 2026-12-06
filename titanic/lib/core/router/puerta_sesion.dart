@@ -32,7 +32,7 @@ class _Cargando extends StatelessWidget {
   const _Cargando();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
+  Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colores.superficie,
     body: Center(child: CircularProgressIndicator(color: Colores.marca)),
   );

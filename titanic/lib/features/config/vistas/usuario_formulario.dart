@@ -266,7 +266,7 @@ class _UsuarioFormularioState extends ConsumerState<UsuarioFormulario> {
               empleados.isEmpty
                   ? 'Todavía no hay empleados registrados. Se dan de alta en Maestros → Empleados.'
                   : 'Al elegirlo se llenan el DNI, el nombre y el correo de su ficha.',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
             const SizedBox(height: Dimen.espacio4),
 
@@ -335,7 +335,7 @@ class _UsuarioFormularioState extends ConsumerState<UsuarioFormulario> {
               Text(
                 'Rol principal: ${roles.where((r) => r.id == _rolIds.first).map((r) => r.nombre).firstOrNull ?? ''}'
                 '. Tendrá los permisos de todos sus roles juntos.',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   color: Colores.tintaSuave,
                 ),

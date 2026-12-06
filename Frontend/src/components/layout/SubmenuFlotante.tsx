@@ -105,7 +105,7 @@ export function SubmenuFlotante({
         style={{ top: pos.top, bottom: pos.bottom, left: pos.left }}
         onMouseLeave={accesos.salir}
         className={cn(
-          'fixed z-50 w-56 rounded-panel border border-line bg-white p-1.5 shadow-panel',
+          'fixed z-50 w-56 rounded-panel border border-line bg-surface p-1.5 shadow-panel',
           arriba
             ? 'max-h-[70vh] origin-bottom overflow-y-auto'
             : abajo

@@ -288,7 +288,7 @@ export function VisitasPage() {
         </>
       }
       banner={
-        <div className="flex flex-col gap-3 rounded-panel border border-line bg-white p-3 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-3 rounded-panel border border-line bg-surface p-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <span className="ui-label">Día de visita</span>
             <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Día de visita">
@@ -301,7 +301,7 @@ export function VisitasPage() {
                   className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
                     dia === d.valor
                       ? 'border-blue-500 bg-blue-50 font-semibold text-blue-700'
-                      : 'border-line bg-white text-ink-muted hover:bg-surface-alt'
+                      : 'border-line bg-surface text-ink-muted hover:bg-surface-alt'
                   }`}
                 >
                   {d.etiqueta}

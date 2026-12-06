@@ -128,7 +128,7 @@ class _GraficoDispersionState extends State<GraficoDispersion> {
             SizedBox(
               height: 48,
               child: elegido == null
-                  ? const Text(
+                  ? Text(
                       'Toca un punto para ver el producto',
                       style: TextStyle(
                         fontSize: 11.5,
@@ -140,7 +140,7 @@ class _GraficoDispersionState extends State<GraficoDispersion> {
                         children: [
                           TextSpan(
                             text: '${elegido.nombre}\n',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: Colores.tinta,
                             ),
@@ -150,7 +150,7 @@ class _GraficoDispersionState extends State<GraficoDispersion> {
                       ),
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         height: 1.3,
                         color: Colores.tintaSuave,
@@ -307,7 +307,7 @@ class _DispersionPainter extends CustomPainter {
       _texto(canvas, formatoX(p), Offset(g.px(p), g.alto - 24), estiloEje);
     }
 
-    const estiloTitulo = TextStyle(
+    final estiloTitulo = TextStyle(
       fontSize: 10.5,
       fontWeight: FontWeight.w600,
       color: Colores.tintaSuave,
@@ -340,7 +340,7 @@ class _DispersionPainter extends CustomPainter {
       );
       _punteada(canvas, Offset(_Geometria.izq, cy), Offset(derecha, cy), trazo);
 
-      const estiloRotulo = TextStyle(
+      final estiloRotulo = TextStyle(
         fontSize: 10,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.4,

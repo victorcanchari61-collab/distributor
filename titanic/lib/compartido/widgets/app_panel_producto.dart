@@ -434,7 +434,7 @@ class _AppPanelProductoState extends State<AppPanelProducto> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
+          Text(
             'Buscar producto',
             style: TextStyle(
               fontSize: 15,
@@ -600,7 +600,7 @@ class _SelectorUnidad extends StatelessWidget {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: 'Unidad',
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           Icons.straighten,
           size: 19,
           color: Colores.tintaTenue,
@@ -629,7 +629,7 @@ class _SelectorUnidad extends StatelessWidget {
               ),
           ],
           onChanged: habilitado ? (v) => onCambio(v ?? 0) : null,
-          style: const TextStyle(fontSize: 15, color: Colores.tinta),
+          style: TextStyle(fontSize: 15, color: Colores.tinta),
         ),
       ),
     );
@@ -662,7 +662,7 @@ class _AvisoStock extends StatelessWidget {
 
     return Row(
       children: [
-        const Icon(
+        Icon(
           Icons.inventory_2_outlined,
           size: 15,
           color: Colores.tintaTenue,
@@ -674,7 +674,7 @@ class _AvisoStock extends StatelessWidget {
               children: [
                 TextSpan(
                   text: 'Hay ${formatoNumero(libres)} $unidad',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Colores.tintaSuave,
@@ -718,7 +718,7 @@ class _CampoNumero extends StatelessWidget {
       enabled: habilitado,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       onChanged: (_) => onCambio(),
-      style: const TextStyle(fontSize: 15, color: Colores.tinta),
+      style: TextStyle(fontSize: 15, color: Colores.tinta),
       decoration: InputDecoration(
         labelText: etiqueta,
         constraints: const BoxConstraints(minHeight: Dimen.campoLg),

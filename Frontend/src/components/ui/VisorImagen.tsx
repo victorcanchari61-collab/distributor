@@ -102,7 +102,7 @@ function VentanaImagen({ src, titulo, origen, onCerrar }: Abierta & { onCerrar: 
       style={{ transitionDuration: `${DURACION}ms` }}
     >
       <figure
-        className="relative flex max-h-full max-w-full flex-col overflow-hidden rounded-panel bg-white shadow-2xl transition-[transform,opacity] ease-out"
+        className="relative flex max-h-full max-w-full flex-col overflow-hidden rounded-panel bg-surface shadow-2xl transition-[transform,opacity] ease-out"
         style={{
           transitionDuration: `${DURACION}ms`,
           opacity: visible ? 1 : 0,

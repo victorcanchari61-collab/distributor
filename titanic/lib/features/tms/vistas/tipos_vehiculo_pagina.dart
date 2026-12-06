@@ -393,7 +393,7 @@ class _HojaTipoState extends ConsumerState<_HojaTipo> {
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Activo', style: TextStyle(fontSize: 14)),
-                subtitle: const Text(
+                subtitle: Text(
                   'Si se desactiva, deja de ofrecerse al dar de alta vehículos.',
                   style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                 ),

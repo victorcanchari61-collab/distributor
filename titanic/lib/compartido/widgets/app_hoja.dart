@@ -140,7 +140,7 @@ class HojaBase extends StatelessWidget {
                 Dimen.espacio4,
                 Dimen.espacio3 + MediaQuery.paddingOf(context).bottom,
               ),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: Colores.linea)),
               ),
               child: pie,

@@ -280,7 +280,7 @@ class _SelectorDia extends ConsumerWidget {
                     children: [
                       Text(
                         etiqueta,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Colores.tinta,
@@ -289,7 +289,7 @@ class _SelectorDia extends ConsumerWidget {
                       Text(
                         '${dia.day.toString().padLeft(2, '0')}/'
                         '${dia.month.toString().padLeft(2, '0')}/${dia.year}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           color: Colores.tintaSuave,
                         ),
@@ -425,14 +425,14 @@ class _TarjetaVisita extends StatelessWidget {
           children: [
             SelectableText(
               visita.telefono!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
                 color: Colores.tinta,
               ),
             ),
             const SizedBox(height: Dimen.espacio2),
-            const Text(
+            Text(
               'Mantén presionado para copiarlo.',
               style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),

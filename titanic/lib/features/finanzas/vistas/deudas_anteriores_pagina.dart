@@ -194,7 +194,7 @@ class _Cifras extends StatelessWidget {
           children: [
             Text(
               t,
-              style: const TextStyle(fontSize: 11, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
             ),
             const SizedBox(height: 2),
             Text(
@@ -261,7 +261,7 @@ class _HojaDetalleState extends ConsumerState<_HojaDetalle> {
                   'Venta al crédito del ${_fecha(d.fecha)}'
                   '${d.vencimiento != null ? ', vencía el ${_fecha(d.vencimiento!)}' : ''}'
                   '${d.ruta != null ? ' · Ruta ${d.ruta}' : ''}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -400,7 +400,7 @@ class _Renglon extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     detalle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: Colores.tintaSuave,
                     ),
@@ -440,7 +440,7 @@ class _Vacio extends StatelessWidget {
     child: Text(
       texto,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
+      style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
     ),
   );
 }
@@ -533,7 +533,7 @@ class _HojaCobroState extends ConsumerState<_HojaCobro> {
               children: [
                 _Cifras(deuda: d),
                 const SizedBox(height: Dimen.espacio3),
-                const Text(
+                Text(
                   'Con los métodos de este sistema. El efectivo entra a tu caja; los demás, a la cuenta del método.',
                   style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                 ),

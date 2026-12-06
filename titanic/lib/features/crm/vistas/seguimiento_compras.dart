@@ -28,7 +28,7 @@ Widget _titulo(String texto) => Padding(
 
 Widget _vacio(String texto) => Padding(
   padding: const EdgeInsets.symmetric(vertical: Dimen.espacio3),
-  child: Text(texto, style: const TextStyle(color: Colores.tintaSuave)),
+  child: Text(texto, style: TextStyle(color: Colores.tintaSuave)),
 );
 
 EtiquetaTono _tono(String estado) => switch (estado) {
@@ -96,7 +96,7 @@ class TabCompras extends ConsumerWidget {
                         '${fechaDia(v.fecha)} · '
                         '${v.formaPago == 'CREDITO' ? 'Crédito' : 'Contado'}'
                         '${v.vendedor == null ? '' : ' · ${v.vendedor}'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: Colores.tintaSuave,
                         ),

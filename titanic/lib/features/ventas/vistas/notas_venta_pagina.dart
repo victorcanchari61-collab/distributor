@@ -324,7 +324,7 @@ class _TarjetaNotaVenta extends StatelessWidget {
           children: [
             Text(
               '${TipoCpe.corto(nota.comprobanteTipo ?? '')} ${nota.comprobanteNumero}',
-              style: const TextStyle(fontSize: 12, color: Colores.tinta),
+              style: TextStyle(fontSize: 12, color: Colores.tinta),
             ),
             AppEtiqueta(
               EstadoCpe.etiqueta(nota.comprobanteEstado ?? ''),

@@ -183,7 +183,7 @@ export function DateRangePicker({ from, to, onChange, placeholder = 'Selecciona 
               width: pos.width,
               maxHeight: 'calc(100vh - 24px)',
             }}
-            className="fixed z-[60] flex overflow-auto rounded-xl bg-white shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200"
+            className="fixed z-[60] flex overflow-auto rounded-xl bg-surface shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200"
           >
             {/* atajos */}
             <div className="hidden w-36 shrink-0 flex-col gap-0.5 border-r border-zinc-100 p-2 sm:flex">

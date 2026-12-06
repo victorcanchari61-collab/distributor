@@ -11,14 +11,27 @@ import 'dimensiones.dart';
 class Tema {
   const Tema._();
 
+  /// El tema claro (lo que había siempre).
   static ThemeData claro() {
-    final base = ThemeData.light(useMaterial3: true);
+    Colores.oscuro = false;
+    return actual();
+  }
+
+  /// El tema con el modo que esté puesto en [Colores.oscuro]: claro u oscuro. Los colores neutros (fondo,
+  /// superficie, texto, líneas) cambian solos; la marca, los módulos y los estados se quedan.
+  static ThemeData actual() {
+    final oscuro = Colores.oscuro;
+    final base = oscuro
+        ? ThemeData.dark(useMaterial3: true)
+        : ThemeData.light(useMaterial3: true);
 
     final esquema = ColorScheme.fromSeed(
+      brightness: oscuro ? Brightness.dark : Brightness.light,
       seedColor: Colores.marca,
       primary: Colores.marca,
       onPrimary: Colores.sobreMarca,
       surface: Colores.superficie,
+      onSurface: Colores.tinta,
       error: Colores.peligro,
     );
 
@@ -26,7 +39,7 @@ class Tema {
       colorScheme: esquema,
       scaffoldBackgroundColor: Colores.fondo,
       textTheme: _texto(base.textTheme),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colores.superficie,
         surfaceTintColor: Colors.transparent,
         foregroundColor: Colores.tinta,
@@ -50,7 +63,7 @@ class Tema {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: Colores.tinta,
-          side: const BorderSide(color: Colores.linea),
+          side: BorderSide(color: Colores.linea),
           minimumSize: const Size.fromHeight(Dimen.campoMd),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(Dimen.radioCampo),
@@ -68,11 +81,11 @@ class Tema {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          side: const BorderSide(color: Colores.linea),
+          side: BorderSide(color: Colores.linea),
           borderRadius: BorderRadius.circular(Dimen.radioPanel),
         ),
       ),
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: Colores.linea,
         thickness: 1,
         space: 1,
@@ -97,8 +110,8 @@ class Tema {
           height: 1.2,
         ),
         titleMedium: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        bodyMedium: const TextStyle(fontSize: 14, color: Colores.tinta),
-        bodySmall: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+        bodyMedium: TextStyle(fontSize: 14, color: Colores.tinta),
+        bodySmall: TextStyle(fontSize: 13, color: Colores.tintaSuave),
         labelLarge: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       );
 
@@ -127,16 +140,16 @@ class Tema {
       focusedBorder: borde(Colores.tintaTenue),
       errorBorder: borde(Colores.peligro),
       focusedErrorBorder: borde(Colores.peligro),
-      hintStyle: const TextStyle(color: Colores.tintaTenue, fontSize: 14),
+      hintStyle: TextStyle(color: Colores.tintaTenue, fontSize: 14),
       // La etiqueta vive SIEMPRE en la muesca del borde, tanto con el campo
       // vacio como lleno: asi no salta al escribir y no gasta una linea arriba.
       floatingLabelBehavior: FloatingLabelBehavior.always,
-      labelStyle: const TextStyle(
+      labelStyle: TextStyle(
         color: Colores.tintaSuave,
         fontSize: 13,
         fontWeight: FontWeight.w500,
       ),
-      floatingLabelStyle: const TextStyle(
+      floatingLabelStyle: TextStyle(
         color: Colores.tintaSuave,
         fontSize: 13,
         fontWeight: FontWeight.w500,

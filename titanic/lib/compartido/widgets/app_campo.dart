@@ -66,7 +66,7 @@ class _AppCampoState extends State<AppCampo> {
       maxLength: widget.maxLargo,
       textInputAction: widget.accionTeclado,
       onSubmitted: (_) => widget.alEnviar?.call(),
-      style: const TextStyle(fontSize: 15, color: Colores.tinta),
+      style: TextStyle(fontSize: 15, color: Colores.tinta),
       decoration: InputDecoration(
         // "(opcional)" viaja dentro de la etiqueta: en la muesca se lee como
         // una sola frase y no necesita un hueco aparte.
@@ -75,7 +75,7 @@ class _AppCampoState extends State<AppCampo> {
             text: widget.etiqueta,
             children: [
               if (widget.opcional)
-                const TextSpan(
+                TextSpan(
                   text: ' (opcional)',
                   style: TextStyle(color: Colores.tintaTenue),
                 ),

@@ -93,7 +93,7 @@ class _LoginPaginaState extends ConsumerState<LoginPagina> {
                   const Center(child: AppLogo(tam: 92, conTexto: true)),
                   const SizedBox(height: Dimen.espacio5),
 
-                  const Text(
+                  Text(
                     'Inicia sesión para tomar pedidos, cobrar y registrar tus visitas.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -155,7 +155,7 @@ class _LoginPaginaState extends ConsumerState<LoginPagina> {
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: EdgeInsets.zero,
                     dense: true,
-                    title: const Text(
+                    title: Text(
                       'Mantener sesión iniciada en este equipo',
                       style: TextStyle(fontSize: 13, color: Colores.tinta),
                     ),
@@ -189,7 +189,7 @@ class _PieVersion extends StatelessWidget {
     return Text(
       '© ${DateTime.now().year} Titanic D · Suite operativa',
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 11, color: Colores.tintaTenue),
+      style: TextStyle(fontSize: 11, color: Colores.tintaTenue),
     );
   }
 }

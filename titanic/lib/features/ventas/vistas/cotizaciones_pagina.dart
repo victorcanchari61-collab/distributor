@@ -170,7 +170,7 @@ Future<String?> pedirMotivoDescarte(BuildContext context, Cotizacion c) {
           children: [
             Text(
               '${c.cliente} verá el motivo en su portal.',
-              style: const TextStyle(fontSize: 13, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
             ),
             const SizedBox(height: 12),
             TextField(

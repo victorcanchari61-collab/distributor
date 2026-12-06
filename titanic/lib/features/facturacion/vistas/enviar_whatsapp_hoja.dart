@@ -131,7 +131,7 @@ class _EnviarWhatsAppHojaState extends ConsumerState<EnviarWhatsAppHoja> {
                 const SizedBox(height: 2),
                 Text(
                   '${TipoCpe.corto(_c.tipo)} ${_c.numeroCompleto} · S/ ${_c.total.toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -161,18 +161,18 @@ class _EnviarWhatsAppHojaState extends ConsumerState<EnviarWhatsAppHoja> {
                 : cambiado
                 ? 'Solo para este envío: el cliente sigue con $delCliente.'
                 : 'Es el número del cliente. Puedes cambiarlo aquí mismo.',
-            style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+            style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),
           if (yaEnviado) ...[
             const SizedBox(height: Dimen.espacio3),
             Text(
               'Ya se envió a ${_c.whatsAppTelefono} el ${_fechaHora(_c.whatsAppEnviadoEn!)}. '
               'Si lo envías otra vez, le llega de nuevo.',
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ],
           const SizedBox(height: Dimen.espacio3),
-          const Text(
+          Text(
             'El cliente recibe un enlace que descarga el PDF directamente.',
             style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
           ),

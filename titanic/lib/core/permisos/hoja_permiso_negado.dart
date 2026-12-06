@@ -146,7 +146,7 @@ class _HojaState extends ConsumerState<_Hoja> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_enviado) ...[
-                const Text(
+                Text(
                   'Un administrador lo verá en su bandeja. Cuando te lo conceda '
                   'podrás seguir sin volver a entrar.',
                   style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
@@ -157,7 +157,7 @@ class _HojaState extends ConsumerState<_Hoja> {
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ] else ...[
-                const Text(
+                Text(
                   'Tu rol no lo incluye. Puedes pedírselo a un administrador desde '
                   'aquí mismo.',
                   style: TextStyle(fontSize: 13, color: Colores.tintaSuave),

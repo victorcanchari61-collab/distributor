@@ -147,7 +147,7 @@ class _HojaResultadoState extends ConsumerState<_HojaResultado> {
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 dense: true,
-                title: const Text(
+                title: Text(
                   'Volvió todo lo que no se entregó',
                   style: TextStyle(
                     fontSize: 14.5,

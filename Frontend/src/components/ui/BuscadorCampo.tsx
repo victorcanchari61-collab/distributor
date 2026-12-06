@@ -242,7 +242,7 @@ export function BuscadorCampo<T>({
           <div
             ref={panelRef}
             style={{ top: pos.top, left: pos.left, width: pos.ancho }}
-            className="fixed z-50 max-h-[16rem] overflow-y-auto rounded-panel bg-white py-1 shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200"
+            className="fixed z-50 max-h-[16rem] overflow-y-auto rounded-panel bg-surface py-1 shadow-xl shadow-zinc-900/20 ring-1 ring-zinc-200"
           >
             {visibles.length === 0 ? (
               <p className="px-3 py-4 text-center text-xs text-ink-soft">{buscando ? 'Buscando...' : vacio}</p>

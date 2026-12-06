@@ -291,7 +291,7 @@ class _HojaRechazoState extends ConsumerState<_HojaRechazo> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
+              Text(
                 'No entra mercadería ni se le descuenta nada al cliente.',
                 style: TextStyle(fontSize: 13, color: Colores.tintaSuave),
               ),

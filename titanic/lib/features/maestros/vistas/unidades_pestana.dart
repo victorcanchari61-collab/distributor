@@ -433,7 +433,7 @@ class _HojaUnidadState extends ConsumerState<_HojaUnidad> {
                   padding: const EdgeInsets.only(left: 4, top: 4),
                   child: Text(
                     TipoUnidad.nota(_tipo),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: Colores.tintaSuave,
                     ),
@@ -449,7 +449,7 @@ class _HojaUnidadState extends ConsumerState<_HojaUnidad> {
                     'Admite decimales',
                     style: TextStyle(fontSize: 13.5),
                   ),
-                  subtitle: const Text(
+                  subtitle: Text(
                     '2.5 kilos sí, 2.5 sacos no.',
                     style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
                   ),

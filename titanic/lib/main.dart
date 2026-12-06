@@ -5,18 +5,57 @@ import 'core/config/entorno.dart';
 import 'core/permisos/hoja_permiso_negado.dart';
 import 'core/red/tiempo_real_provider.dart';
 import 'core/router/router.dart';
+import 'core/tema/colores.dart';
 import 'core/tema/tema.dart';
+import 'core/tema/tema_controlador.dart';
 import 'compartido/widgets/app_hoja.dart' show altoMaximoHoja;
 
 void main() {
   runApp(const ProviderScope(child: TitanicApp()));
 }
 
-class TitanicApp extends ConsumerWidget {
+class TitanicApp extends ConsumerStatefulWidget {
   const TitanicApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TitanicApp> createState() => _TitanicAppState();
+}
+
+class _TitanicAppState extends ConsumerState<TitanicApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Con "Sistema", el teléfono pasó a modo oscuro (o volvió al claro): se repinta.
+  @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
+  Widget build(BuildContext context) {
+    final modo = ref.watch(modoTemaProvider);
+    final oscuro =
+        modo == ModoTema.oscuro ||
+        (modo == ModoTema.sistema &&
+            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark);
+    if (Colores.oscuro != oscuro) {
+      Colores.oscuro = oscuro;
+      // Los colores neutros son de la clase Colores (no del Theme): una pantalla que no depende del tema no se
+      // enteraría del cambio. Se marca toda la app para repintar, sin perder la pantalla ni lo escrito.
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => WidgetsBinding.instance.reassembleApplication(),
+      );
+    }
+
     // El vigilante envuelve TODA la app y no una pantalla: la conexion y los
     // permisos tienen que vivir tanto como la sesion, no tanto como la vista
     // que este abierta.
@@ -26,7 +65,7 @@ class TitanicApp extends ConsumerWidget {
       child: MaterialApp.router(
         title: Entorno.nombreApp,
         debugShowCheckedModeBanner: false,
-        theme: Tema.claro(),
+        theme: Tema.actual(),
         routerConfig: ref.watch(routerProvider),
         // Todas las hojas que suben desde abajo llegan, como mucho, hasta
         // debajo de la barra de arriba: así se sigue viendo en qué pantalla se

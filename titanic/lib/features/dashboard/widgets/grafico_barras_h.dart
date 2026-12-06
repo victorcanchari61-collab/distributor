@@ -100,7 +100,7 @@ class GraficoBarrasH extends StatelessWidget {
               item.nombre,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+              style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
             ),
           ),
         ),
@@ -168,7 +168,7 @@ class GraficoBarrasH extends StatelessWidget {
                 if (item.detalle != null)
                   TextSpan(
                     text: '  ${item.detalle}',
-                    style: const TextStyle(color: Colores.tintaTenue),
+                    style: TextStyle(color: Colores.tintaTenue),
                   ),
               ],
             ),

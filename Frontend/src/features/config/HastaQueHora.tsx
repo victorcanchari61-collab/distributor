@@ -82,7 +82,7 @@ export function HastaQueHora({ valor, onChange }: { valor: string; onChange: (va
                 'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
                 elegido
                   ? 'border-transparent bg-[rgb(var(--sys-rgb))] text-[var(--sys-on)]'
-                  : 'border-line bg-white text-ink-muted hover:bg-surface-alt',
+                  : 'border-line bg-surface text-ink-muted hover:bg-surface-alt',
               )}
             >
               {a.etiqueta}

@@ -71,7 +71,7 @@ export function PanelAccesos({
       onMouseEnter={onEntrar}
       onMouseLeave={onSalir}
       className={cn(
-        'fixed z-50 max-h-[70vh] w-52 overflow-y-auto rounded-panel border border-line bg-white p-1.5 shadow-panel',
+        'fixed z-50 max-h-[70vh] w-52 overflow-y-auto rounded-panel border border-line bg-surface p-1.5 shadow-panel',
         'transition-[opacity,translate] duration-100 starting:opacity-0',
         aLaDerecha ? 'starting:-translate-x-1' : 'starting:translate-x-1',
       )}

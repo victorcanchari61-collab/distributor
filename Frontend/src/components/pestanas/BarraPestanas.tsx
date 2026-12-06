@@ -42,7 +42,7 @@ const ACTIVA = [
 
 // Separador fino entre pestañas; se oculta junto a la activa y al pasar el mouse.
 const INACTIVA = [
-  'min-w-10 font-medium hover:bg-white/60',
+  'min-w-10 font-medium hover:bg-surface/60',
   "after:absolute after:top-2.5 after:right-0 after:h-4 after:w-px after:bg-line-strong after:content-['']",
   "hover:after:opacity-0 has-[+[aria-selected='true']]:after:opacity-0",
 ].join(' ')

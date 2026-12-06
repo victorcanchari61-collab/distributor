@@ -62,8 +62,8 @@ class AppBoton extends StatelessWidget {
     OutlinedBorder forma,
     Size tamano,
   ) {
-    const fondo = Color(0xFFE2E8F0);
-    const letra = Colores.tintaTenue;
+    final fondo = Colores.linea;
+    final letra = Colores.tintaTenue;
 
     return switch (variante) {
       BotonVariante.primario => FilledButton(
@@ -82,7 +82,7 @@ class AppBoton extends StatelessWidget {
           minimumSize: tamano,
           shape: forma,
           foregroundColor: letra,
-          side: const BorderSide(color: fondo),
+          side: BorderSide(color: fondo),
         ),
         child: contenido,
       ),

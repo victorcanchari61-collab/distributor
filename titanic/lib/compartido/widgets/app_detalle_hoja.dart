@@ -47,7 +47,7 @@ Future<void> mostrarDetalle(
                         subtitulo,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: Colores.tintaSuave,
                         ),

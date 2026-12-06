@@ -159,7 +159,7 @@ class _Buscador extends ConsumerWidget {
                             return ListTile(
                               tileColor: Colores.superficie,
                               shape: RoundedRectangleBorder(
-                                side: const BorderSide(color: Colores.linea),
+                                side: BorderSide(color: Colores.linea),
                                 borderRadius: BorderRadius.circular(
                                   Dimen.radioCampo,
                                 ),
@@ -343,7 +343,7 @@ class _Cabecera extends StatelessWidget {
                 const AppEtiqueta('Inactivo', tono: EtiquetaTono.aviso),
               Text(
                 '${c.codigo} · ${c.tipoDoc} ${c.documento}',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ],
           ),
@@ -355,7 +355,7 @@ class _Cabecera extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.call_outlined,
                       size: 15,
                       color: Colores.tintaSuave,
@@ -377,7 +377,7 @@ class _Cabecera extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 2),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.place_outlined,
                     size: 15,
                     color: Colores.tintaSuave,
@@ -423,7 +423,7 @@ class _Cabecera extends StatelessWidget {
                 Text(
                   '${p.caidaPct == null ? 'Sin comparación' : porcentaje(-p.caidaPct!)} '
                   'frente a ${p.etiquetaAnterior} · antes ${soles(p.ventasAnterior)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     color: Colores.tintaSuave,
                   ),

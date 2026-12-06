@@ -39,7 +39,7 @@ export function Marco({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col rounded-panel border border-line bg-white p-4 transition duration-200 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.28)]',
+        'flex min-w-0 flex-col rounded-panel border border-line bg-surface p-4 transition duration-200 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.28)]',
         className,
       )}
     >
@@ -92,7 +92,7 @@ export function Burbuja({
 
   return (
     <div
-      className="pointer-events-none absolute z-10 min-w-28 rounded-field border border-line bg-white/95 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur"
+      className="pointer-events-none absolute z-10 min-w-28 rounded-field border border-line bg-surface/95 px-2.5 py-1.5 text-xs shadow-lg backdrop-blur"
       style={{
         top: Math.max(0, y - 8),
         left: aLaIzquierda ? undefined : x + 12,

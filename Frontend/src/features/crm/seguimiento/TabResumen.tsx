@@ -19,7 +19,7 @@ const vacio = <span className="font-normal text-ink-soft">—</span>
 
 function Bloque({ titulo, children, className }: { titulo: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
-    <section className={`rounded-panel border border-line bg-white p-4 ${className ?? ''}`}>
+    <section className={`rounded-panel border border-line bg-surface p-4 ${className ?? ''}`}>
       <h3 className="mb-3 text-base font-semibold text-ink">{titulo}</h3>
       {children}
     </section>

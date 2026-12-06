@@ -649,7 +649,7 @@ class _ProductoFormularioState extends ConsumerState<ProductoFormulario>
             child: Text(
               'Valor sin IGV: S/ '
               '${(_numero(_precioReferencia.text)! / 1.18).toStringAsFixed(2)}',
-              style: const TextStyle(fontSize: 12, color: Colores.tinta),
+              style: TextStyle(fontSize: 12, color: Colores.tinta),
             ),
           ),
         const SizedBox(height: Dimen.espacio3),
@@ -814,7 +814,7 @@ class _ProductoFormularioState extends ConsumerState<ProductoFormulario>
                   unidadBase == null
                       ? 'Elige la unidad base en Datos para armar la presentación base.'
                       : 'Unidad base: ${unidadBase.nombre} · factor 1 (se crea sola)',
-                  style: const TextStyle(fontSize: 12.5, color: Colores.tinta),
+                  style: TextStyle(fontSize: 12.5, color: Colores.tinta),
                 ),
               ),
             ],
@@ -842,7 +842,7 @@ class _ProductoFormularioState extends ConsumerState<ProductoFormulario>
             'La unidad base se vende',
             style: TextStyle(fontSize: 13.5),
           ),
-          subtitle: const Text(
+          subtitle: Text(
             'Desmárcala si solo se vende por caja o saco: la unidad suelta '
             'queda para llevar el stock y descontar rotos.',
             style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
@@ -862,7 +862,7 @@ class _ProductoFormularioState extends ConsumerState<ProductoFormulario>
           const SizedBox(height: Dimen.espacio2),
         ],
         if (_filas.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: Dimen.espacio3),
             child: Text(
               'Solo tiene la unidad base. Agrega otras formas de comprar o '
@@ -920,7 +920,7 @@ class _TarjetaPresentacion extends StatelessWidget {
               children: [
                 Text(
                   fila.nombre,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                     color: Colores.tinta,
@@ -930,7 +930,7 @@ class _TarjetaPresentacion extends StatelessWidget {
                 Text(
                   '${formatoNumero(fila.factor)} ${fila.unidad}'
                   '${usos.isEmpty ? '' : ' · ${usos.join(' y ')}'}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -938,7 +938,7 @@ class _TarjetaPresentacion extends StatelessWidget {
                 // Solo cuando esta puesto: apagado es lo normal y no hace falta
                 // decirlo en cada tarjeta.
                 if (fila.precioPorPresentacion)
-                  const Text(
+                  Text(
                     'PDF por presentación',
                     style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                   ),
@@ -1118,7 +1118,7 @@ Future<_FilaPresentacion?> _mostrarHojaPresentacion(
                           'Por presentación (PDF)',
                           style: TextStyle(fontSize: 13),
                         ),
-                        subtitle: const Text(
+                        subtitle: Text(
                           'En los PDF (pedidos, ventas, compras, ajustes, transferencias y '
                           'préstamos) la línea sale en esta presentación. Sin marcar, '
                           'sale en unidad base.',

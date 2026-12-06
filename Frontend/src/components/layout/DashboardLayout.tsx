@@ -4,7 +4,9 @@ import { Menu, PanelLeftOpen, PanelRightOpen } from 'lucide-react'
 import { CabeceraGlobalContext, cn } from '../ui'
 import type { CabeceraGlobal } from '../ui'
 import { BarraNavegacion } from './BarraNavegacion'
+import { BuscadorVistas } from './BuscadorVistas'
 import { CampanaAlertas, MenuCuenta } from './CuentaUsuario'
+import { useEsCelular } from './formatoNavegacion'
 import type { FormatoNavegacion, LadoNavegacion } from './formatoNavegacion'
 import { Sidebar } from './Sidebar'
 import { resolveNav } from './navigation'
@@ -56,9 +58,13 @@ export function DashboardLayout({
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [oculto, setOculto] = useState(false)
-  const barra = formato === 'barra'
-  const superior = formato === 'superior'
-  const lateral = formato === 'lateral'
+  // En celular manda la barra de módulos de abajo (como en la app), sea cual sea el formato elegido en escritorio:
+  // un módulo por ícono, se desliza para ver los demás y al tocarlo abre la lista de sus vistas.
+  const celular = useEsCelular()
+  const formatoVisible: FormatoNavegacion = celular ? 'barra' : formato
+  const barra = formatoVisible === 'barra'
+  const superior = formatoVisible === 'superior'
+  const lateral = formatoVisible === 'lateral'
   const derecha = lado === 'derecha'
 
   const { sys } = resolveNav(active)
@@ -109,10 +115,11 @@ export function DashboardLayout({
         */}
         {superior ? (
           <header className="sticky top-0 z-30">
-            <div className="flex h-14 items-center gap-3 border-b border-line bg-white px-3 sm:px-5">
+            <div className="flex h-14 items-center gap-3 border-b border-line bg-surface px-3 sm:px-5">
               <BarraNavegacion active={active} onSelect={onSelect} colocacion="superior" />
 
               <div className="flex shrink-0 items-center gap-2">
+                <BuscadorVistas onIr={onSelect} />
                 <MenuCuenta
                   nombre={userName}
                   email={userEmail}
@@ -139,7 +146,7 @@ export function DashboardLayout({
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   aria-label="Abrir menú"
-                  className="cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-white lg:hidden"
+                  className="cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface lg:hidden"
                 >
                   <Menu size={20} />
                 </button>
@@ -150,7 +157,7 @@ export function DashboardLayout({
                     onClick={() => setOculto(false)}
                     aria-label="Mostrar menú"
                     title="Mostrar menú"
-                    className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-white hover:text-ink lg:block"
+                    className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink lg:block"
                   >
                     <PanelLeftOpen size={20} />
                   </button>
@@ -167,11 +174,13 @@ export function DashboardLayout({
                   onClick={() => setOculto(false)}
                   aria-label="Mostrar menú"
                   title="Mostrar menú"
-                  className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-white hover:text-ink lg:block"
+                  className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink lg:block"
                 >
                   <PanelRightOpen size={20} />
                 </button>
               )}
+              {/* Buscar una pantalla por su nombre: Ctrl+K desde cualquier lado. */}
+              <BuscadorVistas onIr={onSelect} />
               <MenuCuenta
                 nombre={userName}
                 email={userEmail}

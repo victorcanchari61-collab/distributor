@@ -400,7 +400,7 @@ class _NotaVentaFormularioState extends ConsumerState<NotaVentaFormulario> {
                                     if (pago.numeroOperacion != null)
                                       Text(
                                         'Op. ${pago.numeroOperacion}',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 12,
                                           color: Colores.tintaSuave,
                                         ),
@@ -732,7 +732,7 @@ class _NotaVentaFormularioState extends ConsumerState<NotaVentaFormulario> {
                   _emitir == TipoCpe.factura
                       ? 'Se emite a SUNAT al registrar. La factura pide que el cliente tenga RUC.'
                       : 'Se emite a SUNAT al registrar. Desde S/ 700 la boleta exige el documento del cliente.',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: Colores.tintaSuave,
                   ),
@@ -741,7 +741,7 @@ class _NotaVentaFormularioState extends ConsumerState<NotaVentaFormulario> {
               const SizedBox(height: Dimen.espacio4),
             ],
 
-            const Text(
+            Text(
               'Pago',
               style: TextStyle(
                 fontSize: 15,
@@ -811,7 +811,7 @@ class _NotaVentaFormularioState extends ConsumerState<NotaVentaFormulario> {
                 ),
               ],
             ] else
-              const Text(
+              Text(
                 'Al crédito no se registra un pago ahora: queda pendiente de cobro.',
                 style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
               ),

@@ -285,7 +285,7 @@ class _AlmacenFormularioState extends ConsumerState<AlmacenFormulario> {
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
               dense: true,
-              title: const Text(
+              title: Text(
                 'Almacén principal',
                 style: TextStyle(
                   fontSize: 14.5,
@@ -293,7 +293,7 @@ class _AlmacenFormularioState extends ConsumerState<AlmacenFormulario> {
                   color: Colores.tinta,
                 ),
               ),
-              subtitle: const Text(
+              subtitle: Text(
                 'Solo uno puede serlo: sale por defecto en pedidos y ventas, y es del que se '
                 'muestra el stock al buscar productos. Marcarlo desmarca al anterior.',
                 style: TextStyle(fontSize: 12, color: Colores.tintaSuave),

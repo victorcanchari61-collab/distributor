@@ -106,7 +106,7 @@ class VendedoresCaidaPagina extends ConsumerWidget {
               child: Text(
                 'Del ${datos.periodo.etiqueta} frente al '
                 '${datos.periodo.etiquetaAnterior}.',
-                style: const TextStyle(fontSize: 12, color: Colores.tintaSuave),
+                style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
               ),
             ),
           TarjetasEstado(

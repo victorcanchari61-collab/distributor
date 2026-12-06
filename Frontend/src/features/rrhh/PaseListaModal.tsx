@@ -174,7 +174,7 @@ export function PaseListaModal({
                           disabled={cerrada}
                           onClick={() => elegir(e.id, o.value)}
                           className={`rounded-field border px-2 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                            fila.estado === o.value ? o.activo : 'border-line bg-white text-ink-soft hover:border-ink-soft'
+                            fila.estado === o.value ? o.activo : 'border-line bg-surface text-ink-soft hover:border-ink-soft'
                           }`}
                         >
                           {o.label}

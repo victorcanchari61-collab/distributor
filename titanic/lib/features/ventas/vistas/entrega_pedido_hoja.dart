@@ -477,7 +477,7 @@ class _EntregaPedidoHojaState extends ConsumerState<EntregaPedidoHoja>
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.warehouse_outlined,
                                       size: 18,
                                       color: Colores.tintaTenue,
@@ -487,7 +487,7 @@ class _EntregaPedidoHojaState extends ConsumerState<EntregaPedidoHoja>
                                       child: Text(
                                         widget.pedido.almacen ??
                                             'Almacén de la reserva',
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 14,
                                           color: Colores.tinta,
                                         ),
@@ -516,7 +516,7 @@ class _EntregaPedidoHojaState extends ConsumerState<EntregaPedidoHoja>
                               ),
 
                             const SizedBox(height: Dimen.espacio4),
-                            const Text(
+                            Text(
                               'Lo que se entregó',
                               style: TextStyle(
                                 fontSize: 13,
@@ -545,7 +545,7 @@ class _EntregaPedidoHojaState extends ConsumerState<EntregaPedidoHoja>
                                 tono: AlertaTono.aviso,
                               ),
 
-                            const Text(
+                            Text(
                               'El cobro se registra en la pestaña Pago. Si no se cobra nada, la venta queda '
                               'a crédito.',
                               style: TextStyle(
@@ -795,7 +795,7 @@ class _TarjetaRecojo extends StatelessWidget {
                   children: [
                     Text(
                       recojo.producto.nombre,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -806,7 +806,7 @@ class _TarjetaRecojo extends StatelessWidget {
                       '${recojo.cantidad} $nombrePres × '
                       '${formatoSoles(recojo.importe)} = '
                       '${formatoSoles(recojo.subtotal)}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: Colores.tintaSuave,
                       ),
@@ -890,7 +890,7 @@ class _TarjetaEntrega extends StatelessWidget {
                   children: [
                     Text(
                       l.producto,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         color: Colores.tinta,
@@ -898,7 +898,7 @@ class _TarjetaEntrega extends StatelessWidget {
                     ),
                     Text(
                       'Pedido: $pedido',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         color: Colores.tintaSuave,
                       ),
@@ -908,7 +908,7 @@ class _TarjetaEntrega extends StatelessWidget {
               ),
               Text(
                 'S/ ${linea.subtotal.toStringAsFixed(2)}',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: Colores.tinta,
@@ -1082,7 +1082,7 @@ class _NoEntregadoHojaState extends ConsumerState<NoEntregadoHoja> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
+                Text(
                   'No se crea ninguna venta ni sale stock. El pedido sigue pendiente: puedes '
                   'intentarlo de nuevo o anularlo.',
                   style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),

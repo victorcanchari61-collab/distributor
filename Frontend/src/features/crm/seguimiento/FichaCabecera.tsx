@@ -20,7 +20,7 @@ export function FichaCabecera({ ficha }: { ficha: FichaCliente }) {
   const cayo = (periodo.caidaPct ?? 0) > 0
 
   return (
-    <section className="rounded-panel border border-line bg-white p-4 sm:p-5">
+    <section className="rounded-panel border border-line bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-4">
         <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-500">
           <Icono size={30} />

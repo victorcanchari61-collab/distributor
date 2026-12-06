@@ -165,13 +165,13 @@ export function GastosOperativosPage() {
         </FilaStats>
 
         {cargando ? (
-          <p className="rounded-panel border border-line bg-white px-3 py-8 text-center text-sm text-ink-soft">Cargando...</p>
+          <p className="rounded-panel border border-line bg-surface px-3 py-8 text-center text-sm text-ink-soft">Cargando...</p>
         ) : pendientes.length === 0 ? (
-          <p className="rounded-panel border border-line bg-white px-3 py-8 text-center text-sm text-ink-soft">
+          <p className="rounded-panel border border-line bg-surface px-3 py-8 text-center text-sm text-ink-soft">
             Nada pendiente este mes: todos los gastos recurrentes ya están pagados.
           </p>
         ) : (
-          <div className="overflow-hidden rounded-panel border border-line bg-white">
+          <div className="overflow-hidden rounded-panel border border-line bg-surface">
             {pendientes.map((p) => (
               <div key={p.gastoRecurrenteId} className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 last:border-b-0">
                 <div className="min-w-0">
