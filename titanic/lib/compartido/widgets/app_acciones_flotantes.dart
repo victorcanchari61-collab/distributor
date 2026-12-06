@@ -120,14 +120,27 @@ class AppAccionesFlotantes extends StatelessWidget {
   void _abrir(BuildContext context) {
     final color = colorUnica ?? Colores.marca;
 
+    // Dónde está el botón de verdad: con la barra de abajo sube, y el abanico (con su X) tiene que salir justo
+    // encima de él, no pegado al borde de la pantalla.
+    final caja = context.findRenderObject() as RenderBox?;
+    final pantalla = MediaQuery.sizeOf(context);
+    final esquina = caja == null || !caja.hasSize
+        ? null
+        : caja.localToGlobal(caja.size.bottomRight(Offset.zero));
+
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Cerrar acciones',
       barrierColor: Colors.black54,
       transitionDuration: const Duration(milliseconds: 220),
-      pageBuilder: (contexto, animacion, _) =>
-          _Abanico(acciones: acciones, color: color, animacion: animacion),
+      pageBuilder: (contexto, animacion, _) => _Abanico(
+        acciones: acciones,
+        color: color,
+        animacion: animacion,
+        derecha: esquina == null ? null : pantalla.width - esquina.dx,
+        abajo: esquina == null ? null : pantalla.height - esquina.dy,
+      ),
     );
   }
 }
@@ -190,11 +203,18 @@ class _Abanico extends StatelessWidget {
     required this.acciones,
     required this.color,
     required this.animacion,
+    this.derecha,
+    this.abajo,
   });
 
   final List<AccionGlobal> acciones;
   final Color color;
   final Animation<double> animacion;
+
+  /// Distancia del botón al borde derecho y al de abajo de la pantalla. Sin esto se supone la esquina de siempre
+  /// (16 de cada borde, sobre el área segura).
+  final double? derecha;
+  final double? abajo;
 
   /// El radio del arco más chico: con pocas acciones no hace falta más.
   static const double _radioMinimo = 110;
@@ -208,8 +228,9 @@ class _Abanico extends StatelessWidget {
     final n = acciones.length;
     final t = CurvedAnimation(parent: animacion, curve: Curves.easeOutBack);
 
-    // El centro del botón circular: 16 de cada borde más su radio.
-    const borde = Dimen.espacio4;
+    // La esquina del botón circular; su centro, esa esquina más su radio.
+    final derechaBoton = derecha ?? Dimen.espacio4;
+    final abajoBoton = abajo ?? bajo + Dimen.espacio4;
     const radio = _lado / 2;
     const icono = 48.0;
 
@@ -252,12 +273,11 @@ class _Abanico extends StatelessWidget {
                 final r = radioArco * avance;
 
                 final derecha =
-                    borde + radio - icono / 2 + r * math.sin(angulo);
+                    derechaBoton + radio - icono / 2 + r * math.sin(angulo);
 
                 return Positioned(
                   right: derecha,
-                  bottom:
-                      bajo + borde + radio - icono / 2 + r * math.cos(angulo),
+                  bottom: abajoBoton + radio - icono / 2 + r * math.cos(angulo),
                   // En un teléfono angosto la etiqueta no puede pasar del borde
                   // izquierdo: se acorta con puntos suspensivos.
                   child: ConstrainedBox(
@@ -291,8 +311,8 @@ class _Abanico extends StatelessWidget {
             ),
 
           Positioned(
-            right: borde,
-            bottom: bajo + borde,
+            right: derechaBoton,
+            bottom: abajoBoton,
             child: _BotonCircular(
               color: Colores.navy,
               icono: Icons.close,
@@ -343,7 +363,9 @@ class _Fila extends StatelessWidget {
                       vertical: Dimen.espacio2,
                     ),
                     decoration: BoxDecoration(
-                      color: Colores.tinta.withValues(alpha: 0.88),
+                      // Oscuro fijo, no `Colores.tinta`: en el modo oscuro la tinta es casi blanca y la
+                      // etiqueta (letra clara) no se leía.
+                      color: const Color(0xFF0F172A).withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     // Siempre en una sola fila: la letra es chica y, si aun así

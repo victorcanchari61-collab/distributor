@@ -6,8 +6,6 @@ import '../../core/navegacion/formato_navegacion.dart';
 import '../../core/navegacion/menu.dart';
 import '../../core/permisos/permisos.dart';
 import '../../core/tema/colores.dart';
-import '../../core/tema/tema_controlador.dart';
-import '../../features/auth/estado/auth_controlador.dart';
 import '../../features/inicio/vistas/inicio_pagina.dart';
 
 /// Los módulos que esta persona puede abrir, cada uno solo con las vistas que tiene permitidas. Mientras los
@@ -151,6 +149,7 @@ class _AppBarraInferiorState extends ConsumerState<AppBarraInferior> {
                             ? Icons.home_rounded
                             : Icons.home_outlined,
                         nombre: 'Inicio',
+                        color: Colores.marca,
                         activo: enInicio,
                         onTap: (_) {
                           if (!enInicio) context.go(InicioPagina.ruta);
@@ -161,6 +160,7 @@ class _AppBarraInferiorState extends ConsumerState<AppBarraInferior> {
                           key: g.id == activo ? _llaveActiva : null,
                           icono: g.icono,
                           nombre: g.titulo,
+                          color: g.color,
                           activo: g.id == activo,
                           onTap: (ancla) async {
                             final elegido = await elegirVistaDelModulo(
@@ -189,6 +189,7 @@ class _AppBarraInferiorState extends ConsumerState<AppBarraInferior> {
                 child: _Boton(
                   icono: Icons.apps_rounded,
                   nombre: 'Más',
+                  color: Colores.tintaSuave,
                   activo: false,
                   onTap: (_) => abrirAplicaciones(context, rutaActual),
                 ),
@@ -206,12 +207,16 @@ class _Boton extends StatelessWidget {
     super.key,
     required this.icono,
     required this.nombre,
+    required this.color,
     required this.activo,
     required this.onTap,
   });
 
   final IconData icono;
   final String nombre;
+
+  /// El color del módulo, el mismo del menú: el ícono siempre lo lleva; el abierto, también su fondo y su nombre.
+  final Color color;
   final bool activo;
 
   /// Recibe el contexto del botón: de ahí se despliega la lista del módulo.
@@ -219,8 +224,6 @@ class _Boton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = activo ? Colores.marca : Colores.tintaSuave;
-
     // Ancho fijo: la barra se desliza, así que los botones no se reparten el ancho de la pantalla.
     return SizedBox(
       width: 76,
@@ -243,7 +246,7 @@ class _Boton extends StatelessWidget {
                   height: 30,
                   decoration: BoxDecoration(
                     color: activo
-                        ? Colores.marca.withValues(alpha: 0.14)
+                        ? color.withValues(alpha: 0.14)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -255,7 +258,7 @@ class _Boton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: activo ? FontWeight.w700 : FontWeight.w500,
-                    color: activo ? Colores.marca : Colores.tintaSuave,
+                    color: activo ? color : Colores.tintaSuave,
                   ),
                 ),
               ],
@@ -333,7 +336,6 @@ class _AppAplicacionesState extends ConsumerState<AppAplicaciones> {
 
   @override
   Widget build(BuildContext context) {
-    final usuario = ref.watch(authProvider).usuario;
     final q = _normalizar(_busqueda.trim());
 
     final grupos = gruposVisibles(ref);
@@ -563,6 +565,51 @@ class _App extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _VistaDelModulo extends StatelessWidget {
+  const _VistaDelModulo({
+    required this.item,
+    required this.color,
+    required this.activa,
+  });
+
+  final MenuItem item;
+  final Color color;
+  final bool activa;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(item.icono, size: 18, color: activa ? color : Colores.tintaSuave),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            item.titulo,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: activa ? FontWeight.w700 : FontWeight.w400,
+              color: activa ? color : Colores.tinta,
+            ),
+          ),
+        ),
+        // Punto tenue: la vista todavía no tiene pantalla en la app, igual que en el menú.
+        if (item.pendiente)
+          Container(
+            width: 6,
+            height: 6,
+            margin: const EdgeInsets.only(right: 6),
+            decoration: BoxDecoration(
+              color: Colores.lineaFuerte,
+              shape: BoxShape.circle,
+            ),
+          ),
+        Icon(Icons.chevron_right, size: 18, color: Colores.tintaTenue),
+      ],
     );
   }
 }

@@ -206,4 +206,35 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'con una barra abajo, el abanico sale desde el botón y no desde el borde',
+    (t) async {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            floatingActionButton: AppAccionesFlotantes(
+              acciones: [
+                AccionGlobal(etiqueta: 'Crear', icono: Icons.add, onTap: () {}),
+                AccionGlobal(
+                  etiqueta: 'Exportar',
+                  icono: Icons.description_outlined,
+                  onTap: () {},
+                ),
+              ],
+            ),
+            // Como la barra de módulos: sube el botón flotante.
+            bottomNavigationBar: const SizedBox(height: 62),
+          ),
+        ),
+      );
+
+      final boton = t.getCenter(find.byIcon(Icons.apps));
+      await t.tap(find.text('Acciones'));
+      await t.pumpAndSettle();
+
+      // La X queda exactamente sobre el botón que se tocó: no se ven dos "Acciones".
+      expect(t.getCenter(find.byIcon(Icons.close)), boton);
+    },
+  );
 }
