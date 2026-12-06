@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/navegacion/formato_navegacion.dart';
 import '../../core/tema/acento.dart';
 import '../../core/tema/tema_controlador.dart';
 import '../../core/tema/colores.dart';
@@ -10,7 +11,7 @@ import '../../features/auth/estado/auth_controlador.dart';
 import '../../features/perfil/vistas/perfil_pagina.dart';
 import '../../features/tms/datos/flota_api.dart';
 import 'app_alertas_boton.dart';
-import 'app_barra_modulos.dart';
+import 'app_barra_inferior.dart';
 import 'app_drawer.dart';
 
 /// Armazon de las pantallas internas: barra superior, menu lateral y contenido.
@@ -47,6 +48,8 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final usuario = ref.watch(authProvider).usuario;
+    final barra =
+        ref.watch(formatoNavegacionProvider) == FormatoNavegacion.barra;
 
     // El acento del modulo baja a TODO lo que cuelga de la pantalla, igual que
     // el `data-sys` del panel web: asi los componentes compartidos se tinen
@@ -100,6 +103,11 @@ class AppShell extends ConsumerWidget {
                       // Claro, oscuro o lo del teléfono: se recuerda en este equipo.
                       case final ModoTema modo:
                         ref.read(modoTemaProvider.notifier).cambiar(modo);
+                      // Menú lateral o barra de abajo, como en el panel web.
+                      case final FormatoNavegacion formato:
+                        ref
+                            .read(formatoNavegacionProvider.notifier)
+                            .cambiar(formato);
                     }
                   },
                   itemBuilder: (context) => [
@@ -127,6 +135,37 @@ class AppShell extends ConsumerWidget {
                           }),
                           title: Text(modo.texto),
                           trailing: ref.read(modoTemaProvider) == modo
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 18,
+                                  color: Colores.marca,
+                                )
+                              : null,
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                      ),
+                    const PopupMenuDivider(),
+                    PopupMenuItem<Object>(
+                      enabled: false,
+                      height: 30,
+                      child: Text(
+                        'NAVEGACIÓN',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: Colores.tintaTenue,
+                        ),
+                      ),
+                    ),
+                    for (final formato in FormatoNavegacion.values)
+                      PopupMenuItem<Object>(
+                        value: formato,
+                        child: ListTile(
+                          leading: Icon(iconoNavegacion(formato)),
+                          title: Text(formato.texto),
+                          trailing:
+                              ref.read(formatoNavegacionProvider) == formato
                               ? const Icon(
                                   Icons.check,
                                   size: 18,
@@ -183,8 +222,11 @@ class AppShell extends ConsumerWidget {
           ),
         ),
         body: child,
-        // Los módulos abajo, como el panel web en el celular: se desliza y cada uno abre la lista de sus vistas.
-        bottomNavigationBar: AppBarraModulos(rutaActual: rutaActual),
+        // Con "Barra inferior": Inicio, Ventas, Pedidos, Stock y «Más» (todas las pantallas como aplicaciones).
+        // Con "Menú lateral" se navega solo con el ☰ de arriba.
+        bottomNavigationBar: barra
+            ? AppBarraInferior(rutaActual: rutaActual)
+            : null,
         floatingActionButton: accionFlotante,
       ),
     );

@@ -94,8 +94,7 @@ const menuGrupos = <MenuGrupo>[
     items: [
       MenuItem(
         id: 'dashboard.maestros',
-        // El tablero del módulo: por ahora solo en el panel web.
-        pendiente: true,
+        pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
       ),
@@ -456,8 +455,7 @@ const menuGrupos = <MenuGrupo>[
     items: [
       MenuItem(
         id: 'dashboard.visitas',
-        // El tablero del módulo: por ahora solo en el panel web.
-        pendiente: true,
+        pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
       ),
@@ -482,8 +480,7 @@ const menuGrupos = <MenuGrupo>[
     items: [
       MenuItem(
         id: 'dashboard.crm',
-        // El tablero del módulo: por ahora solo en el panel web.
-        pendiente: true,
+        pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
       ),
@@ -514,8 +511,7 @@ const menuGrupos = <MenuGrupo>[
     items: [
       MenuItem(
         id: 'dashboard.rrhh',
-        // El tablero del módulo: por ahora solo en el panel web.
-        pendiente: true,
+        pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
       ),
@@ -552,8 +548,7 @@ const menuGrupos = <MenuGrupo>[
     items: [
       MenuItem(
         id: 'dashboard.config',
-        // El tablero del módulo: por ahora solo en el panel web.
-        pendiente: true,
+        pendiente: false,
         titulo: 'Resumen',
         icono: Icons.dashboard_outlined,
       ),

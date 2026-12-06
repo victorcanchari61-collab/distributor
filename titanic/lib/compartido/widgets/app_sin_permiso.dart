@@ -40,9 +40,7 @@ class AppIconoAccion extends StatelessWidget {
     // En la fila de acciones de una tarjeta: botón de color con su base más
     // oscura debajo, igual que las píldoras del panel web. Sin permiso, en gris.
     if (AccionesDeTarjeta.dentro(context)) {
-      final fondo = sinPermiso
-          ? Colores.linea
-          : (color ?? Acento.de(context));
+      final fondo = sinPermiso ? Colores.linea : (color ?? Acento.de(context));
       final base = Color.lerp(fondo, Colors.black, 0.28)!;
       return Tooltip(
         message: sinPermiso ? avisoSinPermiso : tooltip,

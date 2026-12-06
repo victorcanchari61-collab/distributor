@@ -27,6 +27,7 @@ class TableroPagina extends ConsumerWidget {
     required this.hijos,
     this.periodo,
     this.onPeriodo,
+    this.conReporte = true,
   });
 
   /// Ruta del menú: de ahí salen el título, el módulo y el color.
@@ -39,6 +40,9 @@ class TableroPagina extends ConsumerWidget {
   final PeriodoTablero? periodo;
   final ValueChanged<PeriodoTablero>? onPeriodo;
 
+  /// Los "Resumen" de Maestros, DMS, CRM, RR. HH. y Configuración son solo gráficos: no tienen reporte en PDF.
+  final bool conReporte;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final vista = resolverRuta(ruta);
@@ -48,7 +52,7 @@ class TableroPagina extends ConsumerWidget {
     // el permiso de exportar de ese dashboard: 'dashboard.ventas', etc.
     final id = vista.item?.id;
     final p = periodo;
-    final reporte = id != null
+    final reporte = id != null && conReporte
         ? accionReportePdf(
             context,
             ruta:

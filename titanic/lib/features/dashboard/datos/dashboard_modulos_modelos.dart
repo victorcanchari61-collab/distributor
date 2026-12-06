@@ -18,10 +18,8 @@ List<T> _lista<T>(Object? v, T Function(Map<String, dynamic>) desdeJson) =>
         .map((e) => desdeJson(e as Map<String, dynamic>))
         .toList();
 
-List<T>? _listaOpc<T>(
-  Object? v,
-  T Function(Map<String, dynamic>) desdeJson,
-) => v == null ? null : _lista(v, desdeJson);
+List<T>? _listaOpc<T>(Object? v, T Function(Map<String, dynamic>) desdeJson) =>
+    v == null ? null : _lista(v, desdeJson);
 
 List<DashItem> _items(Object? v) => _lista(v, DashItem.desdeJson);
 List<DashItem>? _itemsOpc(Object? v) => _listaOpc(v, DashItem.desdeJson);
@@ -392,8 +390,10 @@ class DashDiaCambios {
   final DateTime fecha;
   final int cambios;
 
-  factory DashDiaCambios.desdeJson(Map<String, dynamic> j) =>
-      DashDiaCambios(fecha: diaDeJson(j['fecha']), cambios: _entero(j['cambios']));
+  factory DashDiaCambios.desdeJson(Map<String, dynamic> j) => DashDiaCambios(
+    fecha: diaDeJson(j['fecha']),
+    cambios: _entero(j['cambios']),
+  );
 }
 
 class DashboardConfig {

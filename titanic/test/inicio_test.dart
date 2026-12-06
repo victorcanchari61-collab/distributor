@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:titanic/compartido/widgets/app_barra_inferior.dart';
 import 'package:titanic/core/almacenamiento/sesion_almacen.dart';
 import 'package:titanic/core/navegacion/menu.dart';
 import 'package:titanic/core/permisos/permisos.dart' show misPermisosProvider;
@@ -132,5 +133,62 @@ void main() {
       find.descendant(of: find.byType(Drawer), matching: find.text('Mi Caja')),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+    'la barra de abajo abre Aplicaciones: un ícono por módulo y, al tocarlo, sus vistas',
+    (tester) async {
+      await _montar(tester);
+
+      // Las fijas de abajo y «Más».
+      for (final f in ['Inicio', 'Ventas', 'Pedidos', 'Stock', 'Más']) {
+        expect(
+          find.descendant(
+            of: find.byType(AppBarraInferior),
+            matching: find.text(f),
+          ),
+          findsOneWidget,
+          reason: 'falta $f',
+        );
+      }
+
+      await tester.tap(find.text('Más'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Aplicaciones'), findsOneWidget);
+
+      // Sin buscar: módulos, no vistas sueltas.
+      final compras = menuGrupos.firstWhere((g) => g.id == 'compras');
+      expect(find.text(compras.titulo), findsOneWidget);
+      expect(find.text('Solicitudes de compra'), findsNothing);
+
+      await tester.tap(find.text(compras.titulo));
+      await tester.pumpAndSettle();
+      expect(find.text(compras.titulo.toUpperCase()), findsOneWidget);
+      for (final item in compras.items) {
+        expect(
+          find.text(item.titulo),
+          findsWidgets,
+          reason: 'falta ${item.titulo}',
+        );
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('en Aplicaciones, buscar muestra las pantallas que coinciden', (
+    tester,
+  ) async {
+    await _montar(tester);
+    await tester.tap(find.text('Más'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'solicitudes de compra');
+    await tester.pumpAndSettle();
+    expect(find.text('Solicitudes de compra'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzzz');
+    await tester.pumpAndSettle();
+    expect(find.text('Ninguna pantalla se llama así'), findsOneWidget);
   });
 }

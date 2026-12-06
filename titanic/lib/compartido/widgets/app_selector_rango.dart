@@ -71,11 +71,7 @@ class AppSelectorRango extends StatelessWidget {
                 onPressed: () => onCambio(null),
                 tooltip: 'Quitar el rango',
                 visualDensity: VisualDensity.compact,
-                icon: Icon(
-                  Icons.close,
-                  size: 18,
-                  color: Colores.tintaTenue,
-                ),
+                icon: Icon(Icons.close, size: 18, color: Colores.tintaTenue),
               )
             else
               Padding(

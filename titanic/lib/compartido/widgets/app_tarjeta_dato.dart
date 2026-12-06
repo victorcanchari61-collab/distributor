@@ -58,7 +58,8 @@ class AppTarjetaDato extends StatelessWidget {
 
   /// Alto que necesita la tarjeta, para que la fila que se desliza sepa
   /// cuánto reservar.
-  double get alto => 88 + (progreso != null ? 6 : 0) + (accion != null ? 30 : 0);
+  double get alto =>
+      88 + (progreso != null ? 6 : 0) + (accion != null ? 30 : 0);
 
   Color _colorDe(BuildContext context) => switch (tono) {
     DatoTono.modulo => color ?? Acento.de(context),
@@ -71,7 +72,9 @@ class AppTarjetaDato extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorTono = _colorDe(context);
-    final pct = progreso == null ? null : (progreso!.clamp(0.0, 1.0) * 100).round();
+    final pct = progreso == null
+        ? null
+        : (progreso!.clamp(0.0, 1.0) * 100).round();
     final notaArriba = accion == null ? nota : null;
 
     return Container(
@@ -143,7 +146,10 @@ class AppTarjetaDato extends StatelessWidget {
                           if (pct != null) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 1,
+                              ),
                               decoration: BoxDecoration(
                                 color: colorTono.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(999),
@@ -211,7 +217,10 @@ class AppTarjetaDato extends StatelessWidget {
                         nota ?? '',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10.5, color: Colores.tintaTenue),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: Colores.tintaTenue,
+                        ),
                       ),
                     ),
                     Text(
@@ -247,9 +256,10 @@ class AppFilaDatos extends StatelessWidget {
     if (tarjetas.isEmpty) return const SizedBox.shrink();
 
     // Lo que pida la tarjeta más alta: con barra o enlace al pie miden más que las de solo número.
-    final alto = tarjetas
-        .whereType<AppTarjetaDato>()
-        .fold<double>(88, (maximo, t) => t.alto > maximo ? t.alto : maximo);
+    final alto = tarjetas.whereType<AppTarjetaDato>().fold<double>(
+      88,
+      (maximo, t) => t.alto > maximo ? t.alto : maximo,
+    );
 
     return SizedBox(
       height: alto,
@@ -258,7 +268,8 @@ class AppFilaDatos extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Dimen.espacio4),
         itemCount: tarjetas.length,
         separatorBuilder: (context, i) => const SizedBox(width: Dimen.espacio2),
-        itemBuilder: (context, i) => Align(alignment: Alignment.topCenter, child: tarjetas[i]),
+        itemBuilder: (context, i) =>
+            Align(alignment: Alignment.topCenter, child: tarjetas[i]),
       ),
     );
   }

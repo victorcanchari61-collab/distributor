@@ -600,11 +600,7 @@ class _SelectorUnidad extends StatelessWidget {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: 'Unidad',
-        prefixIcon: Icon(
-          Icons.straighten,
-          size: 19,
-          color: Colores.tintaTenue,
-        ),
+        prefixIcon: Icon(Icons.straighten, size: 19, color: Colores.tintaTenue),
         enabled: habilitado,
         constraints: const BoxConstraints(minHeight: Dimen.campoLg),
       ),
@@ -662,11 +658,7 @@ class _AvisoStock extends StatelessWidget {
 
     return Row(
       children: [
-        Icon(
-          Icons.inventory_2_outlined,
-          size: 15,
-          color: Colores.tintaTenue,
-        ),
+        Icon(Icons.inventory_2_outlined, size: 15, color: Colores.tintaTenue),
         const SizedBox(width: Dimen.espacio1),
         Expanded(
           child: Text.rich(

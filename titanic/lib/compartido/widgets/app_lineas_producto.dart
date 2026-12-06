@@ -270,10 +270,7 @@ class _TarjetaLineaState extends State<_TarjetaLinea> {
                     ),
                     Text(
                       linea.codigo,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colores.tintaSuave,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                     ),
                   ],
                 ),
@@ -346,10 +343,7 @@ class _TarjetaLineaState extends State<_TarjetaLinea> {
               child: Text.rich(
                 TextSpan(
                   text: 'Subtotal ',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colores.tintaSuave,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                   children: [
                     TextSpan(
                       text: 'S/ ${linea.subtotal.toStringAsFixed(2)}',

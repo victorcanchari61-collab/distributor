@@ -374,10 +374,7 @@ class _FilaCosto extends StatelessWidget {
                 Text(
                   '${moneda(costo.costoAnterior, 2)} → '
                   '${moneda(costo.costoActual, 2)} por $unidad',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: Colores.tintaSuave,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: Colores.tintaSuave),
                 ),
               ],
             ),

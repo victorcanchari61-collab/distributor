@@ -93,7 +93,8 @@ class _AppBotonFilaState extends State<AppBotonFila> {
       if (sinPermiso) return avisarSinPermisoBoton(context);
       if (!activo) {
         final motivo = widget.motivo;
-        if (motivo != null && motivo.isNotEmpty) Aviso.de(context).mostrar(motivo);
+        if (motivo != null && motivo.isNotEmpty)
+          Aviso.de(context).mostrar(motivo);
         return;
       }
       accion();

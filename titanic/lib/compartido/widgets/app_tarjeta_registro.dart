@@ -181,7 +181,8 @@ class AppTarjetaRegistro extends StatelessWidget {
                         SizedBox(width: _anchoNumero(numero) + 2),
                       // El identificador entero, como la etiqueta del web.
                       Flexible(child: _Identificador(titulo)),
-                      if (insignia != null) const SizedBox(width: Dimen.espacio2),
+                      if (insignia != null)
+                        const SizedBox(width: Dimen.espacio2),
                       ?insignia,
                     ],
                   ),
@@ -230,9 +231,7 @@ class _Numero extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: const BorderRadius.only(
-          bottomRight: Radius.circular(10),
-        ),
+        borderRadius: const BorderRadius.only(bottomRight: Radius.circular(10)),
       ),
       child: Text(
         '$numero',

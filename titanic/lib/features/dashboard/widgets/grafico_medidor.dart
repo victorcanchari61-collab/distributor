@@ -75,10 +75,7 @@ class GraficoMedidor extends StatelessWidget {
                   ),
                   Text(
                     titulo,
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Colores.tintaSuave,
-                    ),
+                    style: TextStyle(fontSize: 11, color: Colores.tintaSuave),
                   ),
                 ],
               ),

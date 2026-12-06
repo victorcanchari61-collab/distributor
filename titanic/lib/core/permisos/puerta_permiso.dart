@@ -111,11 +111,7 @@ class _SinAccesoState extends ConsumerState<_SinAcceso> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.lock_outline,
-                size: 40,
-                color: Colores.tintaTenue,
-              ),
+              Icon(Icons.lock_outline, size: 40, color: Colores.tintaTenue),
               const SizedBox(height: Dimen.espacio3),
               Text(
                 'No tienes acceso a esta pantalla',

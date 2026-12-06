@@ -25,6 +25,11 @@ import '../../features/dashboard/vistas/inventario_dashboard_pagina.dart';
 import '../../features/dashboard/vistas/rentabilidad_dashboard_pagina.dart';
 import '../../features/dashboard/vistas/reparto_dashboard_pagina.dart';
 import '../../features/dashboard/vistas/ventas_dashboard_pagina.dart';
+import '../../features/dashboard/vistas/maestros_dashboard_pagina.dart';
+import '../../features/dashboard/vistas/visitas_dashboard_pagina.dart';
+import '../../features/dashboard/vistas/crm_dashboard_pagina.dart';
+import '../../features/dashboard/vistas/rrhh_dashboard_pagina.dart';
+import '../../features/dashboard/vistas/config_dashboard_pagina.dart';
 import '../../features/facturacion/vistas/listas_precios_pagina.dart';
 import '../../features/finanzas/vistas/cuentas_por_cobrar_pagina.dart';
 import '../../features/finanzas/vistas/deudas_anteriores_pagina.dart';
@@ -422,6 +427,32 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, estado) =>
             const PuertaPermiso(child: RepartoDashboardPagina()),
       ),
+      // Los Resumen de los módulos que no tenían tablero.
+      GoRoute(
+        path: MaestrosDashboardPagina.ruta,
+        builder: (context, estado) =>
+            const PuertaPermiso(child: MaestrosDashboardPagina()),
+      ),
+      GoRoute(
+        path: VisitasDashboardPagina.ruta,
+        builder: (context, estado) =>
+            const PuertaPermiso(child: VisitasDashboardPagina()),
+      ),
+      GoRoute(
+        path: CrmDashboardPagina.ruta,
+        builder: (context, estado) =>
+            const PuertaPermiso(child: CrmDashboardPagina()),
+      ),
+      GoRoute(
+        path: RrhhDashboardPagina.ruta,
+        builder: (context, estado) =>
+            const PuertaPermiso(child: RrhhDashboardPagina()),
+      ),
+      GoRoute(
+        path: ConfigDashboardPagina.ruta,
+        builder: (context, estado) =>
+            const PuertaPermiso(child: ConfigDashboardPagina()),
+      ),
 
       // Las dos vistas del Dashboard que salen del CRM, y el CRM.
       GoRoute(
@@ -477,6 +508,11 @@ final routerProvider = Provider<GoRouter>((ref) {
               item.ruta != ComprasDashboardPagina.ruta &&
               item.ruta != InventarioDashboardPagina.ruta &&
               item.ruta != RepartoDashboardPagina.ruta &&
+              item.ruta != MaestrosDashboardPagina.ruta &&
+              item.ruta != VisitasDashboardPagina.ruta &&
+              item.ruta != CrmDashboardPagina.ruta &&
+              item.ruta != RrhhDashboardPagina.ruta &&
+              item.ruta != ConfigDashboardPagina.ruta &&
               item.ruta != ClientesPagina.ruta &&
               item.ruta != ProveedoresPagina.ruta &&
               item.ruta != ProductosPagina.ruta &&

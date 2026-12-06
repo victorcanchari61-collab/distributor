@@ -367,10 +367,7 @@ class _HojaBuscadorProductosState extends State<_HojaBuscadorProductos> {
                   children: [
                     Text(
                       '${visibles.length} producto${visibles.length == 1 ? '' : 's'}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colores.tintaSuave,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                     ),
                     if (_marcados.isNotEmpty)
                       Text(
@@ -731,11 +728,7 @@ class _CampoNumeroState extends State<_CampoNumero> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: widget.onChanged,
           textAlignVertical: TextAlignVertical.center,
-          style: TextStyle(
-            fontSize: 13,
-            height: 1.2,
-            color: Colores.tinta,
-          ),
+          style: TextStyle(fontSize: 13, height: 1.2, color: Colores.tinta),
           decoration: const InputDecoration(
             isDense: true,
             contentPadding: EdgeInsets.zero,

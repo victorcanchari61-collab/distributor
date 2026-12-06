@@ -274,10 +274,7 @@ class _Opcion extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     nota,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colores.tintaSuave,
-                    ),
+                    style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                   ),
                 ],
               ),

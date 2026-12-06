@@ -38,6 +38,7 @@ class Colores {
       oscuro ? const Color(0xFF6B7280) : const Color(0xFF94A3B8);
   static Color get linea =>
       oscuro ? const Color(0xFF1F2937) : const Color(0xFFE2E8F0);
+
   /// Un gris apenas más fuerte que el fondo: chips y casillas inactivas (slate-100 en el web).
   static Color get fondoSuave =>
       oscuro ? const Color(0xFF1F2937) : const Color(0xFFF1F5F9);

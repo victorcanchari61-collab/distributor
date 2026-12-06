@@ -423,10 +423,7 @@ class _Fila<T> extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   sub,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colores.tintaSuave,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                 ),
               ),
             if (alerta != null && alerta.isNotEmpty)
@@ -573,10 +570,7 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
                           controller: _controlador,
                           autofocus: true,
                           onChanged: (v) => setState(() => _texto = v),
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: Colores.tinta,
-                          ),
+                          style: TextStyle(fontSize: 15, color: Colores.tinta),
                           decoration: InputDecoration(
                             hintText: widget.pista,
                             prefixIcon: Icon(
@@ -628,10 +622,7 @@ class _HojaBusquedaState<T> extends State<_HojaBusqueda<T>> {
                           ? 'Cargando…'
                           : '${visibles.length} resultado'
                                 '${visibles.length == 1 ? '' : 's'}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colores.tintaSuave,
-                      ),
+                      style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                     ),
                   ),
                   const SizedBox(height: Dimen.espacio2),

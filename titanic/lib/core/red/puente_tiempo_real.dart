@@ -18,6 +18,7 @@ import '../../features/dashboard/estado/dashboard_controlador.dart'
         rentabilidadDashboardProvider,
         repartoDashboardProvider,
         ventasDashboardProvider;
+import '../../features/dashboard/estado/dashboard_modulos_controlador.dart';
 import '../../features/facturacion/estado/comprobantes_controlador.dart'
     show comprobantesProvider;
 import '../../features/tms/estado/despachos_controlador.dart'
@@ -62,7 +63,12 @@ import '../permisos/permisos.dart';
 /// kardex y a lo disponible para prometer.
 final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   // --- Lo que un vendedor necesita al día mientras toma un pedido ---
-  'productos': [productosProvider, stockProvider, stockDisponibleProvider],
+  'productos': [
+    maestrosDashboardProvider,
+    productosProvider,
+    stockProvider,
+    stockDisponibleProvider,
+  ],
   'listasprecio': [listasPrecioProvider, preciosListaActivaProvider],
   // gananciasProvider: el costo de lo vendido sale de los movimientos de stock.
   'stock': [
@@ -80,6 +86,7 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   // --- Documentos ---
   // Un pedido nuevo tacha la visita de ese cliente.
   'pedidos': [
+    visitasDashboardProvider,
     pedidosProvider,
     stockDisponibleProvider,
     visitasProvider,
@@ -91,6 +98,7 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   // Las manda el cliente desde el portal web; se atienden al crear el pedido.
   'cotizaciones': [cotizacionesProvider],
   'notasventa': [
+    crmDashboardProvider,
     notasVentaProvider,
     cuentasPorCobrarProvider,
     detalleCierreProvider,
@@ -114,6 +122,7 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
     fichaClienteProvider,
   ],
   'devoluciones': [
+    visitasDashboardProvider,
     devolucionesProvider,
     notasVentaProvider,
     stockProvider,
@@ -166,6 +175,8 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   // --- Catálogos ---
   // El dia de visita y la ruta salen del cliente: cambiarlos rehace la lista.
   'clientes': [
+    maestrosDashboardProvider,
+    visitasDashboardProvider,
     clientesProvider,
     visitasProvider,
     resumenVisitasProvider,
@@ -175,18 +186,20 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   // --- CRM ---
   // Una gestión registrada mueve la agenda, la ficha del cliente y su estado en Clientes con caída.
   'seguimientos': [
+    crmDashboardProvider,
     agendaProvider,
     gestionesClienteProvider,
     fichaClienteProvider,
     caidaProvider,
   ],
   // Recalcular las categorías cambia la letra de cada cliente.
-  'categorizacion': [caidaProvider, fichaClienteProvider],
-  'proveedores': [proveedoresProvider],
+  'categorizacion': [crmDashboardProvider, caidaProvider, fichaClienteProvider],
+  'proveedores': [maestrosDashboardProvider, proveedoresProvider],
   // El selector del formulario de usuario sale de `opciones`, no del listado:
   // se invalidan los dos o el que acaban de dar de alta no se podria elegir
   // hasta salir y volver a entrar.
   'empleados': [
+    rrhhDashboardProvider,
     empleadosProvider,
     empleadosOpcionesProvider,
     usuariosProvider,
@@ -195,10 +208,19 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   ],
 
   // --- RR. HH. ---
-  'asistencia': [asistenciasProvider, resumenAsistenciaProvider],
+  'asistencia': [
+    rrhhDashboardProvider,
+    asistenciasProvider,
+    resumenAsistenciaProvider,
+  ],
   'feriados': [feriadosProvider],
-  'planillas': [planillaSemanaProvider, historialPlanillasProvider],
+  'planillas': [
+    rrhhDashboardProvider,
+    planillaSemanaProvider,
+    historialPlanillasProvider,
+  ],
   'adelantos': [
+    rrhhDashboardProvider,
     adelantosProvider,
     resumenAdelantosProvider,
     adelantoProvider,
@@ -280,16 +302,27 @@ final Map<String, List<ProviderOrFamily>> _providersPorModulo = {
   // bandeja lo muestra sola; sin esto habria que salir y volver a entrar,
   // y quien espera al otro lado no sabe cuanto esperar.
   'permisos': [
+    configDashboardProvider,
     misPermisosProvider,
     usuariosProvider,
     rolesProvider,
     alertasProvider,
     solicitudesProvider,
   ],
-  'roles': [misPermisosProvider, rolesProvider, usuariosProvider],
+  'roles': [
+    configDashboardProvider,
+    misPermisosProvider,
+    rolesProvider,
+    usuariosProvider,
+  ],
   // Enlazar una cuenta a una ficha cambia quien tiene usuario en Empleados, y
   // deja ocupada esa opcion para el resto.
-  'usuarios': [usuariosProvider, empleadosProvider, empleadosOpcionesProvider],
+  'usuarios': [
+    configDashboardProvider,
+    usuariosProvider,
+    empleadosProvider,
+    empleadosOpcionesProvider,
+  ],
 };
 
 /// Vuelve a pedir lo que ese módulo dejó viejo.

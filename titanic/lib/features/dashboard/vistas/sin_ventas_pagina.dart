@@ -161,10 +161,7 @@ class _Cabecera extends ConsumerWidget {
                   'frente a ${consulta.comparar.referencia}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    color: Colores.tintaSuave,
-                  ),
+                  style: TextStyle(fontSize: 12.5, color: Colores.tintaSuave),
                 ),
               ),
               BotonFiltros(
@@ -527,10 +524,7 @@ class _LeyendaLinea extends StatelessWidget {
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
         const SizedBox(width: 6),
-        Text(
-          texto,
-          style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
-        ),
+        Text(texto, style: TextStyle(fontSize: 12, color: Colores.tintaSuave)),
       ],
     );
 

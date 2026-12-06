@@ -1,5 +1,6 @@
 import '../../../core/red/cliente_api.dart';
 import 'dashboard_modelos.dart';
+import 'dashboard_modulos_modelos.dart';
 
 /// Llamadas de los dashboards.
 ///
@@ -34,6 +35,28 @@ class DashboardApi {
   /// GET /api/dashboard/reparto?desde=&hasta=
   Future<DashboardReparto> reparto(DateTime desde, DateTime hasta) async =>
       DashboardReparto.desdeJson(await _pedir('reparto', desde, hasta));
+
+  // Los "Resumen" de los módulos que no tenían tablero (solo gráficos, sin reporte en PDF).
+
+  /// GET /api/dashboard/maestros?desde=&hasta=
+  Future<DashboardMaestros> maestros(DateTime desde, DateTime hasta) async =>
+      DashboardMaestros.desdeJson(await _pedir('maestros', desde, hasta));
+
+  /// GET /api/dashboard/visitas?desde=&hasta=
+  Future<DashboardVisitas> visitas(DateTime desde, DateTime hasta) async =>
+      DashboardVisitas.desdeJson(await _pedir('visitas', desde, hasta));
+
+  /// GET /api/dashboard/crm?desde=&hasta=
+  Future<DashboardCrm> crm(DateTime desde, DateTime hasta) async =>
+      DashboardCrm.desdeJson(await _pedir('crm', desde, hasta));
+
+  /// GET /api/dashboard/rrhh?desde=&hasta=
+  Future<DashboardRrhh> rrhh(DateTime desde, DateTime hasta) async =>
+      DashboardRrhh.desdeJson(await _pedir('rrhh', desde, hasta));
+
+  /// GET /api/dashboard/config?desde=&hasta=
+  Future<DashboardConfig> config(DateTime desde, DateTime hasta) async =>
+      DashboardConfig.desdeJson(await _pedir('config', desde, hasta));
 
   Future<Map<String, dynamic>> _pedir(
     String tablero, [

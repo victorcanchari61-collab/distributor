@@ -114,9 +114,7 @@ class HojaBase extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: altoMaximoHoja(context),
-      ),
+      constraints: BoxConstraints(maxHeight: altoMaximoHoja(context)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

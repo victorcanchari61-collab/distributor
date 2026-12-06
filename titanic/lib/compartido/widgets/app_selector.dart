@@ -94,10 +94,7 @@ class AppSelector<T> extends StatelessWidget {
                   etiqueta,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colores.tintaSuave,
-                  ),
+                  style: TextStyle(fontSize: 12, color: Colores.tintaSuave),
                 ),
               ),
               // Mismo boton que en la web: redondo, con el color del modulo

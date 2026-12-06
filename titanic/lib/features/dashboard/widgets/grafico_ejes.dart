@@ -52,7 +52,10 @@ AxisTitles ejeVertical({
     getTitlesWidget: (valor, meta) => SideTitleWidget(
       meta: meta,
       space: 6,
-      child: Text(formato(valor), style: estiloEje.copyWith(color: color ?? Colores.tintaTenue)),
+      child: Text(
+        formato(valor),
+        style: estiloEje.copyWith(color: color ?? Colores.tintaTenue),
+      ),
     ),
   ),
 );

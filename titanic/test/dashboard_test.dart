@@ -13,6 +13,12 @@ import 'package:titanic/core/tema/tema.dart';
 import 'package:titanic/features/auth/estado/auth_controlador.dart';
 import 'package:titanic/features/dashboard/datos/dashboard_api.dart';
 import 'package:titanic/features/dashboard/datos/dashboard_modelos.dart';
+import 'package:titanic/features/dashboard/datos/dashboard_modulos_modelos.dart';
+import 'package:titanic/features/dashboard/vistas/maestros_dashboard_pagina.dart';
+import 'package:titanic/features/dashboard/vistas/visitas_dashboard_pagina.dart';
+import 'package:titanic/features/dashboard/vistas/crm_dashboard_pagina.dart';
+import 'package:titanic/features/dashboard/vistas/rrhh_dashboard_pagina.dart';
+import 'package:titanic/features/dashboard/vistas/config_dashboard_pagina.dart';
 import 'package:titanic/features/dashboard/estado/dashboard_controlador.dart';
 import 'package:titanic/features/dashboard/estado/periodo_tablero.dart';
 import 'package:titanic/features/dashboard/vistas/cobranza_dashboard_pagina.dart';
@@ -568,6 +574,48 @@ class _ApiFalsa extends DashboardApi {
             ? _repartoVacio(conNovedades: conNovedades)
             : _repartoConDatos(conNovedades: conNovedades),
       );
+
+  @override
+  Future<DashboardMaestros> maestros(DateTime desde, DateTime hasta) =>
+      _responder(
+        'maestros',
+        desde,
+        hasta,
+        () => DashboardMaestros.desdeJson(vacia ? const {} : _jsonMaestros),
+      );
+
+  @override
+  Future<DashboardVisitas> visitas(DateTime desde, DateTime hasta) =>
+      _responder(
+        'visitas',
+        desde,
+        hasta,
+        () => DashboardVisitas.desdeJson(vacia ? const {} : _jsonVisitas),
+      );
+
+  @override
+  Future<DashboardCrm> crm(DateTime desde, DateTime hasta) => _responder(
+    'crm',
+    desde,
+    hasta,
+    () => DashboardCrm.desdeJson(vacia ? const {} : _jsonCrm),
+  );
+
+  @override
+  Future<DashboardRrhh> rrhh(DateTime desde, DateTime hasta) => _responder(
+    'rrhh',
+    desde,
+    hasta,
+    () => DashboardRrhh.desdeJson(vacia ? const {} : _jsonRrhh),
+  );
+
+  @override
+  Future<DashboardConfig> config(DateTime desde, DateTime hasta) => _responder(
+    'config',
+    desde,
+    hasta,
+    () => DashboardConfig.desdeJson(vacia ? const {} : _jsonConfig),
+  );
 }
 
 /// Monta una pantalla en un telefono comun y con alto de sobra: el ListView
@@ -598,6 +646,233 @@ Future<void> _montar(
     await tester.pump();
   }
 }
+
+// ------------------------------------------- Los Resumen de los módulos
+
+const _dias = [
+  '2026-09-01T00:00:00Z',
+  '2026-09-02T00:00:00Z',
+  '2026-09-03T00:00:00Z',
+];
+
+const _jsonMaestros = {
+  'clientesActivos': 420,
+  'clientesInactivos': 12,
+  'clientesNuevos': 9,
+  'clientesSinRuta': 3,
+  'nuevosPorMes': [
+    {'nombre': 'jul', 'valor': 4},
+    {'nombre': 'ago', 'valor': 7},
+    {'nombre': 'set', 'valor': 9},
+  ],
+  'clientesPorRuta': [
+    {'nombre': 'Ruta 1', 'valor': 120},
+    {'nombre': 'Ruta 2', 'valor': 98},
+  ],
+  'clientesPorDia': [
+    {'nombre': 'Lunes', 'valor': 80},
+    {'nombre': 'Martes', 'valor': 75},
+  ],
+  'completitud': [
+    {'nombre': 'Teléfono', 'valor': 92, 'cantidad': 386},
+    {'nombre': 'Ubicación', 'valor': 41, 'cantidad': 172},
+  ],
+  'productosActivos': 310,
+  'presentaciones': 540,
+  'productosSinPrecio': 4,
+  'productosSinFoto': 61,
+  'productosPorCategoria': [
+    {'nombre': 'Bebidas', 'valor': 120},
+    {'nombre': 'Sin categoría', 'valor': 8},
+  ],
+  'productosPorMarca': [
+    {'nombre': 'Marca A', 'valor': 44},
+  ],
+  'proveedoresActivos': 18,
+};
+
+const _jsonVisitas = {
+  'programadas': 300,
+  'atendidas': 261,
+  'importe': 18450.5,
+  'serie': [
+    {'fecha': '2026-09-01T00:00:00Z', 'programadas': 100, 'atendidas': 90},
+    {'fecha': '2026-09-02T00:00:00Z', 'programadas': 100, 'atendidas': 85},
+    {'fecha': '2026-09-03T00:00:00Z', 'programadas': 100, 'atendidas': 86},
+  ],
+  'porRuta': [
+    {'nombre': 'Ruta 1', 'valor': 93, 'cantidad': 150},
+    {'nombre': 'Ruta 2', 'valor': 61, 'cantidad': 150},
+  ],
+  'porDiaSemana': [
+    {'nombre': 'Lunes', 'valor': 88, 'cantidad': 100},
+    {'nombre': 'Martes', 'valor': 72, 'cantidad': 100},
+  ],
+  'devolucionesAprobadas': 820.4,
+  'cantidadAprobadas': 6,
+  'porAprobar': 2,
+  'devolucionesPorMotivo': [
+    {'nombre': 'Vencido', 'valor': 500},
+    {'nombre': 'Dañado', 'valor': 320.4},
+  ],
+  'devolucionesDestino': [
+    {'nombre': 'Volvió al stock', 'valor': 500},
+    {'nombre': 'Merma', 'valor': 320.4},
+  ],
+};
+
+const _jsonCrm = {
+  'gestiones': 54,
+  'clientesGestionados': 40,
+  'seguimientosVencidos': 3,
+  'seguimientosHoy': 5,
+  'serie': [
+    {'fecha': '2026-09-01T00:00:00Z', 'gestiones': 20, 'oportunidades': 4},
+    {'fecha': '2026-09-02T00:00:00Z', 'gestiones': 18, 'oportunidades': 2},
+    {'fecha': '2026-09-03T00:00:00Z', 'gestiones': 16, 'oportunidades': 3},
+  ],
+  'porResultado': [
+    {'nombre': 'Compró', 'valor': 30},
+    {'nombre': 'No contestó', 'valor': 24},
+  ],
+  'porTipo': [
+    {'nombre': 'Llamada', 'valor': 40},
+    {'nombre': 'Visita', 'valor': 14},
+  ],
+  'estadosCaida': [
+    {'nombre': 'Nuevo', 'valor': 7},
+    {'nombre': 'En gestión', 'valor': 4},
+  ],
+  'clientesEnCaida': 11,
+  'montoEnRiesgo': 5400,
+  'vendedoresCaida': [
+    {'nombre': 'Ana', 'valor': 6, 'cantidad': 80},
+  ],
+  'porCategoria': [
+    {'nombre': 'A', 'valor': 50, 'color': '#22c55e'},
+    {'nombre': 'B', 'valor': 120, 'color': null},
+  ],
+  'subieron': 6,
+  'bajaron': 4,
+};
+
+const _jsonRrhh = {
+  'empleadosActivos': 24,
+  'ingresos': 2,
+  'ceses': 1,
+  'serie': [
+    {
+      'fecha': '2026-09-01T00:00:00Z',
+      'presentes': 20,
+      'tardanzas': 2,
+      'faltas': 1,
+      'permisos': 1,
+    },
+    {
+      'fecha': '2026-09-02T00:00:00Z',
+      'presentes': 21,
+      'tardanzas': 1,
+      'faltas': 2,
+      'permisos': 0,
+    },
+  ],
+  'porEstado': [
+    {'nombre': 'Presente', 'valor': 41},
+  ],
+  'matrizFechas': _dias,
+  'matriz': [
+    {
+      'empleado': 'Juan Pérez Gutiérrez de la Cruz',
+      'marcas': ['P', 'T', null],
+    },
+    {
+      'empleado': 'Rosa Díaz',
+      'marcas': ['F', 'E', 'P'],
+    },
+  ],
+  'asistencia': 91.5,
+  'puntualidad': 88,
+  'incidencias': [
+    {'nombre': 'Rosa Díaz', 'valor': 3, 'cantidad': 2},
+  ],
+  'porArea': [
+    {'nombre': 'Almacén', 'valor': 10},
+    {'nombre': 'Ventas', 'valor': 14},
+  ],
+  'planillaPorSemana': [
+    {'nombre': 'Sem 35', 'valor': 9800},
+    {'nombre': 'Sem 36', 'valor': 10100},
+  ],
+  'planillaPagada': 19900,
+  'planillaCascada': [
+    {'nombre': 'Sueldos', 'valor': 20000},
+    {'nombre': 'Feriados y bonos', 'valor': 900},
+    {'nombre': 'Inasistencias y otros', 'valor': 400},
+    {'nombre': 'Faltantes', 'valor': 100},
+    {'nombre': 'Adelantos', 'valor': 500},
+    {'nombre': 'Neto', 'valor': 19900},
+  ],
+  'adelantosPendientes': 1200,
+  'empleadosConAdelanto': 4,
+};
+
+const _jsonConfig = {
+  'usuariosActivos': 15,
+  'usuariosInactivos': 2,
+  'roles': 5,
+  'usuariosPorRol': [
+    {'nombre': 'Vendedor', 'valor': 9},
+    {'nombre': 'Administrador', 'valor': 2},
+  ],
+  'solicitudesPendientes': 3,
+  'solicitudesAprobadas': 12,
+  'solicitudesRechazadas': 1,
+  'permisosSueltos': 4,
+  'cambios': 860,
+  'eliminaciones': 12,
+  'cambiosPorDia': [
+    {'fecha': '2026-09-01T00:00:00Z', 'cambios': 300},
+    {'fecha': '2026-09-02T00:00:00Z', 'cambios': 560},
+  ],
+  'porAccion': [
+    {'nombre': 'Creado', 'valor': 500},
+    {'nombre': 'Eliminado', 'valor': 12},
+  ],
+  'porEntidad': [
+    {'nombre': 'Pedido', 'valor': 400},
+  ],
+  'porUsuario': [
+    {'nombre': 'admin', 'valor': 600},
+  ],
+};
+
+final _resumenes = <({String nombre, Widget pagina, String titulo})>[
+  (
+    nombre: 'maestros',
+    pagina: const MaestrosDashboardPagina(),
+    titulo: 'Qué tan completas están las fichas',
+  ),
+  (
+    nombre: 'visitas',
+    pagina: const VisitasDashboardPagina(),
+    titulo: 'Cumplimiento por ruta',
+  ),
+  (
+    nombre: 'crm',
+    pagina: const CrmDashboardPagina(),
+    titulo: 'Gestiones por día',
+  ),
+  (
+    nombre: 'rrhh',
+    pagina: const RrhhDashboardPagina(),
+    titulo: 'Asistencia de cada persona',
+  ),
+  (
+    nombre: 'config',
+    pagina: const ConfigDashboardPagina(),
+    titulo: 'Cambios por día',
+  ),
+];
 
 /// Las seis pantallas con lo que las distingue.
 final _tableros =
@@ -963,23 +1238,13 @@ void main() {
         expect(primero[id]!.titulo, 'Resumen');
       }
 
-      // Los ocho de siempre tienen pantalla en la app; los cuatro nuevos, por ahora, solo en el panel web.
+      // Los trece tableros tienen pantalla en la app, también los Resumen de Maestros, DMS, CRM, RR. HH. y Configuración.
       final tableros = menuGrupos
           .expand((g) => g.items)
           .where((i) => i.id.startsWith('dashboard.'))
           .toList();
       expect(tableros, hasLength(13));
-      const soloWeb = {
-        'dashboard.maestros',
-        'dashboard.visitas',
-        'dashboard.crm',
-        'dashboard.rrhh',
-        'dashboard.config',
-      };
-      expect(
-        tableros.where((i) => i.pendiente).map((i) => i.id).toSet(),
-        soloWeb,
-      );
+      expect(tableros.where((i) => i.pendiente), isEmpty);
       // Los indicadores que cruzan módulos siguen en su grupo Dashboard.
       final dashboard = menuGrupos.firstWhere((g) => g.id == 'dashboard');
       expect(dashboard.items.map((i) => i.id), [
@@ -991,6 +1256,32 @@ void main() {
   );
 
   // ------------------------------------------------------- Los 6 tableros
+
+  group('los Resumen de los módulos', () {
+    for (final t in _resumenes) {
+      testWidgets('${t.nombre}: con datos se construye completo', (
+        tester,
+      ) async {
+        final api = _ApiFalsa();
+        await _montar(tester, t.pagina, api);
+
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.titulo), findsOneWidget);
+        expect(find.byType(Esqueleto), findsNothing);
+        expect(find.byType(TarjetaKpi), findsAtLeastNWidgets(4));
+        expect(api.llamadas, hasLength(1));
+      });
+
+      testWidgets('${t.nombre}: sin datos no se rompe', (tester) async {
+        await _montar(tester, t.pagina, _ApiFalsa(vacia: true));
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(Esqueleto), findsNothing);
+        expect(find.byType(TarjetaKpi), findsWidgets);
+        expect(find.byType(GraficoBarras), findsNothing);
+      });
+    }
+  });
 
   group('con datos', () {
     for (final t in _tableros) {
