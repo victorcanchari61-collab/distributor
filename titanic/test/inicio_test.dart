@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:titanic/compartido/widgets/app_barra_inferior.dart';
 import 'package:titanic/core/almacenamiento/sesion_almacen.dart';
+import 'package:titanic/core/navegacion/formato_navegacion.dart';
 import 'package:titanic/core/navegacion/menu.dart';
 import 'package:titanic/core/permisos/permisos.dart' show misPermisosProvider;
 import 'package:titanic/core/tema/tema.dart';
@@ -31,9 +32,16 @@ class _AlmacenConSesion extends SesionAlmacen {
   Future<bool> recordar() async => true;
 }
 
+/// La navegación con el menú lateral (el ☰), en vez de la barra de abajo.
+class _ConMenuLateral extends FormatoNavegacionControlador {
+  @override
+  FormatoNavegacion build() => FormatoNavegacion.lateral;
+}
+
 Future<void> _montar(
   WidgetTester tester, {
   Size pantalla = const Size(375, 812),
+  bool lateral = false,
 }) async {
   // Tamano de un telefono comun: los desbordamientos aparecen en pantallas
   // angostas, no en la ventana grande del escritorio.
@@ -45,6 +53,8 @@ Future<void> _montar(
     ProviderScope(
       overrides: [
         sesionAlmacenProvider.overrideWithValue(const _AlmacenConSesion()),
+        if (lateral)
+          formatoNavegacionProvider.overrideWith(_ConMenuLateral.new),
         // El menú lateral esconde lo que el rol no puede ver: aquí se ven todas las vistas.
         misPermisosProvider.overrideWith(
           (ref) async => {
@@ -85,7 +95,7 @@ void main() {
   testWidgets('el menu lateral abre y lista los modulos, sin datos de usuario', (
     tester,
   ) async {
-    await _montar(tester);
+    await _montar(tester, lateral: true);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -104,7 +114,7 @@ void main() {
   });
 
   testWidgets('al elegir un modulo se despliegan sus vistas', (tester) async {
-    await _montar(tester);
+    await _montar(tester, lateral: true);
 
     await tester.tap(find.byTooltip('Open navigation menu'));
     await tester.pumpAndSettle();
@@ -141,16 +151,62 @@ void main() {
       await _montar(tester);
 
       // Las fijas de abajo y «Más».
-      for (final f in ['Inicio', 'Ventas', 'Pedidos', 'Stock', 'Más']) {
+      // Con la barra de abajo no hay menú lateral.
+      expect(find.byTooltip('Open navigation menu'), findsNothing);
+
+      // Inicio, todos los módulos (no vistas sueltas) y «Más».
+      final barra = find.byType(AppBarraInferior);
+      for (final f in ['Inicio', ...menuGrupos.map((g) => g.titulo), 'Más']) {
         expect(
-          find.descendant(
-            of: find.byType(AppBarraInferior),
-            matching: find.text(f),
-          ),
+          find.descendant(of: barra, matching: find.text(f)),
           findsOneWidget,
           reason: 'falta $f',
         );
       }
+      expect(
+        find.descendant(of: barra, matching: find.text('Pedidos')),
+        findsNothing,
+      );
+
+      // No caben todos: la barra se desliza a los lados y «Más» se queda quieto.
+      final ultimo = find.descendant(
+        of: barra,
+        matching: find.text(menuGrupos.last.titulo),
+      );
+      final mas = find.descendant(of: barra, matching: find.text('Más'));
+      final masAntes = tester.getCenter(mas);
+      expect(tester.getCenter(ultimo).dx, greaterThan(375));
+      await tester.drag(
+        find.descendant(
+          of: barra,
+          matching: find.byType(SingleChildScrollView),
+        ),
+        const Offset(-2000, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(ultimo).dx, lessThan(375 - 76));
+      expect(tester.getCenter(mas), masAntes);
+
+      // Tocar un módulo de la barra despliega sus vistas.
+      final inventario = menuGrupos.firstWhere((g) => g.id == 'inv');
+      final botonInventario = find.descendant(
+        of: barra,
+        matching: find.text('Inventario'),
+      );
+      await tester.ensureVisible(botonInventario);
+      await tester.pumpAndSettle();
+      await tester.tap(botonInventario);
+      await tester.pumpAndSettle();
+      expect(find.text('INVENTARIO'), findsOneWidget);
+      for (final item in inventario.items) {
+        expect(
+          find.text(item.titulo),
+          findsWidgets,
+          reason: 'falta ${item.titulo}',
+        );
+      }
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
 
       await tester.tap(find.text('Más'));
       await tester.pumpAndSettle();

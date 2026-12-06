@@ -28,46 +28,98 @@ List<MenuGrupo> gruposVisibles(WidgetRef ref) {
   ];
 }
 
-/// Lo que siempre está a mano abajo: lo que más se usa en la calle. Cada uno sale solo si la persona lo puede ver.
-const _fijos = [
-  (
-    id: 'fact.notaventa',
-    icono: Icons.receipt_long_outlined,
-    activo: Icons.receipt_long,
-    nombre: 'Ventas',
-  ),
-  (
-    id: 'fact.pedidos',
-    icono: Icons.assignment_outlined,
-    activo: Icons.assignment,
-    nombre: 'Pedidos',
-  ),
-  (
-    id: 'inv.stock',
-    icono: Icons.warehouse_outlined,
-    activo: Icons.warehouse,
-    nombre: 'Stock',
-  ),
-];
+/// Despliega, desde [ancla], la lista de las vistas de un módulo (como el submenú del panel web) y devuelve la
+/// elegida. [arriba]: se abre hacia arriba del ícono, para la barra pegada al borde de abajo.
+Future<MenuItem?> elegirVistaDelModulo(
+  BuildContext context,
+  BuildContext ancla,
+  MenuGrupo grupo,
+  String rutaActual, {
+  bool arriba = false,
+}) {
+  final caja = ancla.findRenderObject()! as RenderBox;
+  final fondo =
+      Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+  var rect = Rect.fromPoints(
+    caja.localToGlobal(Offset.zero, ancestor: fondo),
+    caja.localToGlobal(caja.size.bottomRight(Offset.zero), ancestor: fondo),
+  );
+  if (arriba) rect = rect.shift(Offset(0, -rect.height - 8));
 
-String _rutaDe(String id) => '/${id.split('.').join('/')}';
+  return showMenu<MenuItem>(
+    context: context,
+    position: RelativeRect.fromRect(rect, Offset.zero & fondo.size),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    color: Colores.superficie,
+    elevation: 8,
+    constraints: const BoxConstraints(minWidth: 230, maxWidth: 290),
+    items: [
+      PopupMenuItem<MenuItem>(
+        enabled: false,
+        height: 34,
+        child: Text(
+          grupo.titulo.toUpperCase(),
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.8,
+            color: grupo.color,
+          ),
+        ),
+      ),
+      for (final item in grupo.items)
+        PopupMenuItem<MenuItem>(
+          value: item,
+          height: 44,
+          child: _VistaDelModulo(
+            item: item,
+            color: grupo.color,
+            activa: item.ruta == rutaActual,
+          ),
+        ),
+    ],
+  );
+}
 
-/// La barra de abajo: Inicio, Ventas, Pedidos, Stock y «Más», que abre todas las pantallas como aplicaciones
-/// agrupadas por módulo (con buscador). Es la forma que toma la app con la navegación "Barra inferior".
-class AppBarraInferior extends ConsumerWidget {
+/// La barra de abajo: Inicio y todos los módulos que la persona puede abrir, deslizándose a los lados, y «Más»
+/// fijo a la derecha (todos los módulos como aplicaciones, con buscador). Tocar un módulo despliega la lista de sus
+/// vistas. Es la forma que toma la app con la navegación "Barra inferior".
+class AppBarraInferior extends ConsumerStatefulWidget {
   const AppBarraInferior({super.key, required this.rutaActual});
 
   final String rutaActual;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cargados = ref.watch(misPermisosProvider).valueOrNull != null;
-    final fijos = [
-      for (final f in _fijos)
-        if (cargados && puedeVer(ref, f.id)) f,
-    ];
+  ConsumerState<AppBarraInferior> createState() => _AppBarraInferiorState();
+}
+
+class _AppBarraInferiorState extends ConsumerState<AppBarraInferior> {
+  final _llaveActiva = GlobalKey();
+  String? _ultimaActiva;
+
+  /// Que el módulo abierto quede a la vista: si es de los últimos, la barra se desliza sola hasta él.
+  void _mostrarActiva(String activa) {
+    if (activa == _ultimaActiva) return;
+    _ultimaActiva = activa;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _llaveActiva.currentContext;
+      if (ctx != null && mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.5,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final rutaActual = widget.rutaActual;
+    final grupos = gruposVisibles(ref);
     final enInicio = rutaActual == InicioPagina.ruta;
-    final enFijo = enInicio || fijos.any((f) => _rutaDe(f.id) == rutaActual);
+    final activo = enInicio ? null : resolverRuta(rutaActual).grupo?.id;
+    _mostrarActiva(activo ?? '__inicio');
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -87,30 +139,59 @@ class AppBarraInferior extends ConsumerWidget {
           height: 62,
           child: Row(
             children: [
-              _Boton(
-                icono: enInicio ? Icons.home_rounded : Icons.home_outlined,
-                nombre: 'Inicio',
-                activo: enInicio,
-                onTap: () {
-                  if (!enInicio) context.go(InicioPagina.ruta);
-                },
-              ),
-              for (final f in fijos)
-                _Boton(
-                  icono: _rutaDe(f.id) == rutaActual ? f.activo : f.icono,
-                  nombre: f.nombre,
-                  activo: _rutaDe(f.id) == rutaActual,
-                  onTap: () {
-                    if (_rutaDe(f.id) != rutaActual) context.go(_rutaDe(f.id));
-                  },
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      _Boton(
+                        key: enInicio ? _llaveActiva : null,
+                        icono: enInicio
+                            ? Icons.home_rounded
+                            : Icons.home_outlined,
+                        nombre: 'Inicio',
+                        activo: enInicio,
+                        onTap: (_) {
+                          if (!enInicio) context.go(InicioPagina.ruta);
+                        },
+                      ),
+                      for (final g in grupos)
+                        _Boton(
+                          key: g.id == activo ? _llaveActiva : null,
+                          icono: g.icono,
+                          nombre: g.titulo,
+                          activo: g.id == activo,
+                          onTap: (ancla) async {
+                            final elegido = await elegirVistaDelModulo(
+                              context,
+                              ancla,
+                              g,
+                              rutaActual,
+                              arriba: true,
+                            );
+                            if (elegido != null &&
+                                context.mounted &&
+                                elegido.ruta != rutaActual) {
+                              context.go(elegido.ruta);
+                            }
+                          },
+                        ),
+                    ],
+                  ),
                 ),
-              // Resaltado cuando se está en una pantalla que no es de las fijas: de ahí se llegó.
-              _Boton(
-                icono: Icons.apps_rounded,
-                nombre: 'Más',
-                activo: !enFijo,
-                lleno: !enFijo,
-                onTap: () => abrirAplicaciones(context, rutaActual),
+              ),
+              // «Más» no se desliza: siempre a mano para buscar una pantalla.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(left: BorderSide(color: Colores.linea)),
+                ),
+                child: _Boton(
+                  icono: Icons.apps_rounded,
+                  nombre: 'Más',
+                  activo: false,
+                  onTap: (_) => abrirAplicaciones(context, rutaActual),
+                ),
               ),
             ],
           ),
@@ -122,32 +203,33 @@ class AppBarraInferior extends ConsumerWidget {
 
 class _Boton extends StatelessWidget {
   const _Boton({
+    super.key,
     required this.icono,
     required this.nombre,
     required this.activo,
     required this.onTap,
-    this.lleno = false,
   });
 
   final IconData icono;
   final String nombre;
   final bool activo;
-  final bool lleno;
-  final VoidCallback onTap;
+
+  /// Recibe el contexto del botón: de ahí se despliega la lista del módulo.
+  final void Function(BuildContext ancla) onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = lleno
-        ? Colors.white
-        : (activo ? Colores.marca : Colores.tintaSuave);
+    final color = activo ? Colores.marca : Colores.tintaSuave;
 
-    return Expanded(
+    // Ancho fijo: la barra se desliza, así que los botones no se reparten el ancho de la pantalla.
+    return SizedBox(
+      width: 76,
       child: Semantics(
         selected: activo,
         button: true,
         label: nombre,
         child: InkResponse(
-          onTap: onTap,
+          onTap: () => onTap(context),
           radius: 36,
           // Con la letra grande del teléfono se achica entera en vez de desbordarse.
           child: FittedBox(
@@ -160,11 +242,9 @@ class _Boton extends StatelessWidget {
                   width: 52,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: lleno
-                        ? Colores.marca
-                        : (activo
-                              ? Colores.marca.withValues(alpha: 0.14)
-                              : Colors.transparent),
+                    color: activo
+                        ? Colores.marca.withValues(alpha: 0.14)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Icon(icono, size: 22, color: color),
@@ -242,46 +322,11 @@ class _AppAplicacionesState extends ConsumerState<AppAplicaciones> {
 
   /// Al tocar un módulo se despliega, desde su ícono, la lista de sus vistas.
   Future<void> _abrirModulo(BuildContext icono, MenuGrupo grupo) async {
-    final caja = icono.findRenderObject()! as RenderBox;
-    final fondo =
-        Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-    final rect = Rect.fromPoints(
-      caja.localToGlobal(Offset.zero, ancestor: fondo),
-      caja.localToGlobal(caja.size.bottomRight(Offset.zero), ancestor: fondo),
-    );
-
-    final elegido = await showMenu<MenuItem>(
-      context: context,
-      position: RelativeRect.fromRect(rect, Offset.zero & fondo.size),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      color: Colores.superficie,
-      elevation: 8,
-      constraints: const BoxConstraints(minWidth: 230, maxWidth: 290),
-      items: [
-        PopupMenuItem<MenuItem>(
-          enabled: false,
-          height: 34,
-          child: Text(
-            grupo.titulo.toUpperCase(),
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
-              color: grupo.color,
-            ),
-          ),
-        ),
-        for (final item in grupo.items)
-          PopupMenuItem<MenuItem>(
-            value: item,
-            height: 44,
-            child: _VistaDelModulo(
-              item: item,
-              color: grupo.color,
-              activa: item.ruta == widget.rutaActual,
-            ),
-          ),
-      ],
+    final elegido = await elegirVistaDelModulo(
+      context,
+      icono,
+      grupo,
+      widget.rutaActual,
     );
     if (elegido != null && mounted) _ir(elegido.ruta);
   }
@@ -418,17 +463,6 @@ class _AppAplicacionesState extends ConsumerState<AppAplicaciones> {
                       ),
                       const SizedBox(height: 10),
                     ],
-                  if (q.isEmpty) ...[
-                    const SizedBox(height: 8),
-                    _Cuenta(
-                      nombre: usuario?.nombre,
-                      email: usuario?.email,
-                      onSalir: () {
-                        Navigator.of(context).pop();
-                        ref.read(authProvider.notifier).salir();
-                      },
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -529,171 +563,6 @@ class _App extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Al pie de Aplicaciones: quién está conectado, el tema, la navegación y cerrar sesión.
-class _Cuenta extends ConsumerWidget {
-  const _Cuenta({this.nombre, this.email, required this.onSalir});
-
-  final String? nombre;
-  final String? email;
-  final VoidCallback onSalir;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tema = ref.watch(modoTemaProvider);
-    final navegacion = ref.watch(formatoNavegacionProvider);
-    final titulo = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w700,
-      color: Colores.tintaSuave,
-    );
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colores.superficie,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colores.linea),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (nombre != null) ...[
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: Colores.marca,
-                  foregroundColor: Colors.white,
-                  child: Text(
-                    nombre!.isNotEmpty ? nombre![0].toUpperCase() : '?',
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        nombre!,
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color: Colores.tinta,
-                        ),
-                      ),
-                      if (email != null)
-                        Text(
-                          email!,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colores.tintaSuave,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-          ],
-          Text('Tema', style: titulo),
-          const SizedBox(height: 6),
-          SegmentedButton<ModoTema>(
-            showSelectedIcon: false,
-            segments: [
-              for (final m in ModoTema.values)
-                ButtonSegment(
-                  value: m,
-                  label: Text(m.texto),
-                  icon: Icon(switch (m) {
-                    ModoTema.claro => Icons.light_mode_outlined,
-                    ModoTema.oscuro => Icons.dark_mode_outlined,
-                    ModoTema.sistema => Icons.phone_android_outlined,
-                  }, size: 18),
-                ),
-            ],
-            selected: {tema},
-            onSelectionChanged: (s) =>
-                ref.read(modoTemaProvider.notifier).cambiar(s.first),
-          ),
-          const SizedBox(height: 12),
-          Text('Navegación', style: titulo),
-          const SizedBox(height: 6),
-          SegmentedButton<FormatoNavegacion>(
-            showSelectedIcon: false,
-            segments: [
-              for (final f in FormatoNavegacion.values)
-                ButtonSegment(
-                  value: f,
-                  label: Text(f.texto),
-                  icon: Icon(iconoNavegacion(f), size: 18),
-                ),
-            ],
-            selected: {navegacion},
-            onSelectionChanged: (s) {
-              ref.read(formatoNavegacionProvider.notifier).cambiar(s.first);
-              // Con el menú lateral la barra (y esta pantalla) ya no van: se vuelve a la vista.
-              if (s.first == FormatoNavegacion.lateral) {
-                Navigator.of(context).pop();
-              }
-            },
-          ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: onSalir,
-            style: TextButton.styleFrom(foregroundColor: Colores.peligro),
-            icon: const Icon(Icons.logout),
-            label: const Text('Cerrar sesión'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _VistaDelModulo extends StatelessWidget {
-  const _VistaDelModulo({
-    required this.item,
-    required this.color,
-    required this.activa,
-  });
-
-  final MenuItem item;
-  final Color color;
-  final bool activa;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(item.icono, size: 18, color: activa ? color : Colores.tintaSuave),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            item.titulo,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13.5,
-              fontWeight: activa ? FontWeight.w700 : FontWeight.w400,
-              color: activa ? color : Colores.tinta,
-            ),
-          ),
-        ),
-        // Punto tenue: la vista todavía no tiene pantalla en la app, igual que en el menú.
-        if (item.pendiente)
-          Container(
-            width: 6,
-            height: 6,
-            margin: const EdgeInsets.only(right: 6),
-            decoration: BoxDecoration(
-              color: Colores.lineaFuerte,
-              shape: BoxShape.circle,
-            ),
-          ),
-        Icon(Icons.chevron_right, size: 18, color: Colores.tintaTenue),
-      ],
     );
   }
 }

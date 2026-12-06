@@ -57,7 +57,8 @@ class AppShell extends ConsumerWidget {
     return Acento(
       color: acentado ?? Colores.marca,
       child: Scaffold(
-        drawer: AppDrawer(rutaActual: rutaActual),
+        // Con la barra de abajo no hay menú lateral: se navega solo desde ella.
+        drawer: barra ? null : AppDrawer(rutaActual: rutaActual),
         appBar: AppBar(
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
