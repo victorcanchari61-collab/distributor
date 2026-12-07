@@ -6,6 +6,7 @@ import qrcode from 'qrcode-terminal';
 import { Boom } from '@hapi/boom';
 import makeWASocket, {
     DisconnectReason,
+    fetchLatestWaWebVersion,
     useMultiFileAuthState,
 } from '@whiskeysockets/baileys';
 
@@ -22,6 +23,10 @@ const logger = pino({ level: 'warn' });
 let sock = null;
 let estado = 'desconectado';
 let ultimoQr = null;
+
+/** Reintentos seguidos sin llegar a conectar: la espera crece para no martillar a WhatsApp. */
+let intentos = 0;
+let temporizador = null;
 
 /** Cola serial: un mensaje a la vez, con delay entre cada uno. */
 const cola = [];
@@ -80,10 +85,30 @@ async function procesarCola() {
     procesando = false;
 }
 
+/**
+ * La versión de WhatsApp Web con la que se presenta el servicio. WhatsApp rechaza las versiones viejas (cierra la
+ * conexión con 405 antes de dar el QR, y el servicio queda reconectando en bucle), y la que trae Baileys de fábrica
+ * envejece: se pide la actual a web.whatsapp.com. Si no se puede, se usa la de Baileys.
+ */
+async function versionWhatsApp() {
+    try {
+        const { version, isLatest } = await fetchLatestWaWebVersion({ timeout: 10_000 });
+        if (version?.length) {
+            console.log(`Versión de WhatsApp Web: ${version.join('.')}${isLatest ? '' : ' (la de Baileys)'}`);
+            return version;
+        }
+    } catch (err) {
+        console.error(`[error] no se pudo consultar la versión de WhatsApp Web: ${err.message}`);
+    }
+    return undefined;
+}
+
 async function conectar() {
     const { state, saveCreds } = await useMultiFileAuthState('auth_info');
+    const version = await versionWhatsApp();
 
     sock = makeWASocket({
+        ...(version ? { version } : {}),
         auth: state,
         logger,
         // Enviar presencia "en línea" en cada mensaje se ve más automatizado.
@@ -105,27 +130,64 @@ async function conectar() {
         if (connection === 'open') {
             estado = 'conectado';
             ultimoQr = null;
+            intentos = 0;
             console.log('WhatsApp conectado.');
             procesarCola();
         }
 
         if (connection === 'close') {
             const code = new Boom(lastDisconnect?.error)?.output?.statusCode;
-            const cerroSesion = code === DisconnectReason.loggedOut;
-
             estado = 'desconectado';
 
-            if (cerroSesion) {
-                console.error(
-                    'Sesión cerrada desde el teléfono. Borra whatsapp-service/auth_info y vuelve a escanear.',
-                );
+            // La sesión guardada ya no sirve: la cerraron desde el teléfono (401) o quedó corrupta (500/411).
+            // Antes el servicio se quedaba "desconectado" para siempre y el panel no podía pedir un QR nuevo:
+            // ahora borra la sesión y vuelve a arrancar, y en el panel aparece el QR para escanear otra vez.
+            const sesionInvalida = [
+                DisconnectReason.loggedOut,
+                DisconnectReason.badSession,
+                DisconnectReason.multideviceMismatch,
+            ].includes(code);
+
+            if (sesionInvalida) {
+                console.error(`Sesión inválida (${code}): se borra y se pide un QR nuevo.`);
+                reiniciarSesion();
                 return;
             }
 
-            console.log('Conexión perdida, reconectando...');
-            conectar();
+            console.log(`Conexión perdida (${code ?? 'sin código'}), reconectando...`);
+            programarReconexion();
         }
     });
+}
+
+/** Reconecta con espera creciente: 2 s, 4 s, 8 s… hasta 1 minuto. */
+function programarReconexion() {
+    clearTimeout(temporizador);
+    const espera = Math.min(60_000, 2_000 * 2 ** intentos);
+    intentos += 1;
+    temporizador = setTimeout(() => {
+        conectar().catch((err) => {
+            console.error(`[error] al reconectar: ${err.message}`);
+            programarReconexion();
+        });
+    }, espera);
+}
+
+/** Borra las credenciales y arranca de cero: lo siguiente es un QR nuevo. */
+async function reiniciarSesion() {
+    clearTimeout(temporizador);
+    try {
+        sock?.ev.removeAllListeners('connection.update');
+        sock?.end(undefined);
+    } catch {
+        // Ya estaba caída.
+    }
+    sock = null;
+    ultimoQr = null;
+    estado = 'desconectado';
+    intentos = 0;
+    await fs.rm('auth_info', { recursive: true, force: true });
+    await conectar();
 }
 
 const app = express();
@@ -154,20 +216,16 @@ app.post('/desvincular', async (req, res) => {
     try {
         if (sock) {
             try {
+                // Sin esto, el cierre que provoca logout() dispararía otro reinicio por su cuenta.
+                sock.ev.removeAllListeners('connection.update');
                 await sock.logout();
             } catch {
                 // Si ya estaba caída, seguimos: lo que importa es borrar las credenciales.
             }
         }
 
-        await fs.rm('auth_info', { recursive: true, force: true });
-
-        sock = null;
-        estado = 'desconectado';
-        ultimoQr = null;
         cola.length = 0;
-
-        conectar();
+        await reiniciarSesion();
 
         return res.json({ desvinculado: true });
     } catch (err) {

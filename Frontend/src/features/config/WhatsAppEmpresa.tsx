@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { CheckCheck, FileDown, Link2Off, MessageCircle, RefreshCw, ServerOff, Smartphone, Wifi } from 'lucide-react'
+import { CheckCheck, FileDown, Link2Off, MessageCircle, QrCode, RefreshCw, ServerOff, Smartphone, Wifi } from 'lucide-react'
 import { Button, cn, useConfirmacion, useToast } from '../../components/ui'
 import { ApiError } from '../../lib/apiClient'
 import { empresaApi } from './empresaApi'
@@ -23,7 +23,7 @@ type Tono = 'verde' | 'ambar' | 'rojo' | 'gris'
 const ESTADOS: Record<string, { texto: string; detalle: string; tono: Tono }> = {
   conectado: { texto: 'Conectado', detalle: 'Listo para enviar comprobantes', tono: 'verde' },
   'esperando-qr': { texto: 'Esperando vinculación', detalle: 'Escanea el código con el celular de la empresa', tono: 'ambar' },
-  desconectado: { texto: 'Desconectado', detalle: 'Se está reconectando…', tono: 'rojo' },
+  desconectado: { texto: 'Desconectado', detalle: 'Intentando reconectar. Si no vuelve, vincúlalo de nuevo', tono: 'rojo' },
   'sin-servicio': { texto: 'Servicio apagado', detalle: 'No se pudo hablar con el servicio de WhatsApp', tono: 'rojo' },
 }
 
@@ -67,19 +67,23 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
     void cargar()
   }, [cargar])
 
-  // Mientras espera el QR se vuelve a mirar cada pocos segundos: al escanearlo pasa solo a "conectado".
+  // Mientras espera el QR se vuelve a mirar cada pocos segundos: al escanearlo pasa solo a "conectado". Desconectado
+  // también: el servicio reconecta solo, o borra la sesión vencida y saca un QR nuevo.
   const esperando = estado?.estado === 'esperando-qr'
+  const desconectado = estado?.estado === 'desconectado'
   useEffect(() => {
-    if (!esperando) return
+    if (!esperando && !desconectado) return
     const id = window.setInterval(() => void cargar(), 4000)
     return () => window.clearInterval(id)
-  }, [esperando, cargar])
+  }, [esperando, desconectado, cargar])
 
-  const desvincular = () =>
+  const desvincular = (deNuevo = false) =>
     confirmar({
-      titulo: 'Cambiar el celular de WhatsApp',
-      mensaje: 'Se cierra la sesión actual y aparece un QR nuevo para vincular otro celular. Mientras tanto no se envía nada.',
-      confirmar: 'Desvincular',
+      titulo: deNuevo ? 'Vincular WhatsApp de nuevo' : 'Cambiar el celular de WhatsApp',
+      mensaje: deNuevo
+        ? 'Se borra la sesión guardada y aparece un QR nuevo para escanear con el celular de la empresa.'
+        : 'Se cierra la sesión actual y aparece un QR nuevo para vincular otro celular. Mientras tanto no se envía nada.',
+      confirmar: deNuevo ? 'Pedir QR nuevo' : 'Desvincular',
       tono: 'warning',
       accion: async () => {
         try {
@@ -191,11 +195,24 @@ export function WhatsAppEmpresa({ puedeEditar, automatico, plantilla, onAutomati
                 </p>
               )}
               {puedeEditar && (
-                <Button variant="secondary" size="sm" className="mt-2" onClick={desvincular}>
+                <Button variant="secondary" size="sm" className="mt-2" onClick={() => desvincular()}>
                   <Link2Off size={14} />
                   Cambiar celular
                 </Button>
               )}
+            </div>
+          )}
+
+          {/* Se cayó la conexión: si no vuelve sola (p. ej. cerraron la sesión desde el teléfono), se pide otro QR */}
+          {desconectado && puedeEditar && (
+            <div className="flex flex-col items-center gap-2 py-3 text-center">
+              <p className="max-w-[17rem] text-xs text-ink-soft">
+                Si cerraron la sesión desde el teléfono o no vuelve en un minuto, pide un código nuevo y escanéalo.
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => desvincular(true)}>
+                <QrCode size={14} />
+                Vincular de nuevo
+              </Button>
             </div>
           )}
 
