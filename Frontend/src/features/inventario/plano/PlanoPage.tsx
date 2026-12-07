@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
-import { ArrowLeftRight, ArrowUpDown, Copy, DoorOpen, Footprints, LayoutGrid, Maximize2, PaintBucket, Plus, RotateCw, Search, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, Copy, DoorOpen, Footprints, LayoutGrid, Loader2, Maximize2, PaintBucket, Plus, RotateCw, Search, Trash2, Undo2, X } from 'lucide-react'
 import { FaXmark } from 'react-icons/fa6'
 import { Alert, Badge, BuscadorModal, Button, Desplegable, Input, PageHeader, RowAction, Tabs, useToast } from '../../../components/ui'
 import type { DataTableColumn } from '../../../components/ui'
@@ -59,7 +59,7 @@ export function PlanoPage() {
   const [almacenes, setAlmacenes] = useState<AlmacenResponse[]>([])
   const [almacenId, setAlmacenId] = useState(0)
   const [errorAlmacenes, setErrorAlmacenes] = useState('')
-  const { lugares, setLugares, plano, setPlano, cargando, error, recargar } = usePlanoAlmacen(almacenId)
+  const { lugares, setLugares, plano, setPlano, listo, error, recargar } = usePlanoAlmacen(almacenId)
   const [productos, setProductos] = useState<ProductosUbicados | null>(null)
 
   const [pisoElegido, setPisoElegido] = useState<number | null>(null)
@@ -749,7 +749,8 @@ export function PlanoPage() {
     )
   }
 
-  const vacio = !cargando && lugares.length === 0 && (plano?.elementos.length ?? 0) === 0
+  // Vacío solo cuando ya llegaron los datos de este almacén y no hay nada: mientras cargan, se dice que cargan.
+  const vacio = listo && lugares.length === 0 && (plano?.elementos.length ?? 0) === 0
 
   return (
     <div className="flex flex-col gap-4">
@@ -788,7 +789,7 @@ export function PlanoPage() {
             ) : (
               <span className="text-sm font-semibold text-ink">{tieneSueltos ? 'Un solo ambiente' : ''}</span>
             )}
-            {puedeEditar && !vacio && (
+            {puedeEditar && listo && !vacio && (
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="secondary" disabled={ocupado} onClick={agregarLugar} iconRight={<DoorOpen size={14} />}>
                   Lugar
@@ -865,7 +866,12 @@ export function PlanoPage() {
             </div>
           )}
 
-          {vacio ? (
+          {!listo && !error ? (
+            <div className="flex items-center justify-center gap-2 py-24 text-sm text-ink-soft">
+              <Loader2 size={18} className="animate-spin" />
+              Cargando el plano…
+            </div>
+          ) : vacio ? (
             <div className="py-12 text-center">
               <p className="font-medium text-ink">Este almacén todavía no tiene plano</p>
               <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">

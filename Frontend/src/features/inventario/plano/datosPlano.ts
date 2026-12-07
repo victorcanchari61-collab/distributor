@@ -146,6 +146,9 @@ export function usePlanoAlmacen(almacenId: number) {
   const [plano, setPlano] = useState<PlanoResponse | null>(null)
   const [cargando, setCargando] = useState(false)
   const [error, setError] = useState('')
+  // De qué almacén ya llegó la primera respuesta. Mientras no llega, el plano no está "vacío": todavía no se sabe
+  // (sin esto se dibujaba un lienzo en blanco y al llegar los datos saltaba a "todavía no tiene plano").
+  const [cargadoDe, setCargadoDe] = useState(0)
   // Una respuesta que llega tarde, de un almacén que ya no se mira, se descarta.
   const vigente = useRef(almacenId)
   vigente.current = almacenId
@@ -162,7 +165,10 @@ export function usePlanoAlmacen(almacenId: number) {
     } catch (e) {
       if (vigente.current === almacenId) setError(e instanceof ApiError ? e.message : 'No pudimos cargar el plano.')
     } finally {
-      if (vigente.current === almacenId) setCargando(false)
+      if (vigente.current === almacenId) {
+        setCargando(false)
+        setCargadoDe(almacenId)
+      }
     }
   }, [almacenId])
 
@@ -174,5 +180,7 @@ export function usePlanoAlmacen(almacenId: number) {
 
   useRealtime('ubicaciones', recargar)
 
-  return { lugares, setLugares, plano, setPlano, cargando, error, recargar }
+  const listo = almacenId !== 0 && cargadoDe === almacenId
+
+  return { lugares, setLugares, plano, setPlano, cargando, listo, error, recargar }
 }
