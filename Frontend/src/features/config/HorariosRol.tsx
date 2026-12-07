@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Clock, Plus, Trash2 } from 'lucide-react'
-import { Button, Input, Select, useToast } from '../../components/ui'
+import { BuscadorCampo, Button, Input, useToast } from '../../components/ui'
+import type { OpcionBuscador } from '../../components/ui'
 import { resolveNav } from '../../components/layout'
 import { ApiError } from '../../lib/apiClient'
 import { useRealtime } from '../../lib/realtime'
@@ -75,8 +76,13 @@ export function HorariosRol({ rol, puedeEditar }: { rol: RolResponse; puedeEdita
     const conHorario = new Set(horarios.map(claveDe))
     return rol.permisos
       .filter((p) => !conHorario.has(claveDe(p)))
-      .map((p) => ({ clave: claveDe(p), texto: `${nombrePantalla(p.submodulo)} · ${nombreAccion(p.accion)}` }))
-      .sort((a, b) => a.texto.localeCompare(b.texto))
+      .map((p): OpcionBuscador<string> => ({
+        item: claveDe(p),
+        label: `${nombrePantalla(p.submodulo)} · ${nombreAccion(p.accion)}`,
+        // El módulo debajo: hay pantallas con el mismo nombre en módulos distintos ("Resumen").
+        detalle: resolveNav(p.submodulo).group?.label,
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label))
   }, [rol.permisos, horarios])
 
   const guardar = async (lista: HorarioPermiso[], mensaje: string) => {
@@ -173,16 +179,15 @@ export function HorariosRol({ rol, puedeEditar }: { rol: RolResponse; puedeEdita
 
       {puedeEditar && (
         <div className="mt-3 grid items-end gap-2 sm:grid-cols-[minmax(0,1fr)_13rem_auto]">
-          <Select label="Permiso" value={elegido} onChange={(e) => setElegido(e.target.value)}>
-            <option value="">
-              {opciones.length ? 'Elige qué limitar…' : 'Nada más que limitar (guarda la matriz primero)'}
-            </option>
-            {opciones.map((o) => (
-              <option key={o.clave} value={o.clave}>
-                {o.texto}
-              </option>
-            ))}
-          </Select>
+          <BuscadorCampo
+            label="Permiso"
+            value={elegido || null}
+            onChange={(v) => setElegido(v ?? '')}
+            opciones={opciones}
+            placeholder={opciones.length ? 'Busca qué limitar…' : 'Nada más que limitar (guarda la matriz primero)'}
+            disabled={!opciones.length}
+            vacio="Ningún permiso se llama así"
+          />
           {/* Una sola hora de corte: desde esa hora ya no se puede, hasta el día siguiente. */}
           {/* Input y Select del sistema: misma altura y etiqueta alineada. */}
           <Input
