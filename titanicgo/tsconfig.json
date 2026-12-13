@@ -1,19 +1,23 @@
 {
     "compilerOptions": {
-        "target": "ESNext",
-        "module": "ESNext",
+        "target": "es2023",
+        "lib": ["ES2023", "DOM"],
+        "module": "esnext",
         "moduleResolution": "bundler",
         "jsx": "react-jsx",
-        "strict": true,
-        "noEmit": true,
+        "types": ["vite/client", "node"],
+        "allowArbitraryExtensions": true,
+        "allowImportingTsExtensions": true,
+        "verbatimModuleSyntax": true,
+        "moduleDetection": "force",
         "isolatedModules": true,
-        "esModuleInterop": true,
+        "noEmit": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
-        "types": ["vite/client", "node"],
-        "paths": {
-            "@/*": ["./resources/js/*"]
-        }
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+        "erasableSyntaxOnly": true,
+        "noFallthroughCasesInSwitch": true
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+    "include": ["resources/js", "vite.config.ts"]
 }

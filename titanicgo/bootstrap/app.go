@@ -6,8 +6,6 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/mysql"
-	"go.laravel.com/inertia"
-	"go.laravel.com/web"
 
 	"app/commands"
 	"app/database/migrations"
@@ -27,15 +25,11 @@ func Options() laravel.Options {
 			Web:      routes.Web,
 			API:      routes.API,
 			Channels: routes.Channels,
+			Bare:     routes.Puente,
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
-
-			m.Web.Append(inertia.Middleware{
-				Share:     share,
-				ErrorPage: "Error",
-			})
 		},
 		Views: resources.Views,
 
@@ -51,11 +45,4 @@ func Options() laravel.Options {
 
 		Services: laravel.BuildServices(services.New),
 	}
-}
-
-func share(r *web.Request) (inertia.Props, error) {
-	return inertia.Props{
-		"name":   config.From(r).App.Name,
-		"status": r.Session().Get("status"),
-	}, nil
 }

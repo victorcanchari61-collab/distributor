@@ -1,19 +1,15 @@
 package routes
 
 import (
-	"net/http"
-
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
-	"go.laravel.com/web"
 
-	"app/handlers/welcome"
+	"app/handlers/spa"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", welcome.Show)
-
-	route.Fallback(func(*web.Request) *web.Response {
-		return web.Abort(http.StatusNotFound)
-	})
+	// El panel es una SPA: toda ruta del navegador devuelve el mismo HTML y react-router hace el resto.
+	// Los archivos de public/ (favicon, worker de pdf.js, build) se sirven antes que este fallback.
+	route.Get("/", spa.Mostrar)
+	route.Fallback(spa.Mostrar)
 }

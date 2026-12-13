@@ -7,24 +7,27 @@
         "dev:queue": "go run github.com/air-verse/air@v1.67.4 -tmp_dir storage/framework/air-queue -build.args_bin queue:work",
         "dev:vite": "vp dev",
         "build": "vp build",
-        "build:ssr": "vp build && vp build --ssr",
-        "ssr": "node bootstrap/ssr/app.js",
         "types:check": "tsc --noEmit",
         "check": "vp check",
-        "check:fix": "vp check --fix"
+        "check:fix": "vp check --fix",
+        "postinstall": "node scripts/copiar-worker-pdf.mjs"
     },
     "dependencies": {
-        "@inertiajs/react": "^3.8.0",
-        "@inertiajs/vite": "^3.8.0",
+        "@microsoft/signalr": "^10.0.11",
         "@tailwindcss/vite": "^4.3.3",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.1.1",
+        "lucide-react": "^1.38.0",
+        "pdfjs-dist": "^6.3.289",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
+        "react-icons": "^5.7.0",
+        "react-router-dom": "^7.18.3",
         "tailwindcss": "^4.3.3",
-        "typescript": "^5.9.3",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+        "typescript": "~6.0.3",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "xlsx": "^0.18.5"
     },
     "devDependencies": {
         "@types/node": "^22.13.5",

@@ -3,13 +3,12 @@ package feature_test
 import (
 	"testing"
 
-	laravel "go.laravel.com"
-
 	"app/tests"
 )
 
-func TestTheWelcomePageRenders(t *testing.T) {
+func TestElPanelSeSirveEnCualquierRuta(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/").AssertOK().AssertInertia("Welcome").AssertProp("laravelVersion", laravel.Version)
+	client.Get("/").AssertOK().AssertSee(`<div id="root"></div>`)
+	client.Get("/inv/almacenes").AssertOK().AssertSee(`<div id="root"></div>`)
 }
