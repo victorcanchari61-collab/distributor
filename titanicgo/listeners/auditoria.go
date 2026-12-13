@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"reflect"
 	"strings"
+	"time"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/support/net"
 )
 
 // Auditable es lo que todo modelo trae generado: el nombre de su entidad en .NET y su clave como texto.
@@ -32,7 +34,7 @@ func auditar[M Auditable]() []laravel.Listener {
 				if sensible(cambio.Column) || reflect.DeepEqual(cambio.Old, cambio.New) {
 					continue
 				}
-				anteriores[cambio.Column], nuevos[cambio.Column] = cambio.Old, cambio.New
+				anteriores[cambio.Column], nuevos[cambio.Column] = fechaUTC(cambio.Old), fechaUTC(cambio.New)
 			}
 			if len(nuevos) == 0 {
 				return nil
@@ -67,9 +69,23 @@ func valores(m any) map[string]any {
 		if columna == "" || columna == "-" || sensible(columna) {
 			continue
 		}
-		resultado[columna] = v.Field(i).Interface()
+		resultado[columna] = fechaUTC(v.Field(i).Interface())
 	}
 	return resultado
+}
+
+// fechaUTC escribe las fechas en UTC con "Z", igual que los registros de auditoría ya guardados.
+func fechaUTC(valor any) any {
+	switch f := valor.(type) {
+	case net.Fecha:
+		return f.UTC().Format(time.RFC3339Nano)
+	case *net.Fecha:
+		if f == nil {
+			return nil
+		}
+		return f.UTC().Format(time.RFC3339Nano)
+	}
+	return valor
 }
 
 func sensible(columna string) bool {

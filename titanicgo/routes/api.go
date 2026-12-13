@@ -9,7 +9,6 @@ import (
 	"app/handlers/auth"
 	"app/handlers/mercados"
 	"app/handlers/permiso"
-	"app/handlers/puente"
 	"app/permisos"
 	"app/sesion"
 )
@@ -31,8 +30,6 @@ func API(route *routing.Router, cfg *config.Config) {
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado/{id}", mercados.Show).Where("id", routing.Number)
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Crear)).Post("/mercado", mercados.Store)
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Editar)).Put("/mercado/{id}", mercados.Update).Where("id", routing.Number)
-
-	route.Handle("/{resto...}", puente.DotNet)
 }
 
 func version(*web.Request) *web.Response {

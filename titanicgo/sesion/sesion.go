@@ -49,18 +49,6 @@ func Emitir(u models.Usuario, roles []string) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(cfg.llave)
 }
 
-// EmitirServicio firma un token corto para que este servidor se conecte al hub de .NET (relevo de avisos).
-func EmitirServicio() (string, error) {
-	cfg := configuracion()
-	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": "0",
-		"jti": uuid.NewString(),
-		"exp": time.Now().Add(cfg.vigencia).Unix(),
-		"iss": cfg.emisor,
-		"aud": cfg.audiencia,
-	}).SignedString(cfg.llave)
-}
-
 func usuarioDelToken(r *web.Request) (*models.Usuario, error) {
 	texto := r.BearerToken()
 	// El navegador no puede mandar Authorization al abrir un WebSocket: SignalR lo manda por query string.

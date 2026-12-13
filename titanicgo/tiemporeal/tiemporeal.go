@@ -10,7 +10,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
-	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
@@ -76,8 +75,6 @@ func Negociar(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "", http.StatusUnauthorized)
 		return
 	}
-	iniciarRelevo()
-
 	id := aleatorio()
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(map[string]any{
@@ -188,5 +185,3 @@ func aleatorio() string {
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
 }
-
-func registrar(msg string, args ...any) { slog.Info(msg, args...) }
