@@ -6,13 +6,31 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/auth"
+	"app/handlers/mercados"
+	"app/handlers/permiso"
 	"app/handlers/puente"
+	"app/permisos"
+	"app/sesion"
 )
 
 // API registra las rutas bajo /api. Cada endpoint migrado a Go se agrega aquí con su ruta exacta y gana
 // sobre el comodín del final, que manda a .NET todo lo que aún no existe en Go.
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
+	route.Post("/auth/login", auth.Store)
+
+	conSesion := route.Middleware(sesion.Autenticado)
+	conSesion.Get("/permiso/catalogo", permiso.Catalogo)
+	conSesion.Get("/permiso/mios", permiso.Mios)
+	conSesion.Get("/permiso/alcances/catalogo", permiso.CatalogoAlcances)
+	conSesion.Get("/permiso/alcances/mios", permiso.MisAlcances)
+
+	// TMS
+	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado", mercados.Index)
+	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado/{id}", mercados.Show).Where("id", routing.Number)
+	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Crear)).Post("/mercado", mercados.Store)
+	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Editar)).Put("/mercado/{id}", mercados.Update).Where("id", routing.Number)
 
 	route.Handle("/{resto...}", puente.DotNet)
 }

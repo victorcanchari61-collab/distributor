@@ -3,9 +3,9 @@ package bootstrap
 import (
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
-	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/mysql"
+	"go.laravel.com/web"
 
 	"app/commands"
 	"app/database/migrations"
@@ -17,6 +17,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/support/errores"
 )
 
 func Options() laravel.Options {
@@ -28,10 +29,9 @@ func Options() laravel.Options {
 			Bare:     routes.Puente,
 			Health:   "/up",
 		},
-		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
-			m.Web.Append(auth.Session[models.User]{})
-		},
-		Views: resources.Views,
+		Errors: web.Errors{Render: errores.Responder},
+		Users:  []laravel.UserProvider{laravel.Users[models.Usuario](auth.ModelUsers[models.Usuario]{})},
+		Views:  resources.Views,
 
 		Drivers:    []db.Driver{mysql.Driver},
 		Migrations: migrations.All,
