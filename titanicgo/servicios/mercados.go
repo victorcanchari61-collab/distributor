@@ -28,9 +28,9 @@ type MercadoDatos struct {
 func (d MercadoDatos) validar() error {
 	return errores.Validar(
 		errores.Si(strings.TrimSpace(d.Nombre) == "", "Falta el nombre"),
-		errores.Si(largo(d.Nombre) > 80, "'Nombre' debe ser menor o igual que 80 caracteres."),
-		errores.Si(d.Direccion != nil && largo(*d.Direccion) > 250, "'Direccion' debe ser menor o igual que 250 caracteres."),
-		errores.Si(d.Distrito != nil && largo(*d.Distrito) > 80, "'Distrito' debe ser menor o igual que 80 caracteres."),
+		catalogoMaximo("Nombre", d.Nombre, 80),
+		catalogoMaximoNulo("Direccion", d.Direccion, 250),
+		catalogoMaximoNulo("Distrito", d.Distrito, 80),
 	)
 }
 
@@ -246,17 +246,3 @@ func resumenPorMercado(ctx context.Context, inicioMes time.Time, id *int64) (map
 	}
 	return resumen, nil
 }
-
-// limpiar deja en nulo un texto vacío o de puros espacios.
-func limpiar(texto *string) *string {
-	if texto == nil {
-		return nil
-	}
-	limpio := strings.TrimSpace(*texto)
-	if limpio == "" {
-		return nil
-	}
-	return &limpio
-}
-
-func largo(s string) int { return len([]rune(s)) }

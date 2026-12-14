@@ -88,10 +88,17 @@ func esAPI(r *web.Request) bool {
 	return len(r.URL.Path) >= 5 && r.URL.Path[:5] == "/api/"
 }
 
+// Cuerpo es el error como lo escribía ExceptionMiddleware de .NET, con las claves en ese orden.
+type Cuerpo struct {
+	StatusCode int    `json:"statusCode"`
+	Message    string `json:"message"`
+	Errors     any    `json:"errors"`
+}
+
 func cuerpo(status int, mensaje string, lista []string) *web.Response {
 	var errs any
 	if len(lista) > 0 {
 		errs = lista
 	}
-	return web.JSON(map[string]any{"statusCode": status, "message": mensaje, "errors": errs}).WithStatus(status)
+	return web.JSON(Cuerpo{StatusCode: status, Message: mensaje, Errors: errs}).WithStatus(status)
 }

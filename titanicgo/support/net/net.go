@@ -41,7 +41,11 @@ func (d Decimal) Por(o Decimal) Decimal   { return Decimal{d.Mul(o.Decimal)} }
 // lo serializaba System.Text.Json con las fechas que EF leía de MySQL.
 type Fecha struct{ time.Time }
 
-func Ahora() Fecha { return Fecha{time.Now().UTC()} }
+// recienHecha marca una fecha creada en memoria con Ahora: .NET la escribía con "Z" (DateTime.UtcNow) hasta
+// que se volvía a leer de la base, donde ya llega sin zona.
+var recienHecha = time.FixedZone("UTC", 0)
+
+func Ahora() Fecha { return Fecha{time.Now().In(recienHecha)} }
 
 func (f Fecha) MarshalJSON() ([]byte, error) {
 	return []byte(`"` + f.Texto() + `"`), nil
@@ -53,6 +57,9 @@ func (f Fecha) Texto() string {
 	base := t.Format("2006-01-02T15:04:05")
 	if ns := t.Nanosecond(); ns != 0 {
 		base += strings.TrimRight(fmt.Sprintf(".%07d", ns/100), "0")
+	}
+	if f.Location() == recienHecha {
+		base += "Z"
 	}
 	return base
 }

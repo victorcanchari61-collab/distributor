@@ -37,10 +37,10 @@ func Mios(r *web.Request) *web.Response {
 
 // CatalogoAlcances es GET /api/permiso/alcances/catalogo.
 func CatalogoAlcances(r *web.Request) *web.Response {
-	return web.JSON(map[string]any{
-		"submodulos": permisos.SubmodulosConAlcance,
-		"niveles":    []string{permisos.AlcanceTodos, permisos.AlcanceMisClientes, permisos.AlcancePropios},
-	})
+	return web.JSON(struct {
+		Submodulos []string `json:"submodulos"`
+		Niveles    []string `json:"niveles"`
+	}{permisos.SubmodulosConAlcance, []string{permisos.AlcanceTodos, permisos.AlcanceMisClientes, permisos.AlcancePropios}})
 }
 
 // MisAlcances es GET /api/permiso/alcances/mios: el alcance de quien pregunta en cada pantalla que lo admite.

@@ -76,12 +76,12 @@ func rechazo(mensaje, submodulo, accion string) *web.Response {
 	if mensaje == "" {
 		mensaje = "No tienes permiso para esta acción."
 	}
-	return web.JSON(map[string]any{
-		"statusCode": http.StatusForbidden,
-		"message":    mensaje,
-		"submodulo":  submodulo,
-		"accion":     accion,
-	}).WithStatus(http.StatusForbidden)
+	return web.JSON(struct {
+		StatusCode int    `json:"statusCode"`
+		Message    string `json:"message"`
+		Submodulo  string `json:"submodulo"`
+		Accion     string `json:"accion"`
+	}{http.StatusForbidden, mensaje, submodulo, accion}).WithStatus(http.StatusForbidden)
 }
 
 func partir(clave string) (string, string) {

@@ -3,8 +3,10 @@ package bootstrap
 import (
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
+	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/db/mysql"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -30,8 +32,14 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Errors: web.Errors{Render: errores.Responder},
-		Users:  []laravel.UserProvider{laravel.Users[models.Usuario](auth.ModelUsers[models.Usuario]{})},
-		Views:  resources.Views,
+		// El API recibe los textos tal cual, como .NET: cada servicio decide qué recorta y qué deja en nulo
+		// (p. ej. un tipoDoc "" es inválido, no "sin tipo").
+		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Remove(middleware.TrimStrings{})
+			m.Remove(middleware.ConvertEmptyStrings{})
+		},
+		Users: []laravel.UserProvider{laravel.Users[models.Usuario](auth.ModelUsers[models.Usuario]{})},
+		Views: resources.Views,
 
 		Drivers:    []db.Driver{mysql.Driver},
 		Migrations: migrations.All,

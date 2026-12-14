@@ -25,6 +25,20 @@ func API(route *routing.Router, cfg *config.Config) {
 	conSesion.Get("/permiso/alcances/catalogo", permiso.CatalogoAlcances)
 	conSesion.Get("/permiso/alcances/mios", permiso.MisAlcances)
 
+	// Maestros
+	rutasClientes(route, conSesion)
+	rutasProductos(route, conSesion)
+	rutasProveedores(route, conSesion)
+	rutasCatalogos(route, conSesion)
+
+	rutasGeografia(route, conSesion)
+	rutasPermisosGestion(route, conSesion)
+	rutasCategorizacionAlertas(route, conSesion)
+
+	// Inventario
+	rutasInventarioMotor(route, conSesion)
+	rutasInventarioPlano(route, conSesion)
+
 	// TMS
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado", mercados.Index)
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado/{id}", mercados.Show).Where("id", routing.Number)
