@@ -1,8 +1,8 @@
 package servicios
 
 // Cotizaciones del portal de clientes, vistas desde el panel (CotizacionService: GetAllAsync, GetAsync y
-// DescartarAsync). Lo del portal (catálogo, favoritos, crear y cancelar) va con el token del cliente y no está
-// aquí; al portarlo, CrearAsync avisaba por WhatsApp a los vendedores de la ruta.
+// DescartarAsync). Lo que hace el cliente con su sesión (catálogo, favoritos, crear y cancelar) está en
+// portal_cotizaciones.go.
 
 import (
 	"context"

@@ -1,0 +1,1 @@
+INSERT INTO `ResultadosRevision` (`Id`, `Nombre`, `Descripcion`, `VolvioTodo`, `Activo`, `FechaCreacion`) VALUES (1,'Volvió completa','Está de vuelta en el almacén',1,1,'2026-01-01 00:00:00.000000'),(2,'Faltó algo','No volvió todo lo que no se entregó',0,1,'2026-01-01 00:00:00.000000');

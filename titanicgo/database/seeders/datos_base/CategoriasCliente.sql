@@ -1,0 +1,1 @@
+INSERT INTO `CategoriasCliente` (`Id`, `Codigo`, `Nombre`, `Color`, `Desde`) VALUES (1,'A','Socio','sky',250000.00),(2,'B','Distribuidor','emerald',35000.00),(3,'C','Mayorista','amber',20000.00),(4,'D','Minorista','orange',5000.00),(5,'E','Emprendedor','violet',1000.00),(6,'F','Inactivo','slate',0.00);

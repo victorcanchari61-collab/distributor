@@ -1,0 +1,1 @@
+INSERT INTO `Almacenes` (`Id`, `Codigo`, `Nombre`, `Direccion`, `EsPrincipal`, `Activo`, `FechaCreacion`, `DistritoId`, `Referencia`, `Responsable`, `Telefono`, `Tipo`) VALUES (1,'PRIN','Almacén principal',NULL,1,1,'2026-01-01 00:00:00.000000',NULL,NULL,NULL,NULL,'ALMACEN');

@@ -63,6 +63,15 @@ func API(route *routing.Router, cfg *config.Config) {
 	rutasTmsFlota(route, conSesion)
 	rutasTmsDespachos(route, conSesion)
 	rutasTmsNovedades(route, conSesion)
+	rutasDmsVisitas(route, conSesion)
+	rutasCrm(route, conSesion)
+	rutasRrhhPlanilla(route, conSesion)
+	rutasRrhhPersonal(route, conSesion)
+	rutasRrhhAdelantos(route, conSesion)
+	rutasConfigUsuarios(route, conSesion)
+	rutasConfigAuditoria(route, conSesion)
+	rutasPortal(route, conSesion)
+	rutasConsulta(route, conSesion)
 
 	// TMS
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado", mercados.Index)

@@ -1,0 +1,1 @@
+INSERT INTO `CuentasFinancieras` (`Id`, `Nombre`, `Naturaleza`, `NumeroCuenta`, `Cci`, `Titular`, `SaldoActual`, `Activo`, `FechaCreacion`, `UsuarioResponsableId`, `BancoId`) VALUES (1,'Bóveda','CAJA',NULL,NULL,NULL,0.0000,1,'2026-01-01 00:00:00.000000',NULL,NULL);

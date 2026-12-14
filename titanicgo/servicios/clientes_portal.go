@@ -219,10 +219,14 @@ func clienteEnviarWhatsApp(ctx context.Context, telefono *string, mensaje string
 	return ClienteWhatsApp(ctx, *numero, mensaje)
 }
 
-// clienteEnlacePortal es la dirección pública del portal: la configurada (PORTAL_URL_PUBLICA); si no hay, la
-// de la página desde donde se pidió, que es la que el cliente puede abrir.
+// clienteEnlacePortal es la dirección pública del portal: la configurada (WHATSAPP_URL_PUBLICA, la misma de los
+// enlaces de comprobantes, o PORTAL_URL_PUBLICA); si no hay, la de la página desde donde se pidió, que es la que
+// el cliente puede abrir.
 func clienteEnlacePortal(r *http.Request, accion, token string) string {
-	base := strings.TrimRight(os.Getenv("PORTAL_URL_PUBLICA"), "/")
+	base := strings.TrimRight(os.Getenv("WHATSAPP_URL_PUBLICA"), "/")
+	if base == "" {
+		base = strings.TrimRight(os.Getenv("PORTAL_URL_PUBLICA"), "/")
+	}
 	if base == "" && r != nil {
 		if origen := r.Header.Get("Origin"); origen != "" {
 			base = strings.TrimRight(origen, "/")

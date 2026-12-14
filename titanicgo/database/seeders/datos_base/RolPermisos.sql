@@ -1,0 +1,1 @@
+INSERT INTO `RolPermisos` (`Id`, `RolId`, `Accion`, `Submodulo`, `HoraDesde`, `HoraHasta`) VALUES (1,2,'ver','finanzas.cierres',NULL,NULL),(2,3,'ver','compras.solicitudes',NULL,NULL),(3,3,'crear','compras.solicitudes',NULL,NULL),(4,3,'editar','compras.solicitudes',NULL,NULL),(5,3,'anular','compras.solicitudes',NULL,NULL);

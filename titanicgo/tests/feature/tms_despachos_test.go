@@ -43,7 +43,7 @@ func TestDespachoSeArmaEditaImprimeYAnula(t *testing.T) {
 
 	disponibles := "/api/despacho/disponibles?rutaIds=" + strconv.FormatInt(ruta.ID, 10)
 	api.Get(disponibles).AssertOK().AssertJSONCount("", 2).AssertJSONPath("0.total", 10).AssertJSONPath("0.lineas", 1)
-	api.Get(disponibles + "&diaVisita=martes").AssertOK().AssertJSONCount("", 0)
+	api.Get(disponibles+"&diaVisita=martes").AssertOK().AssertJSONCount("", 0)
 
 	datos := func(rutas []int64, pedidos ...int64) map[string]any {
 		return map[string]any{"rutaIds": rutas, "vehiculoId": vehiculo.ID, "conductorId": conductor.ID,
@@ -77,7 +77,7 @@ func TestDespachoSeArmaEditaImprimeYAnula(t *testing.T) {
 	for _, papel := range []string{"/pdf", "/pdf/clientes", "/pdf/carga?porMercado=true", "/pdf/carga?corte=1"} {
 		api.Get(url+papel).AssertOK().AssertHeader("Content-Type", "application/pdf")
 	}
-	api.Get(url + "/pdf/carga?corte=2").AssertOK().
+	api.Get(url+"/pdf/carga?corte=2").AssertOK().
 		AssertHeader("Content-Disposition", "attachment; filename=carga-DP-0001-corte2.pdf; filename*=UTF-8''carga-DP-0001-corte2.pdf")
 
 	api.PatchJSON(url+"/anular", nil).AssertOK().AssertJSONPath("estado", servicios.DespachoAnulado)
