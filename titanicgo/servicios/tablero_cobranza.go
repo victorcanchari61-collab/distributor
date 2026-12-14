@@ -55,10 +55,11 @@ type tableroMovimiento struct {
 }
 
 func TableroDeCobranza(ctx context.Context, desde, hasta *time.Time) (TableroCobranza, error) {
-	primero, ultimo, err := TableroRango(desde, hasta)
+	periodo, err := TableroRango(desde, hasta)
 	if err != nil {
 		return TableroCobranza{}, err
 	}
+	primero, ultimo := periodo.Primero, periodo.Ultimo
 	hoy := zona.Hoy()
 	inicio, fin := zona.AUtc(primero), zona.AUtc(ultimo.AddDate(0, 0, 1))
 
@@ -82,7 +83,7 @@ func TableroDeCobranza(ctx context.Context, desde, hasta *time.Time) (TableroCob
 			where d.NotaVentaId = n.Id and not d.Anulado), 0.0) as Total,
 		coalesce((select sum(p.Monto) from PagoVenta p where p.NotaVentaId = n.Id and not p.Anulado), 0.0) as Pagado
 		from NotasVenta n
-		left join Clientes cl on cl.Id = n.ClienteId
+		join Clientes cl on cl.Id = n.ClienteId
 		left join Rutas r on r.Id = cl.RutaId
 		where n.Estado = 'CONFIRMADA' and n.FormaPago = 'CREDITO') x where x.Total > x.Pagado`)
 	if err != nil {
@@ -112,28 +113,28 @@ func TableroDeCobranza(ctx context.Context, desde, hasta *time.Time) (TableroCob
 	sort.SliceStable(deudores, func(a, b int) bool { return deudores[a].Saldo.Cmp(deudores[b].Saldo.Decimal) > 0 })
 
 	// Lo cobrado en el período, por día y por método.
-	cobros, err := db.Select[tableroMovimiento](ctx, `select p.Fecha, p.Monto, coalesce(mp.Nombre, 'Otro') as Metodo,
+	cobros, err := db.Select[tableroMovimiento](ctx, `select p.Fecha, p.Monto, mp.Nombre as Metodo,
 		u.Nombre as Usuario, n.FormaPago = 'CREDITO' as Credito
 		from PagoVenta p
 		join NotasVenta n on n.Id = p.NotaVentaId
-		left join MetodosPago mp on mp.Id = p.MetodoPagoId
+		join MetodosPago mp on mp.Id = p.MetodoPagoId
 		left join Usuarios u on u.Id = p.UsuarioId
 		where not p.Anulado and n.Estado = 'CONFIRMADA' and p.Fecha >= ? and p.Fecha < ?`, inicio, fin)
 	if err != nil {
 		return TableroCobranza{}, err
 	}
 	dias := tableroDias(primero, ultimo) + 1
-	metodos, serie := tableroPorMetodo(cobros, primero, dias)
+	metodos, serie := tableroPorMetodo(cobros, periodo)
 
 	// Cómo se movió la deuda: se parte de lo que se debía al empezar el período (todo lo fiado antes, menos lo
 	// cobrado de eso antes) y cada día se le suma lo fiado y se le resta lo cobrado de lo fiado.
-	fiadoAntes, err := tableroSumaNula(ctx, `select sum(d.Cantidad * d.PrecioUnitario) from NotasVenta n
+	fiadoAntes, err := tableroSuma(ctx, `select coalesce(sum(d.Cantidad * d.PrecioUnitario), 0.0) from NotasVenta n
 		join NotaVentaDetalle d on d.NotaVentaId = n.Id
 		where n.Estado = 'CONFIRMADA' and n.FormaPago = 'CREDITO' and n.Fecha < ? and not d.Anulado`, inicio)
 	if err != nil {
 		return TableroCobranza{}, err
 	}
-	cobradoAntes, err := tableroSumaNula(ctx, `select sum(p.Monto) from PagoVenta p
+	cobradoAntes, err := tableroSuma(ctx, `select coalesce(sum(p.Monto), 0.0) from PagoVenta p
 		join NotasVenta n on n.Id = p.NotaVentaId
 		where not p.Anulado and n.Estado = 'CONFIRMADA' and n.FormaPago = 'CREDITO' and p.Fecha < ?`, inicio)
 	if err != nil {
@@ -182,13 +183,13 @@ func TableroDeCobranza(ctx context.Context, desde, hasta *time.Time) (TableroCob
 			cobrado = tableroCero()
 		}
 		corrido = corrido.Mas(fiado.Menos(cobrado))
-		evolucion[i] = TableroDeudaDia{Fecha: tableroFechaJSON(dia), Fiado: tableroR2(fiado), Cobrado: tableroR2(cobrado),
+		evolucion[i] = TableroDeudaDia{Fecha: periodo.Fecha(dia), Fiado: tableroR2(fiado), Cobrado: tableroR2(cobrado),
 			Saldo: tableroR2(corrido)}
 	}
 
 	r := TableroCobranza{
-		Desde:           tableroFechaJSON(primero),
-		Hasta:           tableroFechaJSON(ultimo),
+		Desde:           periodo.Desde(),
+		Hasta:           periodo.Hasta(),
 		TotalPorCobrar:  tableroR2(tableroSumar(abiertas, saldo)),
 		Cuentas:         len(abiertas),
 		Clientes:        len(clientes),
@@ -230,7 +231,7 @@ func tableroItemsPor(movimientos []tableroMovimiento, clave func(tableroMovimien
 }
 
 // tableroPorMetodo son los métodos usados (de más a menos monto) y, por cada día del rango, lo de cada uno.
-func tableroPorMetodo(movimientos []tableroMovimiento, primero time.Time, dias int) ([]string, []TableroCobroDia) {
+func tableroPorMetodo(movimientos []tableroMovimiento, periodo TableroPeriodo) ([]string, []TableroCobroDia) {
 	type total struct {
 		metodo string
 		suma   net.Decimal
@@ -258,9 +259,9 @@ func tableroPorMetodo(movimientos []tableroMovimiento, primero time.Time, dias i
 		}
 		porDia[k] = v.Mas(m.Monto)
 	}
-	serie := make([]TableroCobroDia, dias)
+	serie := make([]TableroCobroDia, periodo.Dias())
 	for i := range serie {
-		dia := primero.AddDate(0, 0, i)
+		dia := periodo.Primero.AddDate(0, 0, i)
 		valores := make([]net.Decimal, len(metodos))
 		for j, m := range metodos {
 			v, ok := porDia[clave{dia, m}]
@@ -269,16 +270,13 @@ func tableroPorMetodo(movimientos []tableroMovimiento, primero time.Time, dias i
 			}
 			valores[j] = tableroR2(v)
 		}
-		serie[i] = TableroCobroDia{Fecha: tableroFechaJSON(dia), Valores: valores}
+		serie[i] = TableroCobroDia{Fecha: periodo.Fecha(dia), Valores: valores}
 	}
 	return metodos, serie
 }
 
-// tableroSumaNula es SumAsync(...) ?? 0m: sin filas, un 0 sin decimales.
-func tableroSumaNula(ctx context.Context, sql string, args ...any) (net.Decimal, error) {
-	suma, err := db.SelectOne[*net.Decimal](ctx, sql, args...)
-	if err != nil || suma == nil {
-		return tableroCero(), err
-	}
-	return *suma, nil
+// tableroSuma lee un solo total. EF traduce SumAsync a coalesce(sum(...), 0.0): sin filas, el cero sale con
+// la escala de la columna, y así hay que escribir la consulta.
+func tableroSuma(ctx context.Context, sql string, args ...any) (net.Decimal, error) {
+	return db.SelectOne[net.Decimal](ctx, sql, args...)
 }

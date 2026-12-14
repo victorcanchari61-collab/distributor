@@ -55,7 +55,7 @@ func TableroDeInventario(ctx context.Context) (TableroInventario, error) {
 		ProductoID int64       `db:"ProductoId"`
 		Cantidad   net.Decimal `db:"Cantidad"`
 	}
-	vendidos, err := db.Select[vendido](ctx, `select d.ProductoId, sum(d.Cantidad) as Cantidad
+	vendidos, err := db.Select[vendido](ctx, `select d.ProductoId, coalesce(sum(d.Cantidad), 0.0) as Cantidad
 		from NotaVentaDetalle d join NotasVenta n on n.Id = d.NotaVentaId
 		where not d.Anulado and n.Estado <> 'ANULADA' and n.Fecha >= ?
 		group by d.ProductoId`, zona.AUtc(hoy.AddDate(0, 0, -29)))
@@ -100,7 +100,7 @@ func TableroDeInventario(ctx context.Context) (TableroInventario, error) {
 			coalesce(um.Codigo, '') as Unidad
 			from Productos p
 			left join Categorias cat on cat.Id = p.CategoriaId
-			left join UnidadesMedida um on um.Id = p.UnidadBaseId
+			join UnidadesMedida um on um.Id = p.UnidadBaseId
 			where p.Id in (?) and p.ControlaStock
 			order by p.Id`, db.In(ids))
 		if err != nil {

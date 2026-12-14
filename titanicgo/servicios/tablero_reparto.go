@@ -26,16 +26,17 @@ type TableroReparto struct {
 	Serie              []TableroDiaPedidos `json:"serie"`
 	PorEstado          []TableroItem       `json:"porEstado"`
 	Embudo             []TableroItem       `json:"embudo"`
-	NovedadesPorMotivo []TableroItem       `json:"novedadesPorMotivo"`
+	NovedadesPorMotivo *[]TableroItem      `json:"novedadesPorMotivo"`
 	ImporteNovedades   net.Decimal         `json:"importeNovedades"`
 	EntregaCompleta    *net.Decimal        `json:"entregaCompleta"`
 }
 
 func TableroDeReparto(ctx context.Context, desde, hasta *time.Time) (TableroReparto, error) {
-	primero, ultimo, err := TableroRango(desde, hasta)
+	periodo, err := TableroRango(desde, hasta)
 	if err != nil {
 		return TableroReparto{}, err
 	}
+	primero, ultimo := periodo.Primero, periodo.Ultimo
 	alcance, err := tableroAlcanceDe(ctx, "fact.pedidos")
 	if err != nil {
 		return TableroReparto{}, err
@@ -68,7 +69,7 @@ func TableroDeReparto(ctx context.Context, desde, hasta *time.Time) (TableroRepa
 	serie := make([]TableroDiaPedidos, dias)
 	for i := range serie {
 		dia := primero.AddDate(0, 0, i)
-		s := TableroDiaPedidos{Fecha: tableroFechaJSON(dia)}
+		s := TableroDiaPedidos{Fecha: periodo.Fecha(dia)}
 		for _, p := range pedidos {
 			if !TableroDiaDe(p.Fecha).Equal(dia) {
 				continue
@@ -110,8 +111,8 @@ func TableroDeReparto(ctx context.Context, desde, hasta *time.Time) (TableroRepa
 	}
 
 	r := TableroReparto{
-		Desde:      tableroFechaJSON(primero),
-		Hasta:      tableroFechaJSON(ultimo),
+		Desde:      periodo.Desde(),
+		Hasta:      periodo.Hasta(),
 		SoloPropio: alcance.restringe(),
 		Serie:      serie,
 		PorEstado: []TableroItem{cuenta("Pendientes", pendientes), cuenta("Convertidos a venta", confirmados),
@@ -141,7 +142,9 @@ func TableroDeReparto(ctx context.Context, desde, hasta *time.Time) (TableroRepa
 	if err != nil {
 		return TableroReparto{}, err
 	}
-	r.NovedadesPorMotivo = tableroItemsPor(novedades, func(n tableroMovimiento) string { return n.Metodo })
+	// Sin el permiso queda en null (no en una lista vacía): así el panel sabe que no puede verlas.
+	porMotivo := tableroItemsPor(novedades, func(n tableroMovimiento) string { return n.Metodo })
+	r.NovedadesPorMotivo = &porMotivo
 	r.ImporteNovedades = tableroR2(tableroSumar(novedades, tableroMonto))
 	return r, nil
 }

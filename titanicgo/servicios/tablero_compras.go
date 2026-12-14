@@ -61,10 +61,11 @@ type TableroCompras struct {
 // TableroDeCompras es el otro lado de Cobranza: lo que se le debe a los proveedores, lo que se compra y a
 // quién, y cómo cambia lo que cuesta cada producto.
 func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroCompras, error) {
-	primero, ultimo, err := TableroRango(desde, hasta)
+	periodo, err := TableroRango(desde, hasta)
 	if err != nil {
 		return TableroCompras{}, err
 	}
+	primero, ultimo := periodo.Primero, periodo.Ultimo
 	hoy := zona.Hoy()
 	dias := tableroDias(primero, ultimo) + 1
 	inicio, fin := zona.AUtc(primero), zona.AUtc(ultimo.AddDate(0, 0, 1))
@@ -86,7 +87,7 @@ func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroComp
 		coalesce((select sum(d.Cantidad * d.CostoUnitario) from CompraDetalle d where d.CompraId = c.Id), 0.0) as Total,
 		coalesce((select sum(p.Monto) from CompraPago p where p.CompraId = c.Id and not p.Anulado), 0.0) as Pagado
 		from Compras c
-		left join Proveedores pr on pr.Id = c.ProveedorId
+		join Proveedores pr on pr.Id = c.ProveedorId
 		where c.Estado <> 'ANULADA' and c.FormaPago = 'CREDITO') x where round(x.Total, 2) > x.Pagado`)
 	if err != nil {
 		return TableroCompras{}, err
@@ -114,7 +115,7 @@ func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroComp
 	sort.SliceStable(acreedores, func(a, b int) bool { return acreedores[a].Saldo.Cmp(acreedores[b].Saldo.Decimal) > 0 })
 
 	// Lo que se compró y todavía no llega, lo pida quien lo pida: es una foto de hoy.
-	porRecibir, err := tableroSumaNula(ctx, `select sum((d.Cantidad - d.CantidadRecibida) * d.CostoUnitario)
+	porRecibir, err := tableroSuma(ctx, `select coalesce(sum((d.Cantidad - d.CantidadRecibida) * d.CostoUnitario), 0.0)
 		from Compras c join CompraDetalle d on d.CompraId = c.Id
 		where c.Estado in ('PENDIENTE', 'RECIBIDA_PARCIAL') and d.Cantidad > d.CantidadRecibida`)
 	if err != nil {
@@ -132,7 +133,7 @@ func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroComp
 	compras, err := db.Select[compra](ctx, `select c.Fecha, c.FormaPago, c.ProveedorId, pr.Nombre as Proveedor,
 		coalesce((select sum(d.Cantidad * d.CostoUnitario) from CompraDetalle d where d.CompraId = c.Id), 0.0) as Total
 		from Compras c
-		left join Proveedores pr on pr.Id = c.ProveedorId
+		join Proveedores pr on pr.Id = c.ProveedorId
 		where c.Estado <> 'ANULADA' and c.Fecha >= ? and c.Fecha < ?`, inicioAnterior, fin)
 	if err != nil {
 		return TableroCompras{}, err
@@ -158,7 +159,7 @@ func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroComp
 	for i := range serie {
 		dia := primero.AddDate(0, 0, i)
 		del := porDia[dia]
-		serie[i] = TableroCompraDia{Fecha: tableroFechaJSON(dia), Contado: tableroR2(tableroSumarSi(del, total, alContado)),
+		serie[i] = TableroCompraDia{Fecha: periodo.Fecha(dia), Contado: tableroR2(tableroSumarSi(del, total, alContado)),
 			Credito: tableroR2(tableroSumarSi(del, total, aCredito))}
 	}
 
@@ -199,7 +200,7 @@ func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroComp
 	if err != nil {
 		return TableroCompras{}, err
 	}
-	metodos, seriePagos := tableroPorMetodo(pagos, primero, dias)
+	metodos, seriePagos := tableroPorMetodo(pagos, periodo)
 
 	costos, err := tableroCostos(ctx, inicio, fin)
 	if err != nil {
@@ -207,8 +208,8 @@ func TableroDeCompras(ctx context.Context, desde, hasta *time.Time) (TableroComp
 	}
 
 	return TableroCompras{
-		Desde:            tableroFechaJSON(primero),
-		Hasta:            tableroFechaJSON(ultimo),
+		Desde:            periodo.Desde(),
+		Hasta:            periodo.Hasta(),
 		TotalPorPagar:    tableroR2(tableroSumar(abiertas, saldo)),
 		Cuentas:          len(abiertas),
 		Proveedores:      len(proveedores),
@@ -265,7 +266,7 @@ func tableroCostos(ctx context.Context, inicio, fin time.Time) ([]TableroCostoPr
 		from Compras c
 		join CompraDetalle d on d.CompraId = c.Id
 		join Productos p on p.Id = d.ProductoId
-		left join UnidadesMedida um on um.Id = p.UnidadBaseId
+		join UnidadesMedida um on um.Id = p.UnidadBaseId
 		where c.Estado <> 'ANULADA' and c.Fecha < ? and d.CostoUnitario > 0.0 and d.ProductoId in (?)`,
 		fin, db.In(comprados))
 	if err != nil {

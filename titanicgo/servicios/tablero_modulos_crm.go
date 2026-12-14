@@ -24,23 +24,23 @@ type TableroDiaGestiones struct {
 }
 
 type TableroCrm struct {
-	Desde                net.Fecha             `json:"desde"`
-	Hasta                net.Fecha             `json:"hasta"`
-	SoloPropio           bool                  `json:"soloPropio"`
-	Gestiones            int                   `json:"gestiones"`
-	ClientesGestionados  int                   `json:"clientesGestionados"`
-	Serie                []TableroDiaGestiones `json:"serie"`
-	PorResultado         []TableroModItem      `json:"porResultado"`
-	PorTipo              []TableroModItem      `json:"porTipo"`
-	SeguimientosVencidos int                   `json:"seguimientosVencidos"`
-	SeguimientosHoy      int                   `json:"seguimientosHoy"`
-	EstadosCaida         []TableroModItem      `json:"estadosCaida"`
-	ClientesEnCaida      *int                  `json:"clientesEnCaida"`
-	MontoEnRiesgo        *net.Decimal          `json:"montoEnRiesgo"`
-	VendedoresCaida      []TableroModItem      `json:"vendedoresCaida"`
-	PorCategoria         []TableroModItemColor `json:"porCategoria"`
-	Subieron             *int                  `json:"subieron"`
-	Bajaron              *int                  `json:"bajaron"`
+	Desde                net.Fecha              `json:"desde"`
+	Hasta                net.Fecha              `json:"hasta"`
+	SoloPropio           bool                   `json:"soloPropio"`
+	Gestiones            int                    `json:"gestiones"`
+	ClientesGestionados  int                    `json:"clientesGestionados"`
+	Serie                []TableroDiaGestiones  `json:"serie"`
+	PorResultado         []TableroModItem       `json:"porResultado"`
+	PorTipo              []TableroModItem       `json:"porTipo"`
+	SeguimientosVencidos int                    `json:"seguimientosVencidos"`
+	SeguimientosHoy      int                    `json:"seguimientosHoy"`
+	EstadosCaida         *[]TableroModItem      `json:"estadosCaida"`
+	ClientesEnCaida      *int                   `json:"clientesEnCaida"`
+	MontoEnRiesgo        *net.Decimal           `json:"montoEnRiesgo"`
+	VendedoresCaida      *[]TableroModItem      `json:"vendedoresCaida"`
+	PorCategoria         *[]TableroModItemColor `json:"porCategoria"`
+	Subieron             *int                   `json:"subieron"`
+	Bajaron              *int                   `json:"bajaron"`
 }
 
 func TableroDeCrm(ctx context.Context, desde, hasta *time.Time) (TableroCrm, error) {
@@ -160,7 +160,7 @@ func TableroDeCrm(ctx context.Context, desde, hasta *time.Time) (TableroCrm, err
 			}
 		}
 		monto = tmR2(monto)
-		respuesta.EstadosCaida, respuesta.ClientesEnCaida, respuesta.MontoEnRiesgo = estados, &enCaida, &monto
+		respuesta.EstadosCaida, respuesta.ClientesEnCaida, respuesta.MontoEnRiesgo = tmLista(estados), &enCaida, &monto
 	}
 
 	if ve, err := tmPuedeVer(ctx, "crm.vendedores"); err != nil {
@@ -187,7 +187,7 @@ func TableroDeCrm(ctx context.Context, desde, hasta *time.Time) (TableroCrm, err
 		for i, v := range conCartera {
 			items[i] = TableroModItem{Nombre: v.Vendedor, Valor: net.DeEntero(int64(v.ClientesEnCaida)), Cantidad: v.Clientes}
 		}
-		respuesta.VendedoresCaida = items
+		respuesta.VendedoresCaida = tmLista(items)
 	}
 
 	if ve, err := tmPuedeVer(ctx, "crm.categorizacion"); err != nil {
@@ -215,7 +215,7 @@ func TableroDeCrm(ctx context.Context, desde, hasta *time.Time) (TableroCrm, err
 				bajaron++
 			}
 		}
-		respuesta.PorCategoria, respuesta.Subieron, respuesta.Bajaron = items, &subieron, &bajaron
+		respuesta.PorCategoria, respuesta.Subieron, respuesta.Bajaron = tmLista(items), &subieron, &bajaron
 	}
 	return respuesta, nil
 }
@@ -236,24 +236,24 @@ type TableroFilaAsistencia struct {
 }
 
 type TableroRrhh struct {
-	Desde                net.Fecha               `json:"desde"`
-	Hasta                net.Fecha               `json:"hasta"`
-	EmpleadosActivos     int                     `json:"empleadosActivos"`
-	Ingresos             int                     `json:"ingresos"`
-	Ceses                int                     `json:"ceses"`
-	Serie                []TableroDiaAsistencia  `json:"serie"`
-	PorEstado            []TableroModItem        `json:"porEstado"`
-	MatrizFechas         []net.Fecha             `json:"matrizFechas"`
-	Matriz               []TableroFilaAsistencia `json:"matriz"`
-	Asistencia           *net.Decimal            `json:"asistencia"`
-	Puntualidad          *net.Decimal            `json:"puntualidad"`
-	Incidencias          []TableroModItem        `json:"incidencias"`
-	PorArea              []TableroModItem        `json:"porArea"`
-	PlanillaPorSemana    []TableroModItem        `json:"planillaPorSemana"`
-	PlanillaPagada       *net.Decimal            `json:"planillaPagada"`
-	PlanillaCascada      []TableroModItem        `json:"planillaCascada"`
-	AdelantosPendientes  *net.Decimal            `json:"adelantosPendientes"`
-	EmpleadosConAdelanto *int                    `json:"empleadosConAdelanto"`
+	Desde                net.Fecha                `json:"desde"`
+	Hasta                net.Fecha                `json:"hasta"`
+	EmpleadosActivos     int                      `json:"empleadosActivos"`
+	Ingresos             int                      `json:"ingresos"`
+	Ceses                int                      `json:"ceses"`
+	Serie                *[]TableroDiaAsistencia  `json:"serie"`
+	PorEstado            *[]TableroModItem        `json:"porEstado"`
+	MatrizFechas         *[]net.Fecha             `json:"matrizFechas"`
+	Matriz               *[]TableroFilaAsistencia `json:"matriz"`
+	Asistencia           *net.Decimal             `json:"asistencia"`
+	Puntualidad          *net.Decimal             `json:"puntualidad"`
+	Incidencias          *[]TableroModItem        `json:"incidencias"`
+	PorArea              []TableroModItem         `json:"porArea"`
+	PlanillaPorSemana    *[]TableroModItem        `json:"planillaPorSemana"`
+	PlanillaPagada       *net.Decimal             `json:"planillaPagada"`
+	PlanillaCascada      *[]TableroModItem        `json:"planillaCascada"`
+	AdelantosPendientes  *net.Decimal             `json:"adelantosPendientes"`
+	EmpleadosConAdelanto *int                     `json:"empleadosConAdelanto"`
 }
 
 const (
@@ -355,20 +355,21 @@ func tmAsistencia(ctx context.Context, respuesta *TableroRrhh, primero, ultimo t
 	}
 
 	dias := caidaDiasEntre(primero, ultimo) + 1
-	respuesta.Serie = make([]TableroDiaAsistencia, dias)
+	serie := make([]TableroDiaAsistencia, dias)
 	for i := range dias {
 		d := primero.AddDate(0, 0, i)
 		del := productosDonde(marcas, func(m marca) bool { return diaDe(m).Equal(d) })
-		respuesta.Serie[i] = TableroDiaAsistencia{Fecha: tmFecha(d), Presentes: cuenta(del, asistenciaPresente),
+		serie[i] = TableroDiaAsistencia{Fecha: tmFecha(d), Presentes: cuenta(del, asistenciaPresente),
 			Tardanzas: cuenta(del, asistenciaTardanza), Faltas: cuenta(del, asistenciaFalta), Permisos: cuenta(del, asistenciaPermiso)}
 	}
 	presentes, tardanzas := cuenta(marcas, asistenciaPresente), cuenta(marcas, asistenciaTardanza)
-	respuesta.PorEstado = []TableroModItem{
+	respuesta.Serie = tmLista(serie)
+	respuesta.PorEstado = tmLista([]TableroModItem{
 		{Nombre: "Presente", Valor: net.DeEntero(int64(presentes))},
 		{Nombre: "Tardanza", Valor: net.DeEntero(int64(tardanzas))},
 		{Nombre: "Falta", Valor: net.DeEntero(int64(cuenta(marcas, asistenciaFalta)))},
 		{Nombre: "Permiso", Valor: net.DeEntero(int64(cuenta(marcas, asistenciaPermiso)))},
-	}
+	})
 	respuesta.Asistencia = tmPct(presentes+tardanzas, len(marcas))
 	respuesta.Puntualidad = tmPct(presentes, presentes+tardanzas)
 
@@ -402,7 +403,7 @@ func tmAsistencia(ctx context.Context, respuesta *TableroRrhh, primero, ultimo t
 	if len(incidencias) > tmTopBarras {
 		incidencias = incidencias[:tmTopBarras]
 	}
-	respuesta.Incidencias = incidencias
+	respuesta.Incidencias = tmLista(incidencias)
 
 	// La matriz: los últimos 31 días del período (más no se lee) y una fila por empleado activo, con su marca.
 	inicioMatriz := primero
@@ -446,14 +447,14 @@ func tmAsistencia(ctx context.Context, respuesta *TableroRrhh, primero, ultimo t
 	for i, e := range activos {
 		fila := TableroFilaAsistencia{Empleado: strings.TrimSpace(e.Nombre), Marcas: make([]*string, len(fechas))}
 		for j, f := range fechas {
-			if est, ok := marcaDe[claveMarca{e.ID, f.Time}]; ok {
+			if est, ok := marcaDe[claveMarca{e.ID, f.Time.UTC()}]; ok {
 				c := codigo(est)
 				fila.Marcas[j] = &c
 			}
 		}
 		matriz[i] = fila
 	}
-	respuesta.MatrizFechas, respuesta.Matriz = fechas, matriz
+	respuesta.MatrizFechas, respuesta.Matriz = tmLista(fechas), tmLista(matriz)
 	return nil
 }
 
@@ -488,7 +489,7 @@ func tmPlanilla(ctx context.Context, respuesta *TableroRrhh, primero, finExclusi
 		ids[i] = s.ID
 	}
 	pagado := tmR2(caidaSumar(pagadas, func(s semana) net.Decimal { return s.TotalNeto }))
-	respuesta.PlanillaPorSemana, respuesta.PlanillaPagada = porSemana, &pagado
+	respuesta.PlanillaPorSemana, respuesta.PlanillaPagada = tmLista(porSemana), &pagado
 
 	// La cascada sale de las líneas de esas mismas planillas. "Inasistencias y otros" se saca por diferencia con el
 	// costo laboral, que no baja de cero por persona: así los pasos siempre llegan al neto.
@@ -515,7 +516,7 @@ func tmPlanilla(ctx context.Context, respuesta *TableroRrhh, primero, finExclusi
 	sueldos := caidaSumar(lineas, func(l linea) net.Decimal { return l.SueldoSemanal })
 	extras := caidaSumar(lineas, func(l linea) net.Decimal { return l.ExtraFeriados.Mas(l.Bonos) })
 	costoTotal := caidaSumar(lineas, costo)
-	respuesta.PlanillaCascada = []TableroModItem{
+	respuesta.PlanillaCascada = tmLista([]TableroModItem{
 		{Nombre: "Sueldos", Valor: tmR2(sueldos)},
 		{Nombre: "Feriados y bonos", Valor: tmR2(extras)},
 		{Nombre: "Inasistencias y otros", Valor: tmR2(sueldos.Mas(extras).Menos(costoTotal))},
@@ -524,7 +525,7 @@ func tmPlanilla(ctx context.Context, respuesta *TableroRrhh, primero, finExclusi
 		{Nombre: "Neto", Valor: tmR2(caidaSumar(lineas, func(l linea) net.Decimal {
 			return costo(l).Menos(l.DescuentoFaltantes).Menos(l.DescuentoAdelantos)
 		}))},
-	}
+	})
 	return nil
 }
 
@@ -536,22 +537,22 @@ type TableroDiaCambios struct {
 }
 
 type TableroConfig struct {
-	Desde                 net.Fecha           `json:"desde"`
-	Hasta                 net.Fecha           `json:"hasta"`
-	UsuariosActivos       int                 `json:"usuariosActivos"`
-	UsuariosInactivos     int                 `json:"usuariosInactivos"`
-	Roles                 int                 `json:"roles"`
-	UsuariosPorRol        []TableroModItem    `json:"usuariosPorRol"`
-	SolicitudesPendientes *int                `json:"solicitudesPendientes"`
-	SolicitudesAprobadas  *int                `json:"solicitudesAprobadas"`
-	SolicitudesRechazadas *int                `json:"solicitudesRechazadas"`
-	PermisosSueltos       *int                `json:"permisosSueltos"`
-	Cambios               *int                `json:"cambios"`
-	Eliminaciones         *int                `json:"eliminaciones"`
-	CambiosPorDia         []TableroDiaCambios `json:"cambiosPorDia"`
-	PorAccion             []TableroModItem    `json:"porAccion"`
-	PorEntidad            []TableroModItem    `json:"porEntidad"`
-	PorUsuario            []TableroModItem    `json:"porUsuario"`
+	Desde                 net.Fecha            `json:"desde"`
+	Hasta                 net.Fecha            `json:"hasta"`
+	UsuariosActivos       int                  `json:"usuariosActivos"`
+	UsuariosInactivos     int                  `json:"usuariosInactivos"`
+	Roles                 int                  `json:"roles"`
+	UsuariosPorRol        []TableroModItem     `json:"usuariosPorRol"`
+	SolicitudesPendientes *int                 `json:"solicitudesPendientes"`
+	SolicitudesAprobadas  *int                 `json:"solicitudesAprobadas"`
+	SolicitudesRechazadas *int                 `json:"solicitudesRechazadas"`
+	PermisosSueltos       *int                 `json:"permisosSueltos"`
+	Cambios               *int                 `json:"cambios"`
+	Eliminaciones         *int                 `json:"eliminaciones"`
+	CambiosPorDia         *[]TableroDiaCambios `json:"cambiosPorDia"`
+	PorAccion             *[]TableroModItem    `json:"porAccion"`
+	PorEntidad            *[]TableroModItem    `json:"porEntidad"`
+	PorUsuario            *[]TableroModItem    `json:"porUsuario"`
 }
 
 func TableroDeConfig(ctx context.Context, desde, hasta *time.Time) (TableroConfig, error) {
@@ -660,7 +661,7 @@ func tmAuditoria(ctx context.Context, respuesta *TableroConfig, primero, ultimo,
 	serie := make([]TableroDiaCambios, dias)
 	for i := range dias {
 		d := primero.AddDate(0, 0, i)
-		serie[i] = TableroDiaCambios{Fecha: tmFecha(d), Cambios: porDia[d]}
+		serie[i] = TableroDiaCambios{Fecha: tmFecha(d), Cambios: porDia[d.UTC()]}
 	}
 	entidades := make([]TableroModItem, len(porEntidad))
 	for i, e := range porEntidad {
@@ -674,13 +675,13 @@ func tmAuditoria(ctx context.Context, respuesta *TableroConfig, primero, ultimo,
 	for i, u := range porUsuario {
 		usuarios[i] = tmItem(u.Clave, u.Total)
 	}
-	respuesta.Cambios, respuesta.Eliminaciones, respuesta.CambiosPorDia = &cambios, &eliminaciones, serie
-	respuesta.PorAccion = []TableroModItem{
+	respuesta.Cambios, respuesta.Eliminaciones, respuesta.CambiosPorDia = &cambios, &eliminaciones, tmLista(serie)
+	respuesta.PorAccion = tmLista([]TableroModItem{
 		{Nombre: "Creados", Valor: net.DeEntero(int64(total("CREADO")))},
 		{Nombre: "Modificados", Valor: net.DeEntero(int64(total("ACTUALIZADO")))},
 		{Nombre: "Eliminados", Valor: net.DeEntero(int64(eliminaciones))},
-	}
-	respuesta.PorEntidad = tmConOtros(entidades)
-	respuesta.PorUsuario = usuarios
+	})
+	respuesta.PorEntidad = tmLista(tmConOtros(entidades))
+	respuesta.PorUsuario = tmLista(usuarios)
 	return nil
 }

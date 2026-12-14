@@ -33,6 +33,13 @@ func ValorInvalido(campo, valor string) *web.Response {
 		Errors: map[string][]string{campo: {"The value '" + valor + "' is not valid."}}})
 }
 
+// ValorVacio es el 400 del model binding cuando un parámetro que no admite nulo (un int) viene vacío.
+func ValorVacio(campo string) *web.Response {
+	return responder(detalle{Type: "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+		Title: "One or more validation errors occurred.", Status: http.StatusBadRequest,
+		Errors: map[string][]string{campo: {"The value '' is invalid."}}})
+}
+
 // Entero lee ?campo como entero opcional; ok=false si vino pero no es un número.
 func Entero(r *web.Request, campo string) (valor *int64, ok bool) {
 	texto := r.URL.Query().Get(campo)

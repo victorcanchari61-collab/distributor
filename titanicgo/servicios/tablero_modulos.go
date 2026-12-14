@@ -52,6 +52,9 @@ type TableroModItemColor struct {
 	Color  *string     `json:"color"`
 }
 
+// tmLista es una lista que solo va si quien pide puede verla: sin permiso, .NET la mandaba nula.
+func tmLista[T any](items []T) *[]T { return &items }
+
 func tmItem(nombre string, n int) TableroModItem {
 	return TableroModItem{Nombre: nombre, Valor: net.DeEntero(int64(n)), Cantidad: n}
 }
@@ -60,11 +63,11 @@ func tmItem(nombre string, n int) TableroModItem {
 func tmRango(desde, hasta *time.Time) (time.Time, time.Time, error) {
 	ultimo := zona.Hoy()
 	if hasta != nil {
-		ultimo = caidaSoloDia(*hasta)
+		ultimo = tmTruncar(*hasta)
 	}
 	primero := ultimo.AddDate(0, 0, -29)
 	if desde != nil {
-		primero = caidaSoloDia(*desde)
+		primero = tmTruncar(*desde)
 	}
 	if primero.After(ultimo) {
 		return primero, ultimo, errores.Invalido("El \"desde\" no puede ser después del \"hasta\".")
@@ -73,6 +76,11 @@ func tmRango(desde, hasta *time.Time) (time.Time, time.Time, error) {
 		return primero, ultimo, errores.Invalido("Elige un rango de hasta %d días.", tmMaximoDias)
 	}
 	return primero, ultimo, nil
+}
+
+// tmTruncar es DateTime.Date: conserva la zona, que dice si .NET escribía la fecha con "Z".
+func tmTruncar(t time.Time) time.Time {
+	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, t.Location())
 }
 
 func tmUsuario(ctx context.Context) (int64, error) {
@@ -98,7 +106,17 @@ func tmPct(parte, total int) *net.Decimal {
 	if total <= 0 {
 		return nil
 	}
-	p := InventarioDividir(net.DeEntero(int64(parte)), net.DeEntero(int64(total))).Por(caidaCien).Redondear(1)
+	// Si la división es exacta y entera, .NET deja el número sin decimales ("100"); si no, Round lo deja en uno.
+	if parte%total == 0 {
+		p := net.DeEntero(int64(parte / total * 100))
+		return &p
+	}
+	num := int64(parte) * 1000
+	q, resto := num/int64(total), num%int64(total)
+	if 2*resto > int64(total) || (2*resto == int64(total) && q%2 != 0) {
+		q++
+	}
+	p := net.D(fmt.Sprintf("%d.%d", q/10, q%10))
 	return &p
 }
 
@@ -148,24 +166,24 @@ func tmFecha(t time.Time) net.Fecha { return net.Fecha{Time: t} }
 // ------------------------------------------------------------------ Maestros
 
 type TableroMaestros struct {
-	Desde                 net.Fecha        `json:"desde"`
-	Hasta                 net.Fecha        `json:"hasta"`
-	SoloPropio            bool             `json:"soloPropio"`
-	ClientesActivos       int              `json:"clientesActivos"`
-	ClientesInactivos     int              `json:"clientesInactivos"`
-	ClientesNuevos        int              `json:"clientesNuevos"`
-	ClientesSinRuta       int              `json:"clientesSinRuta"`
-	NuevosPorMes          []TableroModItem `json:"nuevosPorMes"`
-	ClientesPorRuta       []TableroModItem `json:"clientesPorRuta"`
-	ClientesPorDia        []TableroModItem `json:"clientesPorDia"`
-	Completitud           []TableroModItem `json:"completitud"`
-	ProductosActivos      *int             `json:"productosActivos"`
-	Presentaciones        *int             `json:"presentaciones"`
-	ProductosSinPrecio    *int             `json:"productosSinPrecio"`
-	ProductosSinFoto      *int             `json:"productosSinFoto"`
-	ProductosPorCategoria []TableroModItem `json:"productosPorCategoria"`
-	ProductosPorMarca     []TableroModItem `json:"productosPorMarca"`
-	ProveedoresActivos    *int             `json:"proveedoresActivos"`
+	Desde                 net.Fecha         `json:"desde"`
+	Hasta                 net.Fecha         `json:"hasta"`
+	SoloPropio            bool              `json:"soloPropio"`
+	ClientesActivos       int               `json:"clientesActivos"`
+	ClientesInactivos     int               `json:"clientesInactivos"`
+	ClientesNuevos        int               `json:"clientesNuevos"`
+	ClientesSinRuta       int               `json:"clientesSinRuta"`
+	NuevosPorMes          []TableroModItem  `json:"nuevosPorMes"`
+	ClientesPorRuta       []TableroModItem  `json:"clientesPorRuta"`
+	ClientesPorDia        []TableroModItem  `json:"clientesPorDia"`
+	Completitud           []TableroModItem  `json:"completitud"`
+	ProductosActivos      *int              `json:"productosActivos"`
+	Presentaciones        *int              `json:"presentaciones"`
+	ProductosSinPrecio    *int              `json:"productosSinPrecio"`
+	ProductosSinFoto      *int              `json:"productosSinFoto"`
+	ProductosPorCategoria *[]TableroModItem `json:"productosPorCategoria"`
+	ProductosPorMarca     *[]TableroModItem `json:"productosPorMarca"`
+	ProveedoresActivos    *int              `json:"proveedoresActivos"`
 }
 
 func TableroDeMaestros(ctx context.Context, desde, hasta *time.Time) (TableroMaestros, error) {
@@ -293,18 +311,18 @@ func TableroDeMaestros(ctx context.Context, desde, hasta *time.Time) (TableroMae
 		}
 		respuesta.ProductosActivos, respuesta.Presentaciones = &activosP, &presentaciones
 		respuesta.ProductosSinPrecio, respuesta.ProductosSinFoto = &sinPrecio, &sinFoto
-		respuesta.ProductosPorCategoria = tmConOtros(tmContar(productos, func(p producto) string {
+		respuesta.ProductosPorCategoria = tmLista(tmConOtros(tmContar(productos, func(p producto) string {
 			if p.Categoria == nil {
 				return tmSinCategoria
 			}
 			return *p.Categoria
-		}))
-		respuesta.ProductosPorMarca = tmConOtros(tmContar(productos, func(p producto) string {
+		})))
+		respuesta.ProductosPorMarca = tmLista(tmConOtros(tmContar(productos, func(p producto) string {
 			if p.Marca == nil {
 				return tmSinMarca
 			}
 			return *p.Marca
-		}))
+		})))
 	}
 
 	if ve, err := tmPuedeVer(ctx, "maestros.proveedores"); err != nil {
@@ -340,8 +358,8 @@ type TableroVisitas struct {
 	DevolucionesAprobadas *net.Decimal        `json:"devolucionesAprobadas"`
 	CantidadAprobadas     *int                `json:"cantidadAprobadas"`
 	PorAprobar            *int                `json:"porAprobar"`
-	DevolucionesPorMotivo []TableroModItem    `json:"devolucionesPorMotivo"`
-	DevolucionesDestino   []TableroModItem    `json:"devolucionesDestino"`
+	DevolucionesPorMotivo *[]TableroModItem   `json:"devolucionesPorMotivo"`
+	DevolucionesDestino   *[]TableroModItem   `json:"devolucionesDestino"`
 }
 
 type tmVisita struct {
@@ -436,7 +454,7 @@ func TableroDeVisitas(ctx context.Context, desde, hasta *time.Time) (TableroVisi
 			if c.DiaVisita != nombre {
 				continue
 			}
-			importe, atendida := pedidos[claveDia{c.ID, dia}]
+			importe, atendida := pedidos[claveDia{c.ID, dia.UTC()}]
 			if !atendida {
 				importe = caidaCero
 			}
@@ -531,11 +549,11 @@ func TableroDeVisitas(ctx context.Context, desde, hasta *time.Time) (TableroVisi
 			porMotivo = append(porMotivo, TableroModItem{Nombre: nombre, Valor: tmR2(caidaSumar(g, total)), Cantidad: len(g)})
 		}
 		respuesta.DevolucionesAprobadas, respuesta.CantidadAprobadas, respuesta.PorAprobar = &importe, &cantidad, &porAprobar
-		respuesta.DevolucionesPorMotivo = tmConOtros(porMotivo)
-		respuesta.DevolucionesDestino = []TableroModItem{
+		respuesta.DevolucionesPorMotivo = tmLista(tmConOtros(porMotivo))
+		respuesta.DevolucionesDestino = tmLista([]TableroModItem{
 			{Nombre: "Volvió al stock", Valor: tmR2(caidaSumar(aprobadas, func(d devolucion) net.Decimal { return d.Reingresa }))},
 			{Nombre: "Merma", Valor: tmR2(caidaSumar(aprobadas, func(d devolucion) net.Decimal { return d.Merma }))},
-		}
+		})
 	}
 	return respuesta, nil
 }

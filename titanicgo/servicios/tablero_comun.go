@@ -47,23 +47,59 @@ type TableroCobroDia struct {
 	Valores []net.Decimal `json:"valores"`
 }
 
+// TableroPeriodo son los días de un tablero, a medianoche UTC. Desde, Hasta y cada día de la serie viajan
+// como en .NET: una fecha que llegó con zona (?desde=…Z) se pasó a UTC y sale con "Z", y los días que se
+// cuentan a partir de ella también.
+type TableroPeriodo struct {
+	Primero, Ultimo time.Time
+	conZDesde       bool
+	conZHasta       bool
+}
+
+// TableroFechaConZona marca una fecha del query que vino con zona: ASP.NET la pasaba a UTC (DateTimeKind.Utc).
+func TableroFechaConZona(t time.Time) time.Time { return t.In(tableroZonaZ) }
+
+// tableroZonaZ es la zona con que net.Fecha escribe la "Z" final.
+var tableroZonaZ = net.Ahora().Location()
+
 // TableroRango son los días del tablero: sin fechas, los últimos 30; nunca al revés ni más de 366 días.
-func TableroRango(desde, hasta *time.Time) (primero, ultimo time.Time, err error) {
-	ultimo = zona.Hoy()
+func TableroRango(desde, hasta *time.Time) (TableroPeriodo, error) {
+	p := TableroPeriodo{Ultimo: zona.Hoy()}
 	if hasta != nil {
-		ultimo = tableroFecha(*hasta)
+		p.Ultimo, p.conZHasta = tableroFecha(*hasta), hasta.Location() == tableroZonaZ
 	}
-	primero = ultimo.AddDate(0, 0, -29)
+	p.Primero, p.conZDesde = p.Ultimo.AddDate(0, 0, -29), p.conZHasta
 	if desde != nil {
-		primero = tableroFecha(*desde)
+		p.Primero, p.conZDesde = tableroFecha(*desde), desde.Location() == tableroZonaZ
 	}
-	if primero.After(ultimo) {
-		return primero, ultimo, errores.Invalido("El \"desde\" no puede ser después del \"hasta\".")
+	if p.Primero.After(p.Ultimo) {
+		return p, errores.Invalido("El \"desde\" no puede ser después del \"hasta\".")
 	}
-	if tableroDias(primero, ultimo) >= tableroMaximoDias {
-		return primero, ultimo, errores.Invalido("Elige un rango de hasta %d días.", tableroMaximoDias)
+	if p.Dias() > tableroMaximoDias {
+		return p, errores.Invalido("Elige un rango de hasta %d días.", tableroMaximoDias)
 	}
-	return primero, ultimo, nil
+	return p, nil
+}
+
+// Dias es cuántos días tiene el período, contando los dos extremos.
+func (p TableroPeriodo) Dias() int { return tableroDias(p.Primero, p.Ultimo) + 1 }
+
+func (p TableroPeriodo) Desde() net.Fecha { return tableroMarcar(p.Primero, p.conZDesde) }
+func (p TableroPeriodo) Hasta() net.Fecha { return tableroMarcar(p.Ultimo, p.conZHasta) }
+
+// Fecha es un día de la serie: sale como el "desde", del que se cuenta.
+func (p TableroPeriodo) Fecha(dia time.Time) net.Fecha { return tableroMarcar(dia, p.conZDesde) }
+
+// InicioUtc y FinUtc acotan una consulta: desde el inicio del primer día hasta antes del día siguiente al
+// último, en hora de Perú.
+func (p TableroPeriodo) InicioUtc() time.Time { return zona.AUtc(p.Primero) }
+func (p TableroPeriodo) FinUtc() time.Time    { return zona.AUtc(p.Ultimo.AddDate(0, 0, 1)) }
+
+func tableroMarcar(dia time.Time, conZ bool) net.Fecha {
+	if conZ {
+		return net.Fecha{Time: dia.In(tableroZonaZ)}
+	}
+	return net.Fecha{Time: dia}
 }
 
 // TableroDiaDe es el día de Perú al que pertenece un instante UTC, a medianoche.
@@ -79,8 +115,6 @@ func tableroDias(a, b time.Time) int { return int(b.Sub(a).Hours() / 24) }
 
 // tableroDiaSemana: lunes = 0 … domingo = 6.
 func tableroDiaSemana(t time.Time) int { return (int(t.Weekday()) + 6) % 7 }
-
-func tableroFechaJSON(t time.Time) net.Fecha { return net.Fecha{Time: t} }
 
 func tableroR2(d net.Decimal) net.Decimal { return d.Redondear(2) }
 

@@ -67,7 +67,23 @@ var (
 
 // caidaPorcentaje es (anterior - actual) / anterior * 100 con la división de decimal de .NET.
 func caidaPorcentaje(actual, anterior net.Decimal) net.Decimal {
-	return InventarioDividir(anterior.Menos(actual), anterior).Por(caidaCien)
+	return caidaDividir(anterior.Menos(actual), anterior).Por(caidaCien)
+}
+
+// caidaDividir es la división de decimal de .NET con su escala: si el cociente es exacto, queda con los decimales
+// justos (pero no menos que la resta de escalas: 224.00 / 224.00 es 1, 4.00 / 2 es 2.00); si no, los que caben.
+func caidaDividir(a, b net.Decimal) net.Decimal {
+	if b.IsZero() {
+		return net.DeEntero(0)
+	}
+	exacto := a.Div(b.Decimal, 40)
+	for lugares := max(0, a.Scale()-b.Scale()); lugares <= 28; lugares++ {
+		r := exacto.Round(lugares)
+		if r.Mul(b.Decimal).Cmp(a.Decimal) == 0 {
+			return net.Decimal{Decimal: r}
+		}
+	}
+	return InventarioDividir(a, b)
 }
 
 // CaidaClasificar es el estado por % de caída. Sin ventas en el tramo anterior no hay con qué comparar.

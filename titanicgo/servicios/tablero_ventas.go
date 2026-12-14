@@ -98,10 +98,11 @@ var tableroMeses = []string{"Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio
 	"Octubre", "Noviembre", "Diciembre"}
 
 func TableroDeVentas(ctx context.Context, desde, hasta *time.Time) (TableroVentas, error) {
-	primero, ultimo, err := TableroRango(desde, hasta)
+	periodo, err := TableroRango(desde, hasta)
 	if err != nil {
 		return TableroVentas{}, err
 	}
+	primero, ultimo := periodo.Primero, periodo.Ultimo
 	dias := tableroDias(primero, ultimo) + 1
 	primeroAnt := primero.AddDate(0, 0, -dias)
 	ultimoAnt := primero.AddDate(0, 0, -1)
@@ -136,7 +137,7 @@ func TableroDeVentas(ctx context.Context, desde, hasta *time.Time) (TableroVenta
 		coalesce((select sum(d.CantidadPresentacion * d.PrecioPresentacion) from NotaVentaDetalle d
 			where d.NotaVentaId = n.Id and not d.Anulado), 0.0) as Importe
 		from NotasVenta n
-		left join Clientes cl on cl.Id = n.ClienteId
+		join Clientes cl on cl.Id = n.ClienteId
 		left join Usuarios u on u.Id = n.UsuarioId
 		where n.Estado <> 'ANULADA' and n.Fecha >= ? and n.Fecha < ?`+filtro, args...)
 	if err != nil {
@@ -182,7 +183,7 @@ func TableroDeVentas(ctx context.Context, desde, hasta *time.Time) (TableroVenta
 	serie := make([]TableroDiaVenta, dias)
 	for i := range serie {
 		dia := primero.AddDate(0, 0, i)
-		serie[i] = TableroDiaVenta{Fecha: tableroFechaJSON(dia), Importe: tableroR2(importeDe(dia)),
+		serie[i] = TableroDiaVenta{Fecha: periodo.Fecha(dia), Importe: tableroR2(importeDe(dia)),
 			Notas: porDia[dia].notas, ImporteAnterior: tableroR2(importeDe(primeroAnt.AddDate(0, 0, i)))}
 	}
 
@@ -192,8 +193,8 @@ func TableroDeVentas(ctx context.Context, desde, hasta *time.Time) (TableroVenta
 	}
 
 	r := TableroVentas{
-		Desde:      tableroFechaJSON(primero),
-		Hasta:      tableroFechaJSON(ultimo),
+		Desde:      periodo.Desde(),
+		Hasta:      periodo.Hasta(),
 		SoloPropio: alcance.restringe(),
 		Actual:     tableroTotalesVentas(delPeriodo),
 		Anterior:   tableroTotalesVentas(delAnterior),

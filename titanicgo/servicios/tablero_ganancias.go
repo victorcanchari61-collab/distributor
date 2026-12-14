@@ -86,10 +86,11 @@ func TableroLineasGanancia(ctx context.Context, inicioUtc, finUtc time.Time) ([]
 }
 
 func TableroDeGanancias(ctx context.Context, desde, hasta *time.Time) (TableroGanancias, error) {
-	primero, ultimo, err := TableroRango(desde, hasta)
+	periodo, err := TableroRango(desde, hasta)
 	if err != nil {
 		return TableroGanancias{}, err
 	}
+	primero, ultimo := periodo.Primero, periodo.Ultimo
 	dias := tableroDias(primero, ultimo) + 1
 	primeroAnt := primero.AddDate(0, 0, -dias)
 
@@ -124,8 +125,8 @@ func TableroDeGanancias(ctx context.Context, desde, hasta *time.Time) (TableroGa
 	}
 
 	r := TableroGanancias{
-		Desde:            tableroFechaJSON(primero),
-		Hasta:            tableroFechaJSON(ultimo),
+		Desde:            periodo.Desde(),
+		Hasta:            periodo.Hasta(),
 		SoloPropio:       soloPropio,
 		Importe:          tableroR2(tableroSumar(lineas, importe)),
 		Costo:            tableroR2(costoTotal),
@@ -149,7 +150,7 @@ func TableroDeGanancias(ctx context.Context, desde, hasta *time.Time) (TableroGa
 		if !ok {
 			v = delDia{tableroCero(), tableroCero(), tableroCero()}
 		}
-		r.Serie[i] = TableroDiaGanancia{Fecha: tableroFechaJSON(dia), Importe: tableroR2(v.importe),
+		r.Serie[i] = TableroDiaGanancia{Fecha: periodo.Fecha(dia), Importe: tableroR2(v.importe),
 			Ganancia: tableroR2(v.valor.Menos(v.costo)), Margen: tableroMargen(v.valor, v.valor.Menos(v.costo))}
 	}
 

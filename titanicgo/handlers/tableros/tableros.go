@@ -11,7 +11,6 @@ import (
 	"app/handlers/problema"
 	"app/servicios"
 	"app/support/net"
-	"app/support/zona"
 )
 
 var (
@@ -50,15 +49,16 @@ func conRango[T any](calcular func(context.Context, *time.Time, *time.Time) (T, 
 	}
 }
 
-// fecha lee ?campo como el DateTime? de .NET: vacío es nil; con zona se pasa a la hora de Perú.
+// fecha lee ?campo como el DateTime? de .NET: vacío es nil; con zona, ASP.NET la pasaba a UTC y así sale
+// en la respuesta (con "Z").
 func fecha(r *web.Request, campo string) (*time.Time, bool) {
 	texto := r.URL.Query().Get(campo)
 	if texto == "" {
 		return nil, true
 	}
 	if t, err := time.Parse(time.RFC3339Nano, texto); err == nil {
-		local := zona.ALocal(t)
-		return &local, true
+		utc := servicios.TableroFechaConZona(t)
+		return &utc, true
 	}
 	var f net.Fecha
 	if err := f.UnmarshalText([]byte(texto)); err != nil {
