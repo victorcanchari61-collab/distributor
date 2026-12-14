@@ -1,6 +1,14 @@
 package routes
 
-import "go.laravel.com/routing"
+import (
+	"go.laravel.com/routing"
 
-// rutasWhatsApp registra endpoints ya migrados. publico va sin sesión; conSesion exige token.
-func rutasWhatsApp(publico, conSesion *routing.Router) {}
+	"app/handlers/whatsapp"
+	"app/permisos"
+)
+
+// rutasWhatsApp es WhatsAppController. publico va sin sesión; conSesion exige token.
+func rutasWhatsApp(publico, conSesion *routing.Router) {
+	conSesion.Middleware(permisos.Exige("config.empresa", permisos.Ver)).Get("/whatsapp/estado", whatsapp.Estado)
+	conSesion.Middleware(permisos.Exige("config.empresa", permisos.Editar)).Post("/whatsapp/desvincular", whatsapp.Desvincular)
+}
