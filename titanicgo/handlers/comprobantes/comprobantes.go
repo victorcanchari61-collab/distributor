@@ -204,7 +204,6 @@ func Cdr(r *web.Request) *web.Response {
 	return Archivo(contenido, "application/zip", nombre)
 }
 
-// Archivo es el File(contenido, tipo, nombre) de ASP.NET: una descarga con su nombre.
 // Archivo es File(bytes, tipo, nombre) de ASP.NET: descarga con filename y filename* en UTF-8.
 func Archivo(contenido []byte, tipo, nombre string) *web.Response {
 	h := http.Header{}

@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 import { HttpTransportType, HubConnectionBuilder, LogLevel, type HubConnection } from '@microsoft/signalr'
 import { getToken } from './authStorage'
 
-// Relativa, igual que API_BASE_URL: el proxy de Vite la resuelve en dev y
-// Nginx en producción, sin depender de en qué máquina termine publicada.
+// Relativa, igual que API_BASE_URL: la atiende el mismo servidor Go.
 const HUB_URL = '/hubs/cambios'
 
 export type CambioEvento = {

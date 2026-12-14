@@ -13,8 +13,7 @@ import (
 	"app/sesion"
 )
 
-// API registra las rutas bajo /api. Cada endpoint migrado a Go se agrega aquí con su ruta exacta y gana
-// sobre el comodín del final, que manda a .NET todo lo que aún no existe en Go.
+// API registra las rutas bajo /api. Cada módulo tiene su archivo rutasX en este paquete.
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
 	route.Post("/auth/login", auth.Store)
@@ -61,6 +60,9 @@ func API(route *routing.Router, cfg *config.Config) {
 	rutasTableros(route, conSesion)
 	rutasTablerosModulos(route, conSesion)
 	rutasTablerosReportes(route, conSesion)
+	rutasTmsFlota(route, conSesion)
+	rutasTmsDespachos(route, conSesion)
+	rutasTmsNovedades(route, conSesion)
 
 	// TMS
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado", mercados.Index)
