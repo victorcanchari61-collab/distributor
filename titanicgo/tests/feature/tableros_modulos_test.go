@@ -40,6 +40,7 @@ func TestTablerosDeModulosValidanElRangoYLosFiltros(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	admin := token(t, conUsuario(t, ctx, "Administrador"))
+	conCategorizacion(t, ctx, "MENSUAL")
 
 	for _, tablero := range []string{"maestros", "visitas", "crm", "rrhh", "config"} {
 		ruta := "/api/dashboard/" + tablero
