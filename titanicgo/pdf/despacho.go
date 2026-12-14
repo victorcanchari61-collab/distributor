@@ -21,7 +21,7 @@ type DespachoPapel struct {
 	Numero    string
 	Anulado   bool
 	Datos     []Dato
-	Filtrado  string // la nota bajo los datos; vacía, no va
+	Filtrado  *string // la nota bajo los datos; nil, no va (vacía sí: se filtró por algo que no está)
 	Bloques   []BloqueDespacho
 	SinFilas  string // el aviso cuando no hay bloques
 	Columnas  []ColumnaDespacho
@@ -93,8 +93,8 @@ func dibujarDespacho(l *lienzo, p DespachoPapel, totalPaginas int) int {
 		}
 		y += 8
 		nota := ""
-		if p.Filtrado != "" {
-			nota = "FILTRADO: " + p.Filtrado
+		if p.Filtrado != nil {
+			nota = "FILTRADO: " + *p.Filtrado
 		}
 		y += t.datos(margen, y, ancho, p.Datos, 3, nota)
 		return y + 8, altoA4 - margen - altoPie - 8
@@ -108,13 +108,16 @@ func dibujarDespacho(l *lienzo, p DespachoPapel, totalPaginas int) int {
 	}
 	for i, b := range p.Bloques {
 		if p.ConTitulo {
+			// El aire entre mercados va también arriba de la hoja cuando el mercado empieza en una nueva.
+			aire := 0.0
 			if i > 0 {
-				y += 10
+				aire = 10
 			}
 			alto := l.medir(ancho, b.Titulo, serif, 10) + 3
-			if y+alto > fondo {
+			if y+aire+alto > fondo {
 				y, fondo = nueva()
 			}
+			y += aire
 			y += t.texto(margen, y, ancho, b.Titulo, 10, izquierda) + 3
 		}
 		y = t.tablaDespacho(margen, y, ancho, p.Columnas, b, fondo, func() (float64, float64) {
@@ -219,4 +222,8 @@ func tamCelda(c CeldaDespacho) float64 {
 }
 
 // JuntarFiltros une lo filtrado como lo lee quien carga: "Mercado 1, 7   ·   Bolsas".
-func JuntarFiltros(partes []string) string { return strings.Join(partes, "   ·   ") }
+func JuntarFiltros(partes []string) string { return strings.Join(partes, Separador) }
+
+// Separador es "   ·   " como en .NET. El párrafo junta los espacios seguidos en uno, así que los de adentro van
+// sin quiebre: miden lo mismo y el renglón todavía puede partirse en los de afuera.
+const Separador = " \u00a0\u00a0·\u00a0\u00a0 "

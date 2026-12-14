@@ -2,7 +2,6 @@
 package resultadosrevision
 
 import (
-	"encoding/json"
 	"strconv"
 
 	"go.laravel.com/web"
@@ -41,29 +40,30 @@ func Update(r *web.Request) *web.Response {
 	return responder(m, err)
 }
 
-// cuerpo es ResultadoRevisionRequest: Nombre es un texto no anulable en .NET, así que un null explícito lo rechaza
-// el model binding.
+// cuerpo es el request de .NET: un bool que no viene conserva el valor por defecto de su propiedad.
 type cuerpo struct {
-	Nombre      json.RawMessage `json:"nombre"`
-	Descripcion *string         `json:"descripcion"`
-	VolvioTodo  bool            `json:"volvioTodo"`
-	Activo      bool            `json:"activo"`
+	Nombre      string  `json:"nombre"`
+	Descripcion *string `json:"descripcion"`
+	VolvioTodo  *bool   `json:"volvioTodo"`
+	Activo      *bool   `json:"activo"`
 }
 
 func datos(r *web.Request) (servicios.ResultadoRevisionDatos, *web.Response) {
-	c := cuerpo{Activo: true}
+	if novedades.NuloEn(r, "nombre") {
+		return servicios.ResultadoRevisionDatos{}, novedades.Requerido("Nombre")
+	}
+	var c cuerpo
 	if err := r.BindInto(&c); err != nil {
 		return servicios.ResultadoRevisionDatos{}, web.Fail(err)
 	}
-	nombre, nulo, err := novedades.Texto(c.Nombre)
-	if err != nil {
-		return servicios.ResultadoRevisionDatos{}, web.Fail(err)
+	return servicios.ResultadoRevisionDatos{Nombre: c.Nombre, Descripcion: c.Descripcion, VolvioTodo: siFalta(c.VolvioTodo, false), Activo: siFalta(c.Activo, true)}, nil
+}
+
+func siFalta(v *bool, porDefecto bool) bool {
+	if v == nil {
+		return porDefecto
 	}
-	if nulo {
-		return servicios.ResultadoRevisionDatos{}, novedades.Requerido("Nombre")
-	}
-	return servicios.ResultadoRevisionDatos{Nombre: nombre, Descripcion: c.Descripcion,
-		VolvioTodo: c.VolvioTodo, Activo: c.Activo}, nil
+	return *v
 }
 
 func responder(valor any, err error) *web.Response {

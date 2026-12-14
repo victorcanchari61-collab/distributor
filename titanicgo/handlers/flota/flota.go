@@ -23,7 +23,7 @@ func TiposStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	tipo, err := servicios.CrearTipoVehiculo(r, d)
-	return creado(tipo, tipo.ID, "/api/tipovehiculo/", err)
+	return creado(r, tipo, tipo.ID, "/api/tipovehiculo/", err)
 }
 
 func TiposUpdate(r *web.Request) *web.Response {
@@ -46,7 +46,7 @@ func VehiculosStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	v, err := servicios.CrearVehiculo(r, d)
-	return creado(v, v.ID, "/api/vehiculo/", err)
+	return creado(r, v, v.ID, "/api/vehiculo/", err)
 }
 
 func VehiculosUpdate(r *web.Request) *web.Response {
@@ -89,7 +89,7 @@ func ConductoresStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	c, err := servicios.CrearConductor(r, d)
-	return creado(c, c.ID, "/api/conductor/", err)
+	return creado(r, c, c.ID, "/api/conductor/", err)
 }
 
 func ConductoresUpdate(r *web.Request) *web.Response {
@@ -100,11 +100,17 @@ func ConductoresUpdate(r *web.Request) *web.Response {
 	return responder(servicios.EditarConductor(r, id(r), d))
 }
 
-func creado(valor any, nuevo int64, ruta string, err error) *web.Response {
+// creado es CreatedAtAction de .NET: 201 con la dirección completa del recurso nuevo en Location.
+func creado(r *web.Request, valor any, nuevo int64, ruta string, err error) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.JSON(valor).WithStatus(http.StatusCreated).WithHeader("Location", ruta+strconv.FormatInt(nuevo, 10))
+	esquema := "http"
+	if r.TLS != nil {
+		esquema = "https"
+	}
+	return web.JSON(valor).WithStatus(http.StatusCreated).
+		WithHeader("Location", esquema+"://"+r.Host+ruta+strconv.FormatInt(nuevo, 10))
 }
 
 func responder[T any](valor T, err error) *web.Response {

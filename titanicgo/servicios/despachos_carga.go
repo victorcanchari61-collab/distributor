@@ -380,11 +380,11 @@ func despachoHistoriales(ctx context.Context, lineas []lineaPedidoCarga) (map[in
 		var cambios []evento
 		for i := range propios {
 			switch propios[i].accion {
-			case "Creado":
+			case "CREADO":
 				if creado == nil {
 					creado = &propios[i]
 				}
-			case "Actualizado":
+			case "ACTUALIZADO":
 				cambios = append(cambios, propios[i])
 			}
 		}

@@ -3,17 +3,19 @@
 package novedades
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"go.laravel.com/web"
 
 	"app/models"
 	"app/servicios"
-	"app/support/net"
 )
 
 // Index es una página del listado, ya buscada, filtrada y ordenada en el servidor.
@@ -38,30 +40,15 @@ func Opciones(r *web.Request) *web.Response {
 	return responder(opciones, err)
 }
 
-// cuerpoVerificar es VerificarNovedadRequest: Estado es un texto no anulable en .NET, así que un null explícito
-// lo rechaza el model binding.
-type cuerpoVerificar struct {
-	ResultadoID       *int64          `json:"resultadoId"`
-	Estado            json.RawMessage `json:"estado"`
-	CantidadRegresada *net.Decimal    `json:"cantidadRegresada"`
-	Observacion       *string         `json:"observacion"`
-}
-
 // Verificar: el encargado cuenta lo que volvió en el camión, llegó completo o faltó.
 func Verificar(r *web.Request) *web.Response {
-	var c cuerpoVerificar
-	if err := r.BindInto(&c); err != nil {
-		return web.Fail(err)
-	}
-	estado, nulo, err := texto(c.Estado)
-	if err != nil {
-		return web.Fail(err)
-	}
-	if nulo {
+	if NuloEn(r, "estado") {
 		return Requerido("Estado")
 	}
-	d := servicios.VerificarNovedadDatos{ResultadoID: c.ResultadoID, Estado: estado,
-		CantidadRegresada: c.CantidadRegresada, Observacion: c.Observacion}
+	var d servicios.VerificarNovedadDatos
+	if err := r.BindInto(&d); err != nil {
+		return web.Fail(err)
+	}
 	var usuarioID *int64
 	if u := models.UsuarioActual(r); u != nil {
 		id := u.ID
@@ -90,21 +77,24 @@ func Pdf(r *web.Request) *web.Response {
 	return &web.Response{Status: http.StatusOK, Header: h, Body: a.Contenido}
 }
 
-// Texto lee un texto no anulable del cuerpo: vacío si no vino y nulo si vino en null.
-func Texto(crudo json.RawMessage) (valor string, nulo bool, err error) {
-	return texto(crudo)
-}
-
-func texto(crudo json.RawMessage) (string, bool, error) {
-	if len(crudo) == 0 {
-		return "", false, nil
+// NuloEn dice si el cuerpo trae el campo en null explícito: .NET distingue eso (400 del model binding) de que
+// no venga (texto vacío). El cuerpo queda como estaba para BindInto.
+func NuloEn(r *web.Request, campo string) bool {
+	if r.Body == nil {
+		return false
 	}
-	if string(crudo) == "null" {
-		return "", true, nil
+	crudo, err := io.ReadAll(r.Body)
+	r.Body = io.NopCloser(bytes.NewReader(crudo))
+	var campos map[string]json.RawMessage
+	if err != nil || json.Unmarshal(crudo, &campos) != nil {
+		return false
 	}
-	var s string
-	err := json.Unmarshal(crudo, &s)
-	return s, false, err
+	for k, v := range campos {
+		if strings.EqualFold(k, campo) && string(v) == "null" {
+			return true
+		}
+	}
+	return false
 }
 
 // Requerido es el 400 del model binding de .NET cuando un texto no anulable llega en null.

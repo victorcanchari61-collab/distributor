@@ -118,7 +118,7 @@ func PdfDetalleClientesDespacho(ctx context.Context, id int64) (ArchivoPdf, erro
 	if len(filas) == 1 {
 		clientes = "CLIENTE"
 	}
-	bloque.RotuloTotal = strconv.Itoa(len(filas)) + " " + clientes + "   ·   TOTAL"
+	bloque.RotuloTotal = strconv.Itoa(len(filas)) + " " + clientes + pdf.Separador + "TOTAL"
 	bloque.Total = pdf.Numero(total)
 
 	papel := pdf.DespachoPapel{
@@ -202,7 +202,7 @@ func PdfCargaDespacho(ctx context.Context, id int64, f FiltroCarga) (ArchivoPdf,
 	// aumentos que no dice de qué día es no se puede comprobar.
 	partes := []string{}
 	if conCorte {
-		partes = append(partes, CorteNombre(*f.Corte)+"   ·   día de carga "+diaCarga.Format("02/01/2006"))
+		partes = append(partes, CorteNombre(*f.Corte)+pdf.Separador+"día de carga "+diaCarga.Format("02/01/2006"))
 	}
 	distintos := func(incluir func(LineaCarga) bool, valor func(LineaCarga) string) string {
 		vistos := []string{}
@@ -254,7 +254,6 @@ func PdfCargaDespacho(ctx context.Context, id int64, f FiltroCarga) (ArchivoPdf,
 			{Etiqueta: "VEHÍCULO", Valor: despacho.Vehiculo},
 			{Etiqueta: "CONDUCTOR", Valor: despacho.Conductor},
 		},
-		Filtrado: pdf.JuntarFiltros(partes),
 		Columnas: []pdf.ColumnaDespacho{
 			{Titulo: "ITEM", Ancho: 28, Alin: pdf.AlinCentro},
 			{Titulo: "CÓDIGO", Ancho: 56, Alin: pdf.AlinIzquierda},
@@ -266,6 +265,10 @@ func PdfCargaDespacho(ctx context.Context, id int64, f FiltroCarga) (ArchivoPdf,
 		Bloques:   bloques,
 		SinFilas:  "No hay productos con esos filtros.",
 		ConTitulo: f.PorMercado,
+	}
+	if len(partes) > 0 {
+		filtrado := pdf.JuntarFiltros(partes)
+		papel.Filtrado = &filtrado
 	}
 	contenido, err := pdf.GenerarDespacho(papel)
 	if err != nil {

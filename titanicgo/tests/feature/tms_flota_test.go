@@ -122,7 +122,8 @@ func TestSubirImagen(t *testing.T) {
 	png := []byte("\x89PNG\r\n\x1a\nfalso")
 	subir("foto.gif", "image/gif", png, "vehiculos").AssertStatus(400).
 		AssertJSONPath("message", "Solo se aceptan imágenes JPG, PNG o WEBP")
-	subir("foto.png", "application/octet-stream", png, "vehiculos").AssertStatus(400).
+	// Un ejecutable renombrado a .png no pasa aunque el navegador diga que es una imagen.
+	subir("foto.png", "image/png", []byte("MZ\x90\x00programa"), "vehiculos").AssertStatus(400).
 		AssertJSONPath("message", "El archivo no parece una imagen")
 	subir("foto.png", "image/png", nil, "vehiculos").AssertStatus(400).AssertJSONPath("message", "No llegó ningún archivo")
 

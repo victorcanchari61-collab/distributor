@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"testing"
 
+	"go.laravel.com/db"
+
 	"app/models"
 	"app/servicios"
 	"app/support/net"
@@ -62,11 +64,11 @@ func TestNovedadSeRevisaSeReabreYSeImprime(t *testing.T) {
 	admin := token(t, conUsuario(t, ctx, "Administrador"))
 	conEmpresaActiva(t, ctx)
 
-	// Los dos resultados sembrados (1 y 2): con ellos se traduce el estado que manda el APK viejo.
-	client.WithToken(admin).PostJSON("/api/resultadorevision", map[string]any{"nombre": "Volvió completa", "volvioTodo": true}).
-		AssertOK().AssertJSONPath("id", 1)
-	client.WithToken(admin).PostJSON("/api/resultadorevision", map[string]any{"nombre": "Faltó algo"}).
-		AssertOK().AssertJSONPath("id", 2)
+	// Los dos resultados que siembra la migración (1 y 2): con ellos se traduce el estado que manda el APK viejo.
+	if _, err := db.Exec(ctx, `insert into ResultadosRevision (Id, Nombre, VolvioTodo, Activo, FechaCreacion)
+		values (1, 'Volvió completa', 1, 1, ?), (2, 'Faltó algo', 0, 1, ?)`, net.Ahora(), net.Ahora()); err != nil {
+		t.Fatal(err)
+	}
 	motivo := models.MotivoNovedad{Nombre: "Producto dañado", RegresaAlAlmacen: true, Activo: true, FechaCreacion: net.Ahora()}
 	crear(t, ctx, &motivo)
 	id, _ := conNovedad(t, ctx, "1", motivo.ID)
