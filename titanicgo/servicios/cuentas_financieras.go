@@ -10,7 +10,6 @@ package servicios
 //	CuentaTransferir(ctx, CuentaTraspaso) (salida, entrada models.MovimientoCuenta, error) // TransferirAsync
 //	CuentaReversarTransferencia(ctx, salidaID, entradaID, usuarioID) error                // ReversarTransferenciaAsync
 //	CuentaSaldoAFecha(ctx, cuentaID, fecha) (net.Decimal, error)                           // SaldoAFechaAsync
-//	CuentaMovimientosDigitales(ctx, usuarioID, desde, hasta) ([]MovimientoDigitalRespuesta, error) // Mi Caja
 
 import (
 	"context"
@@ -83,23 +82,6 @@ type MovimientoCuentaRespuesta struct {
 	Observacion        *string     `json:"observacion" db:"Observacion"`
 	Anulado            bool        `json:"anulado" db:"Anulado"`
 	EsReversa          bool        `json:"esReversa" db:"EsReversa"`
-}
-
-// MovimientoDigitalRespuesta es un cobro o pago por Yape, Plin o transferencia que hizo alguien: no pasa por su
-// caja, pero es suyo.
-type MovimientoDigitalRespuesta struct {
-	ID                 int64       `json:"id" db:"Id"`
-	Fecha              net.Fecha   `json:"fecha" db:"Fecha"`
-	Tipo               string      `json:"tipo" db:"Tipo"`
-	Documento          string      `json:"documento" db:"Documento"`
-	Contraparte        *string     `json:"contraparte" db:"Contraparte"`
-	MetodoPago         string      `json:"metodoPago" db:"MetodoPago"`
-	MetodoTipo         string      `json:"metodoTipo" db:"MetodoTipo"`
-	Monto              net.Decimal `json:"monto" db:"Monto"`
-	Cuenta             *string     `json:"cuenta" db:"Cuenta"`
-	Anulado            bool        `json:"anulado" db:"Anulado"`
-	NumeroOperacion    *string     `json:"numeroOperacion" db:"NumeroOperacion"`
-	EstadoVerificacion *string     `json:"estadoVerificacion" db:"EstadoVerificacion"`
 }
 
 // cuentaFila es la cuenta con los nombres de su responsable y su banco (los Include de .NET).
@@ -394,38 +376,6 @@ func MovimientosDeCuenta(ctx context.Context, cuentaID int64, desde, hasta *time
 		from MovimientosCuenta m left join Usuarios u on u.Id = m.UsuarioId
 		where m.CuentaFinancieraId = ? and m.Fecha >= ? and m.Fecha < ?
 		order by m.Fecha desc, m.Id desc`, CuentaOrigenReversion, CuentaOrigenReversion, cuentaID, inicio, fin)
-}
-
-// CuentaMovimientosDigitales son los cobros y pagos que no fueron en efectivo de un usuario. La cuenta es la del
-// movimiento que dejó en el libro; si ya se revirtió, la de su método de pago.
-func CuentaMovimientosDigitales(ctx context.Context, usuarioID int64, desde, hasta *time.Time) ([]MovimientoDigitalRespuesta, error) {
-	inicio, fin := inventarioRangoUtc(desde, hasta)
-	// Anular la venta reversa sus cobros sin marcarlos: para quien cobró es lo mismo, ese cobro ya no vale.
-	return db.Select[MovimientoDigitalRespuesta](ctx, `select * from (
-		select p.Id, p.Fecha, 'COBRO' as Tipo, n.Numero as Documento, cl.Nombre as Contraparte, mp.Nombre as MetodoPago,
-			mp.Tipo as MetodoTipo, p.Monto,
-			coalesce((select cf.Nombre from MovimientosCuenta mc join CuentasFinancieras cf on cf.Id = mc.CuentaFinancieraId
-				where mc.Id = p.MovimientoCuentaId limit 1), cm.Nombre) as Cuenta,
-			(p.Anulado or n.Estado = ?) as Anulado, p.NumeroOperacion, p.EstadoVerificacion
-		from PagoVenta p
-			join MetodosPago mp on mp.Id = p.MetodoPagoId
-			join NotasVenta n on n.Id = p.NotaVentaId
-			left join Clientes cl on cl.Id = n.ClienteId
-			left join CuentasFinancieras cm on cm.Id = mp.CuentaFinancieraId
-		where p.UsuarioId = ? and p.Fecha >= ? and p.Fecha < ? and mp.Tipo <> ?
-		union all
-		select p.Id, p.Fecha, 'PAGO', c.Numero, pr.Nombre, mp.Nombre, mp.Tipo, p.Monto,
-			coalesce((select cf.Nombre from MovimientosCuenta mc join CuentasFinancieras cf on cf.Id = mc.CuentaFinancieraId
-				where mc.Id = p.MovimientoCuentaId limit 1), cm.Nombre),
-			p.Anulado, null, null
-		from CompraPago p
-			join MetodosPago mp on mp.Id = p.MetodoPagoId
-			join Compras c on c.Id = p.CompraId
-			left join Proveedores pr on pr.Id = c.ProveedorId
-			left join CuentasFinancieras cm on cm.Id = mp.CuentaFinancieraId
-		where p.UsuarioId = ? and p.Fecha >= ? and p.Fecha < ? and mp.Tipo <> ?
-	) t order by Fecha desc, Id desc`,
-		models.NotaVentaAnulada, usuarioID, inicio, fin, MetodoEfectivo, usuarioID, inicio, fin, MetodoEfectivo)
 }
 
 // CuentaTraspaso son los parámetros de TransferirAsync: una salida de una cuenta y su entrada en otra.

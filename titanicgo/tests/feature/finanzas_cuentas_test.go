@@ -3,19 +3,21 @@ package feature_test
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"app/tests"
 )
 
 type cuentaCreada struct {
-	ID          int64  `json:"id"`
-	SaldoActual string `json:"saldoActual"`
+	ID          int64   `json:"id"`
+	SaldoActual float64 `json:"saldoActual"`
 }
 
 func TestCuentasFinancierasYTransferencias(t *testing.T) {
 	client := tests.New(t)
 	admin := token(t, conUsuario(t, client.Context(), "Administrador"))
 	api := client.WithToken(admin)
+	hoy, manana := time.Now().AddDate(0, 0, -1).Format("2006-01-02"), time.Now().AddDate(0, 0, 1).Format("2006-01-02")
 
 	api.PostJSON("/api/cuentafinanciera", map[string]any{"nombre": " ", "naturaleza": "OTRA"}).
 		AssertStatus(400).AssertJSONPath("message", "Error de validación").
@@ -50,18 +52,18 @@ func TestCuentasFinancierasYTransferencias(t *testing.T) {
 		SalidaID int64 `json:"salidaId"`
 	}]()
 	api.GetJSON("/api/cuentafinanciera/"+strconv.FormatInt(cuenta.ID, 10)).AssertOK().AssertJSONPath("saldoActual", 90.5)
-	movimientos := api.GetJSON("/api/cuentafinanciera/" + strconv.FormatInt(boveda.ID, 10) + "/movimientos").AssertOK().
+	movimientos := api.GetJSON("/api/cuentafinanciera/"+strconv.FormatInt(boveda.ID, 10)+"/movimientos").AssertOK().
 		AssertJSONCount("", 2).AssertJSONPath("0.observacion", "De Bóveda a BCP corriente — depósito")
 	_ = movimientos
 
-	api.GetJSON("/api/movimientodinero?desde=2000-01-01&hasta=2100-01-01").AssertOK().
+	api.GetJSON("/api/movimientodinero?desde="+hoy+"&hasta="+manana).AssertOK().
 		AssertJSONPath("0.concepto", "Transferencia entre cuentas").AssertJSONPath("0.anulable", true)
 
 	anular := "/api/cuentafinanciera/transferencias/" + strconv.FormatInt(salida.SalidaID, 10) + "/anular"
 	api.PatchJSON(anular, nil).AssertStatus(204)
 	api.PatchJSON(anular, nil).AssertStatus(400).AssertJSONPath("message", "Esta transferencia ya está anulada")
 	api.GetJSON("/api/cuentafinanciera/"+strconv.FormatInt(boveda.ID, 10)).AssertOK().AssertJSONPath("saldoActual", 100)
-	api.GetJSON("/api/movimientodinero?desde=2000-01-01&hasta=2100-01-01").AssertOK().
+	api.GetJSON("/api/movimientodinero?desde="+hoy+"&hasta="+manana).AssertOK().
 		AssertJSONPath("0.concepto", "Anulación: Transferencia entre cuentas").AssertJSONPath("0.esReversa", true)
 }
 

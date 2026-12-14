@@ -41,7 +41,7 @@ func Digitales(r *web.Request) *web.Response {
 	if res != nil {
 		return res
 	}
-	return responder(servicios.CuentaMovimientosDigitales(r, usuario(r), desde, hasta))
+	return responder(servicios.MiCajaDigitales(r, usuario(r), desde, hasta))
 }
 
 // Ingreso es uno libre a la propia caja: no hace falta que sea una venta.
