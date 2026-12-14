@@ -23,7 +23,6 @@ package servicios
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -247,63 +246,12 @@ type MetodoPagoRespuesta struct {
 
 // FinanzasMetodoPago es el método con la etiqueta de a dónde va la plata y cuántos pagos de compra lo usan.
 func FinanzasMetodoPago(ctx context.Context, id int64) (MetodoPagoRespuesta, error) {
-	type fila struct {
-		models.MetodoPago
-		Cuenta       *string `db:"CuentaNombre"`
-		NumeroCuenta *string `db:"CuentaNumero"`
-		Titular      *string `db:"CuentaTitular"`
-		Banco        *string `db:"BancoNombre"`
-	}
-	filas, err := db.Select[fila](ctx, `select m.*, c.Nombre as CuentaNombre, c.NumeroCuenta as CuentaNumero,
-			c.Titular as CuentaTitular, b.Nombre as BancoNombre
-		from MetodosPago m
-		left join CuentasFinancieras c on c.Id = m.CuentaFinancieraId
-		left join Bancos b on b.Id = c.BancoId
-		where m.Id = ?`, id)
+	metodos, err := metodosPago(ctx, &id)
 	if err != nil {
 		return MetodoPagoRespuesta{}, err
 	}
-	if len(filas) == 0 {
+	if len(metodos) == 0 {
 		return MetodoPagoRespuesta{}, errores.NoEncontrado("No existe el método de pago %d", id)
 	}
-	m := filas[0]
-	usos, err := db.SelectOne[int](ctx, "select count(*) from CompraPago where MetodoPagoId = ?", id)
-	if err != nil {
-		return MetodoPagoRespuesta{}, err
-	}
-
-	var partes []*string
-	switch {
-	case m.Tipo == MetodoBilletera:
-		partes = []*string{&m.Nombre, m.Titular, m.Numero}
-	case m.Tipo == MetodoTransferencia && m.CuentaFinancieraId != nil && m.Cuenta != nil:
-		partes = []*string{m.Banco, m.Cuenta, m.NumeroCuenta, m.Titular}
-	default:
-		partes = []*string{&m.Nombre}
-	}
-	// Sin vacíos ni repetidos: una cuenta que se llama igual que su banco no se dice dos veces.
-	var limpias []string
-	for _, p := range partes {
-		if p == nil || strings.TrimSpace(*p) == "" {
-			continue
-		}
-		texto := strings.TrimSpace(*p)
-		repetida := false
-		for _, ya := range limpias {
-			if strings.EqualFold(ya, texto) {
-				repetida = true
-				break
-			}
-		}
-		if !repetida {
-			limpias = append(limpias, texto)
-		}
-	}
-	etiqueta := m.Nombre
-	if len(limpias) > 0 {
-		etiqueta = strings.Join(limpias, " · ")
-	}
-
-	return MetodoPagoRespuesta{ID: m.ID, Nombre: m.Nombre, Etiqueta: etiqueta, Tipo: m.Tipo, Numero: m.Numero,
-		CuentaFinancieraID: m.CuentaFinancieraId, CuentaFinanciera: m.Cuenta, Activo: m.Activo, Usos: usos}, nil
+	return metodos[0], nil
 }

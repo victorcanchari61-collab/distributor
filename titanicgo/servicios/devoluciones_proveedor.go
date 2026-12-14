@@ -190,7 +190,8 @@ func SaldoFavorProveedor(ctx context.Context, proveedorID int64) (net.Decimal, e
 		return net.Decimal{}, err
 	}
 	if len(filas) == 0 || filas[0].Saldo == nil {
-		return net.DeEntero(0), nil
+		// La suma vacía llega de .NET como 0.00: la escala de la columna.
+		return net.D("0.00"), nil
 	}
 	return filas[0].Saldo.Redondear(2), nil
 }

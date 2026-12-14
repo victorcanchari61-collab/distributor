@@ -41,8 +41,8 @@ func (d DevolucionProveedorDatos) validar() error {
 		errores.Si(strings.TrimSpace(d.Motivo) == "", "Indica por qué se devuelve"),
 		catalogoMaximo("Motivo", d.Motivo, 150),
 		catalogoMaximoNulo("Observacion", d.Observacion, 250),
-		catalogoMaximoNulo("SerieNotaCredito", d.SerieNotaCredito, 10),
-		catalogoMaximoNulo("NumeroNotaCredito", d.NumeroNotaCredito, 20),
+		catalogoMaximoNulo("Serie Nota Credito", d.SerieNotaCredito, 10),
+		catalogoMaximoNulo("Numero Nota Credito", d.NumeroNotaCredito, 20),
 		errores.Si(len(d.Detalle) == 0, "Indica qué productos se devuelven"),
 	}
 	algunoRecibido := false
@@ -136,11 +136,11 @@ func CrearDevolucionProveedor(ctx context.Context, d DevolucionProveedorDatos) (
 		return DevolucionProveedorRespuesta{}, err
 	}
 	var (
-		id       int64
-		compra   compraDeDevolucion
-		fresca   net.Fecha
-		saldo    net.Decimal
-		descuento net.Decimal
+		id         int64
+		compra     compraDeDevolucion
+		fresca     net.Fecha
+		saldo      net.Decimal
+		descuento  net.Decimal
 		cantidades = map[int64]net.Decimal{}
 	)
 	err := db.Transaction(ctx, func(ctx context.Context) error {
