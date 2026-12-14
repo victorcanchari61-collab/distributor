@@ -365,4 +365,3 @@ func (t trazo) pie(x, y, w float64, d Documento) float64 {
 
 	return max(altoIzq, ty-cy) + cy - y
 }
-

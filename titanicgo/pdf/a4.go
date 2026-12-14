@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	anchoA4 = 595.28
-	altoA4  = 841.89
+	anchoA4 = 595.0
+	altoA4  = 842.0
 )
 
 /*

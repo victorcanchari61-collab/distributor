@@ -42,7 +42,7 @@ type EstadoWhatsApp struct {
 }
 
 func init() {
-	WhatsAppEnviarComprobante = EnviarComprobanteWhatsApp
+	WhatsAppEnviarComprobante = whatsAppEnviarComprobante
 	WhatsAppEnviarTexto = EnviarTextoWhatsApp
 	ClienteWhatsApp = func(ctx context.Context, telefono, mensaje string) (bool, string) {
 		enviado, motivo, err := EnviarTextoWhatsApp(ctx, telefono, mensaje)
@@ -82,9 +82,9 @@ func EnviarTextoWhatsApp(_ context.Context, telefono, texto string) (bool, strin
 	return true, "", nil
 }
 
-// EnviarComprobanteWhatsApp es el envío a mano (botón del comprobante): sin teléfono usa el del cliente. Puede
-// repetirse, para reenviar o mandarlo a otro número. Deja anotado en el comprobante en qué quedó.
-func EnviarComprobanteWhatsApp(ctx context.Context, comprobanteID int64, telefono *string) (bool, string, error) {
+// whatsAppEnviarComprobante manda el enlace de un comprobante: sin teléfono usa el del cliente. Puede repetirse, para
+// reenviar o mandarlo a otro número. Deja anotado en el comprobante en qué quedó (el automático lo decide comprobantes.go).
+func whatsAppEnviarComprobante(ctx context.Context, comprobanteID int64, telefono *string) (bool, string, error) {
 	c, err := comprobanteParaWhatsApp(ctx, comprobanteID)
 	if err != nil {
 		return false, "", err
@@ -107,20 +107,6 @@ func EnviarComprobanteWhatsApp(ctx context.Context, comprobanteID int64, telefon
 		return false, "", err
 	}
 	return motivo == "", motivo, nil
-}
-
-// EnviarComprobanteWhatsAppAutomatico es el envío al aceptarse el comprobante: solo si la empresa lo tiene activado
-// y todavía no se intentó. Nunca falla: la emisión ya terminó bien y un fallo de WhatsApp no debe tumbarla.
-func EnviarComprobanteWhatsAppAutomatico(ctx context.Context, comprobanteID int64) {
-	c, err := comprobanteParaWhatsApp(ctx, comprobanteID)
-	if err != nil || c == nil || c.Estado != CpeAceptado || c.WhatsAppEstado != nil {
-		return
-	}
-	empresa, err := empresaActivaWhatsApp(ctx)
-	if err != nil || empresa == nil || !empresa.WhatsAppAutomatico {
-		return
-	}
-	_, _ = procesarWhatsApp(ctx, c, empresa, nil)
 }
 
 func comprobanteParaWhatsApp(ctx context.Context, id int64) (*models.ComprobanteElectronico, error) {

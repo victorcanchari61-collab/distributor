@@ -419,7 +419,7 @@ func empresaLargoExacto(campo, valor string, largo int) string {
 	if n == largo {
 		return ""
 	}
-	return "'" + campo + "' debe tener " + itoa(largo) + " caracteres de longitud. Ingresó " + itoa(n) + " caracteres."
+	return "'" + campo + "' debe tener una longitud de " + itoa(largo) + " caracteres. Actualmente tiene " + itoa(n) + " caracteres."
 }
 
 // largoUtf16 es string.Length de .NET: cuenta unidades UTF-16, no runas.

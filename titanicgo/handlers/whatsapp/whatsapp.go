@@ -8,7 +8,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/servicios"
-	"app/support/errores"
 )
 
 func Estado(r *web.Request) *web.Response {
@@ -18,8 +17,12 @@ func Estado(r *web.Request) *web.Response {
 // Desvincular cierra la sesión vinculada y pide un QR nuevo, para cambiar de celular.
 func Desvincular(r *web.Request) *web.Response {
 	if err := servicios.DesvincularWhatsApp(r); err != nil {
-		return web.JSON(errores.Cuerpo{StatusCode: http.StatusBadGateway,
-			Message: "No se pudo desvincular: revisa que el servicio de WhatsApp esté corriendo."}).WithStatus(http.StatusBadGateway)
+		// .NET lo armaba a mano, sin "errors".
+		return web.JSON(struct {
+			StatusCode int    `json:"statusCode"`
+			Message    string `json:"message"`
+		}{http.StatusBadGateway, "No se pudo desvincular: revisa que el servicio de WhatsApp esté corriendo."}).
+			WithStatus(http.StatusBadGateway)
 	}
 	return web.JSON(struct {
 		Mensaje string `json:"mensaje"`

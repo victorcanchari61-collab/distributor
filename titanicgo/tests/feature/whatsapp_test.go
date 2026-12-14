@@ -126,8 +126,8 @@ func TestWhatsAppDesvincularSinSesionEs502(t *testing.T) {
 
 	client.WithToken(admin).GetJSON("/api/whatsapp/estado").AssertOK().AssertJSONPath("estado", "sin-servicio")
 	client.WithToken(admin).PostJSON("/api/whatsapp/desvincular", nil).AssertStatus(502).
-		AssertJSONPath("statusCode", 502).
-		AssertJSONPath("message", "No se pudo desvincular: revisa que el servicio de WhatsApp esté corriendo.")
+		AssertExactJSON(map[string]any{"statusCode": 502,
+			"message": "No se pudo desvincular: revisa que el servicio de WhatsApp esté corriendo."})
 }
 
 func conComprobanteAceptado(t *testing.T, ctx context.Context, clienteID *int64, entorno string) models.ComprobanteElectronico {

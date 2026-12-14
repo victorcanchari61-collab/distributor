@@ -10,8 +10,10 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -416,7 +418,7 @@ func EmitirNota(ctx context.Context, afectadoID int64, d EmitirNotaDatos) (Compr
 	if d.Tipo == CpeNotaCredito {
 		motivos = cpeMotivosCredito
 	}
-	if !contiene(motivos, d.CodMotivo) {
+	if !slices.Contains(motivos, d.CodMotivo) {
 		return ComprobanteRespuesta{}, errores.Invalido("El motivo no es válido para este tipo de nota")
 	}
 	if strings.TrimSpace(d.DesMotivo) == "" {
@@ -462,7 +464,7 @@ func EmitirNota(ctx context.Context, afectadoID int64, d EmitirNotaDatos) (Compr
 		}
 		if ya.Mas(totales.total).Cmp(afectado.Total.Mas(net.D("0.01")).Decimal) > 0 {
 			return ComprobanteRespuesta{}, errores.Invalido("Las notas de crédito no pueden pasar de lo facturado (%s); ya se corrigió %s",
-				afectado.Total.StringFixed(2), ya.StringFixed(2))
+				fmt.Sprintf("%.2f", afectado.Total.Float64()), fmt.Sprintf("%.2f", ya.Float64()))
 		}
 	}
 
@@ -1172,13 +1174,4 @@ func textoONulo(s string) *string {
 
 func soloFecha(t time.Time) time.Time {
 	return time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
-}
-
-func contiene(lista []string, valor string) bool {
-	for _, v := range lista {
-		if v == valor {
-			return true
-		}
-	}
-	return false
 }
