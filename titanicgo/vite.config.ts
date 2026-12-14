@@ -28,7 +28,7 @@ export default defineConfig({
   ]),
   server: {
     host: 'localhost',
-    // 5173 ya lo usa el Frontend .NET; así los dos pueden correr a la vez.
+    // 5173 lo usa otro proyecto de Laragon.
     port: 5175,
     strictPort: true,
     watch: { ignored: ['**/storage/**'] },
