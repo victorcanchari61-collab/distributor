@@ -49,6 +49,9 @@ func API(route *routing.Router, cfg *config.Config) {
 	// Ventas
 	rutasVentas(route, conSesion)
 	rutasVentasExtras(route, conSesion)
+	rutasComprobantes(route, conSesion)
+	rutasPdf(route, conSesion)
+	rutasWhatsApp(route, conSesion)
 
 	// Finanzas
 	rutasFinanzas(route, conSesion)

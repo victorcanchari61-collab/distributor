@@ -247,9 +247,10 @@ func EnHorario(desde, hasta *time.Duration, ahora time.Duration) bool {
 // horaBonita escribe la hora como se le dice a una persona en Perú: "8:00 p. m.".
 func horaBonita(d time.Duration) string {
 	h, m := int(d.Hours()), int(d.Minutes())%60
-	sufijo := "a. m."
+	// Como lo escribe .NET con es-PE: el espacio dentro de "a. m." es no separable (U+00A0).
+	sufijo := "a.\u00a0m."
 	if h >= 12 {
-		sufijo = "p. m."
+		sufijo = "p.\u00a0m."
 	}
 	h12 := h % 12
 	if h12 == 0 {
