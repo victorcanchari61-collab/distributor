@@ -67,7 +67,13 @@ func (f Fecha) Texto() string {
 // UnmarshalJSON acepta lo que mandan el panel y la app: con zona ("…Z", "…-05:00") se pasa a UTC; sin zona
 // se toma tal cual, igual que hacía .NET.
 func (f *Fecha) UnmarshalJSON(data []byte) error {
-	texto := strings.Trim(string(data), `"`)
+	return f.UnmarshalText([]byte(strings.Trim(string(data), `"`)))
+}
+
+// UnmarshalText es lo que usa el binder de las peticiones (r.BindInto): sin él, se usaría el de time.Time,
+// que exige zona y rechaza "2027-01-31T00:00:00".
+func (f *Fecha) UnmarshalText(data []byte) error {
+	texto := string(data)
 	if texto == "" || texto == "null" {
 		return nil
 	}
@@ -125,22 +131,21 @@ func (h *Hora) Scan(src any) error {
 	return nil
 }
 
-// Redondear es Math.Round de .NET con decimales: al par más cercano en el empate (1.125 → 1.12, 1.135 →
-// 1.14). numeric.Decimal.Round redondea alejándose del cero y daría un centavo distinto en esos casos.
+// Redondear es Math.Round de .NET con decimales: al par más cercano en el empate (16898.325 → .32,
+// 1.135 → 1.14). numeric.Decimal.Round redondea alejándose del cero y daría un centavo distinto en esos casos.
 func (d Decimal) Redondear(lugares int) Decimal {
 	alejado := d.Round(lugares)
 	if d.Scale() <= lugares {
 		return Decimal{alejado}
 	}
-	// Solo cambia en el empate exacto: si la diferencia es justo medio paso y el resultado quedó impar.
 	paso := numeric.New(1, int32(lugares))
-	diferencia := alejado.Sub(d.Decimal).Abs()
-	medio := paso.Div(numeric.FromInt(2), lugares+1)
-	if diferencia.Cmp(medio) != 0 {
+	if alejado.Sub(d.Decimal).Abs().Cmp(paso.Div(numeric.FromInt(2), lugares+1)) != 0 {
 		return Decimal{alejado}
 	}
-	ultimo := alejado.Mul(numeric.New(1, -int32(lugares))).Round(0)
-	if ultimo.Div(numeric.FromInt(2), 0).Mul(numeric.FromInt(2)).Equal(ultimo) {
+	// Empate exacto: si el último dígito quedó par, ya está; si no, se va al par de al lado (hacia el cero).
+	pasos := alejado.Div(paso, 0)
+	dos := numeric.FromInt(2)
+	if pasos.Div(dos, 0).Mul(dos).Equal(pasos) {
 		return Decimal{alejado}
 	}
 	if d.Sign() > 0 {
