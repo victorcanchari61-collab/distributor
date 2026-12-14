@@ -1,0 +1,8 @@
+{
+  "endpoint": "beta",
+  "empresa": {"ruc": "20000000001", "usuario": "MODDATOS", "clave": "moddatos", "razon_social": "EMPRESA DE PRUEBA S.A.C.", "nombreComercial": "TITANIC D", "direccion": "AV. LOS PINOS 123", "ubigeo": "150101", "distrito": "LIMA", "provincia": "LIMA", "departamento": "LIMA"},
+  "correlativo": "1",
+  "fecha_generacion": "2026-12-13",
+  "fecha_comunicacion": "2026-12-13",
+  "detalles": [{"tipo_doc": "01", "serie": "F001", "correlativo": "1", "motivo": "ERROR EN EL RUC & DATOS"}]
+}

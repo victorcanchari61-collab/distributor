@@ -1,0 +1,21 @@
+{
+  "endpoint": "beta",
+  "documento": "boleta",
+  "empresa": {"ruc": "20000000001", "usuario": "MODDATOS", "clave": "moddatos", "razon_social": "EMPRESA DE PRUEBA S.A.C.", "nombreComercial": "TITANIC D", "direccion": "AV. LOS PINOS 123", "ubigeo": "150101", "distrito": "LIMA", "provincia": "LIMA", "departamento": "LIMA"},
+  "serie": "B001",
+  "numero": "21",
+  "fecha_emision": "2026-12-13",
+  "moneda": "PEN",
+  "forma_pago": "contado",
+  "cliente": {"num_doc": "-", "rzn_social": "CLIENTES VARIOS", "tipo_doc": "0", "direccion": "-"},
+  "detalles": [
+    {"cod_producto": "1", "cod_sunat": "", "unidad": "NIU", "descripcion": "GASEOSA 3L", "cantidad": 4, "precio": 11.8, "tipo_igv": "gravado"}
+  ],
+  "total": 47.2,
+  "mtoOperGravadas": 40,
+  "mtoIGV": 7.2,
+  "totalImpuestos": 7.2,
+  "valorVenta": 40,
+  "subTotal": 47.2,
+  "mtoImpVenta": 47.2
+}

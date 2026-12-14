@@ -46,6 +46,10 @@ func API(route *routing.Router, cfg *config.Config) {
 	rutasSolicitudesCompra(route, conSesion)
 	rutasDevolucionesProveedor(route, conSesion)
 
+	// Ventas
+	rutasVentas(route, conSesion)
+	rutasVentasExtras(route, conSesion)
+
 	// Finanzas
 	rutasFinanzas(route, conSesion)
 

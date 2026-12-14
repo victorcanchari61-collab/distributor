@@ -1,0 +1,26 @@
+{
+  "endpoint": "beta",
+  "documento": "factura",
+  "empresa": {"ruc": "20000000001", "usuario": "MODDATOS", "clave": "moddatos", "razon_social": "EMPRESA DE PRUEBA S.A.C.", "nombreComercial": "TITANIC D", "direccion": "AV. LOS PINOS 123 & ANEXO", "ubigeo": "150101", "distrito": "LIMA", "provincia": "LIMA", "departamento": "LIMA"},
+  "serie": "F001",
+  "numero": "1",
+  "fecha_emision": "2026-12-13",
+  "moneda": "PEN",
+  "forma_pago": "credito",
+  "cliente": {"num_doc": "20100070970", "rzn_social": "SUPERMERCADOS <PERUANOS> S.A.", "tipo_doc": "6", "direccion": "-"},
+  "detalles": [
+    {"cod_producto": "1", "cod_sunat": "", "unidad": "NIU", "descripcion": "ACEITE 1L - Caja x12", "cantidad": 3, "precio": 85.5, "tipo_igv": "gravado"},
+    {"cod_producto": "P-02", "cod_sunat": "", "unidad": "NIU", "descripcion": "ARROZ 5KG", "cantidad": 2.5, "precio": 19.9, "tipo_igv": "gravado"},
+    {"cod_producto": "3", "cod_sunat": "", "unidad": "NIU", "descripcion": "LIBRO ESCOLAR", "cantidad": 1, "precio": 30, "tipo_igv": "exonerado"}
+  ],
+  "fecha_vencimiento": "2027-01-12",
+  "cuotas_credito": [{"fecha": "2027-01-12", "monto": 336.25}],
+  "total": 336.25,
+  "mtoOperGravadas": 259.53,
+  "mtoIGV": 46.72,
+  "totalImpuestos": 46.72,
+  "valorVenta": 289.53,
+  "subTotal": 336.25,
+  "mtoImpVenta": 336.25,
+  "mtoOperExoneradas": 30
+}
