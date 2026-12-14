@@ -5,8 +5,8 @@
 package comprobantes
 
 import (
-	"bytes"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -205,10 +205,13 @@ func Cdr(r *web.Request) *web.Response {
 }
 
 // Archivo es el File(contenido, tipo, nombre) de ASP.NET: una descarga con su nombre.
+// Archivo es File(bytes, tipo, nombre) de ASP.NET: descarga con filename y filename* en UTF-8.
 func Archivo(contenido []byte, tipo, nombre string) *web.Response {
-	return web.Attachment(nombre, bytes.NewReader(contenido)).
-		WithHeader("Content-Type", tipo).
-		WithHeader("Content-Length", strconv.Itoa(len(contenido)))
+	h := http.Header{}
+	h.Set("Content-Type", tipo)
+	h.Set("Content-Disposition", "attachment; filename="+nombre+"; filename*=UTF-8''"+url.PathEscape(nombre))
+	h.Set("Content-Length", strconv.Itoa(len(contenido)))
+	return &web.Response{Status: http.StatusOK, Header: h, Body: contenido}
 }
 
 // ------------------------------------------------------------------ Permisos

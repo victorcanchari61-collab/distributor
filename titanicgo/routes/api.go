@@ -55,6 +55,9 @@ func API(route *routing.Router, cfg *config.Config) {
 
 	// Finanzas
 	rutasFinanzas(route, conSesion)
+	rutasFinanzasCuentas(route, conSesion)
+	rutasFinanzasCaja(route, conSesion)
+	rutasFinanzasReportes(route, conSesion)
 
 	// TMS
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado", mercados.Index)
