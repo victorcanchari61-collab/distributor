@@ -343,7 +343,7 @@ func financiamientosDonde(ctx context.Context, donde string, args ...any) ([]Fin
 	for i, f := range filas {
 		r := FinanciamientoRespuesta{ID: f.ID, Acreedor: f.Acreedor, Descripcion: f.Descripcion, Fecha: f.Fecha,
 			MontoRecibido: f.MontoRecibido, TotalADevolver: f.TotalADevolver, Estado: f.Estado,
-			CuentaFinancieraID: f.CuentaFinancieraId, CuentaFinanciera: texto(f.Cuenta), Usuario: f.Usuario,
+			CuentaFinancieraID: f.CuentaFinancieraId, CuentaFinanciera: financiamientoTexto(f.Cuenta), Usuario: f.Usuario,
 			Pagos: []PagoFinanciamientoRespuesta{}}
 		var suyos []models.PagoFinanciamiento
 		for _, p := range pagos {
@@ -352,7 +352,7 @@ func financiamientosDonde(ctx context.Context, donde string, args ...any) ([]Fin
 			}
 			suyos = append(suyos, p.PagoFinanciamiento)
 			r.Pagos = append(r.Pagos, PagoFinanciamientoRespuesta{ID: p.ID, Fecha: p.Fecha, Monto: p.Monto,
-				CuentaFinancieraID: p.CuentaFinancieraId, CuentaFinanciera: texto(p.Cuenta), Anulado: p.Anulado,
+				CuentaFinancieraID: p.CuentaFinancieraId, CuentaFinanciera: financiamientoTexto(p.Cuenta), Anulado: p.Anulado,
 				Usuario: p.Usuario, Observacion: p.Observacion})
 		}
 		r.Pagado = financiamientoPagado(suyos)
@@ -421,7 +421,7 @@ func financiamientoAvisar(ctx context.Context, accion string, id int64) error {
 	})
 }
 
-func texto(s *string) string {
+func financiamientoTexto(s *string) string {
 	if s == nil {
 		return ""
 	}
