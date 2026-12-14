@@ -134,10 +134,11 @@ func (h *Hora) Scan(src any) error {
 // Redondear es Math.Round de .NET con decimales: al par más cercano en el empate (16898.325 → .32,
 // 1.135 → 1.14). numeric.Decimal.Round redondea alejándose del cero y daría un centavo distinto en esos casos.
 func (d Decimal) Redondear(lugares int) Decimal {
-	alejado := d.Round(lugares)
+	// Con menos decimales de los pedidos, Math.Round lo devuelve tal cual: no rellena con ceros (2.5 sigue 2.5).
 	if d.Scale() <= lugares {
-		return Decimal{alejado}
+		return d
 	}
+	alejado := d.Round(lugares)
 	paso := numeric.New(1, int32(lugares))
 	if alejado.Sub(d.Decimal).Abs().Cmp(paso.Div(numeric.FromInt(2), lugares+1)) != 0 {
 		return Decimal{alejado}

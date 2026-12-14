@@ -41,6 +41,11 @@ func API(route *routing.Router, cfg *config.Config) {
 	rutasInventarioAjustes(route, conSesion)
 	rutasInventarioTraslados(route, conSesion)
 
+	// Compras
+	rutasCompras(route, conSesion)
+	rutasSolicitudesCompra(route, conSesion)
+	rutasDevolucionesProveedor(route, conSesion)
+
 	// TMS
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado", mercados.Index)
 	conSesion.Middleware(permisos.Exige("tms.mercados", permisos.Ver)).Get("/mercado/{id}", mercados.Show).Where("id", routing.Number)
