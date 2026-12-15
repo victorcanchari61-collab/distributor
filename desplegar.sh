@@ -66,10 +66,12 @@ echo "== Cambio de binario y reinicio"
 mv -f app.nuevo app
 systemctl restart distributor-go
 
-# Que de verdad haya levantado: 401 es lo esperado sin sesión.
+# Que de verdad haya levantado: 401 es lo esperado sin sesión. En producción el servidor solo acepta
+# el host de APP_URL (a otro le responde 400), así que la prueba lo manda.
+host=$(grep '^APP_URL=' .env | sed -E 's|^APP_URL=https?://||; s|[:/].*||')
 codigo=000
 for _ in $(seq 1 30); do
-  codigo=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8020/api/producto || true)
+  codigo=$(curl -s -o /dev/null -w "%{http_code}" -H "Host: $host" http://127.0.0.1:8020/api/producto || true)
   [ "$codigo" = "401" ] && break
   sleep 2
 done

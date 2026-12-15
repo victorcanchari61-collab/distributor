@@ -86,7 +86,7 @@ mkdir -p storage/uploads && cp -a RUTA_ENCONTRADA/. storage/uploads/
 cp deploy/distributor-go.service /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now distributor-go
-curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8020/api/producto    # 401 = arriba
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: IP-O-DOMINIO' http://127.0.0.1:8020/api/producto    # 401 = arriba (otro host da 400)
 
 # Nginx: respalda el sitio actual y aplica deploy/nginx-distributor.conf
 # (si hay HTTPS, conserva las líneas listen 443/ssl_* y cambia solo los location)
