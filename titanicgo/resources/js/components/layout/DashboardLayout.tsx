@@ -7,7 +7,7 @@ import { BarraNavegacion } from './BarraNavegacion'
 import { BuscadorVistas } from './BuscadorVistas'
 import { CampanaAlertas, MenuCuenta } from './CuentaUsuario'
 import { useEsCelular } from './formatoNavegacion'
-import type { FormatoNavegacion, LadoNavegacion } from './formatoNavegacion'
+import type { FormatoNavegacion, PreferenciasNavegacion } from './formatoNavegacion'
 import { Sidebar } from './Sidebar'
 import { resolveNav } from './navigation'
 
@@ -21,12 +21,13 @@ export interface DashboardLayoutProps {
   onLogout: () => void
   /** La barra de pestañas de trabajo: va arriba, a la izquierda de la cuenta y la campana. */
   pestanas?: ReactNode
-  /** Menú lateral, barra fija abajo o barra arriba: lo elige cada persona en su menú de cuenta. */
-  formato: FormatoNavegacion
-  onFormato: (formato: FormatoNavegacion) => void
-  /** De qué lado va el menú lateral (solo aplica con `formato: 'lateral'`). */
-  lado: LadoNavegacion
-  onLado: (lado: LadoNavegacion) => void
+  /**
+   * Las pestañas en una columna flotante a un costado (solo con la barra de abajo, fuera del celular). Si viene, la
+   * franja de arriba lleva solo la cuenta y la campana.
+   */
+  columnaPestanas?: ReactNode
+  /** Tema, navegación y pestañas: lo elige cada persona en Preferencias (menú de la cuenta). */
+  preferencias: PreferenciasNavegacion
   children: ReactNode
 }
 
@@ -49,12 +50,11 @@ export function DashboardLayout({
   onPerfil,
   onLogout,
   pestanas,
-  formato,
-  onFormato,
-  lado,
-  onLado,
+  columnaPestanas,
+  preferencias,
   children,
 }: DashboardLayoutProps) {
+  const { formato, lado, onLado, ocultarBarra, posPestanas, ocultarPestanas } = preferencias
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [oculto, setOculto] = useState(false)
@@ -66,6 +66,8 @@ export function DashboardLayout({
   const superior = formatoVisible === 'superior'
   const lateral = formatoVisible === 'lateral'
   const derecha = lado === 'derecha'
+  // Con la columna al costado, la franja de arriba se queda solo con la cuenta y la campana.
+  const columna = barra && !celular && Boolean(columnaPestanas)
 
   const { sys } = resolveNav(active)
   const cabecera = useMemo(() => SIN_CABECERA_GLOBAL, [])
@@ -90,21 +92,18 @@ export function DashboardLayout({
         />
       )}
 
-      {barra && <BarraNavegacion active={active} onSelect={onSelect} colocacion="inferior" />}
+      {barra && (
+        <BarraNavegacion active={active} onSelect={onSelect} colocacion="inferior" autoOcultar={ocultarBarra} />
+      )}
+      {barra && !celular && columnaPestanas}
 
       <div
         className={cn(
           'flex min-h-screen flex-col transition-[padding] duration-200',
           lateral
             ? derecha
-              ? cn(
-                  'lg:pl-0',
-                  oculto ? 'lg:pr-0' : collapsed ? 'lg:pr-[72px]' : 'lg:pr-56',
-                )
-              : cn(
-                  'lg:pr-0',
-                  oculto ? 'lg:pl-0' : collapsed ? 'lg:pl-[72px]' : 'lg:pl-56',
-                )
+              ? cn('lg:pl-0', oculto ? 'lg:pr-0' : collapsed ? 'lg:pr-[72px]' : 'lg:pr-56')
+              : cn('lg:pr-0', oculto ? 'lg:pl-0' : collapsed ? 'lg:pl-[72px]' : 'lg:pl-56')
             : '',
         )}
       >
@@ -126,10 +125,7 @@ export function DashboardLayout({
                   foto={userFoto}
                   onPerfil={onPerfil}
                   onLogout={onLogout}
-                  formato={formato}
-                  onFormato={onFormato}
-                  lado={lado}
-                  onLado={onLado}
+                  preferencias={preferencias}
                 />
                 <CampanaAlertas onNavigate={onSelect} />
               </div>
@@ -138,20 +134,42 @@ export function DashboardLayout({
           </header>
         ) : (
           /* La franja de arriba: las pestañas abiertas a la izquierda; la cuenta y la campana a la derecha. */
-        <header className="sticky top-0 z-30 bg-slate-200/80 pt-1 pr-3 pl-1 backdrop-blur sm:pr-5">
-          <div className="flex items-end gap-2">
-            {lateral && (
-              <div className="mb-0.5 flex shrink-0 items-center">
-                <button
-                  type="button"
-                  onClick={() => setMobileOpen(true)}
-                  aria-label="Abrir menú"
-                  className="cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface lg:hidden"
-                >
-                  <Menu size={20} />
-                </button>
-                {/* Solo con el sider oculto: es la única forma de recuperarlo. Sale del lado donde estaba. */}
-                {oculto && !derecha && (
+          <header
+            className={cn(
+              'sticky top-0 z-30 pr-3 pl-1 backdrop-blur sm:pr-5',
+              columna ? 'bg-surface-alt/80 py-1.5' : 'bg-slate-200/80 pt-1',
+            )}
+          >
+            <div className="flex items-end gap-2">
+              {lateral && (
+                <div className="mb-0.5 flex shrink-0 items-center">
+                  <button
+                    type="button"
+                    onClick={() => setMobileOpen(true)}
+                    aria-label="Abrir menú"
+                    className="cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface lg:hidden"
+                  >
+                    <Menu size={20} />
+                  </button>
+                  {/* Solo con el sider oculto: es la única forma de recuperarlo. Sale del lado donde estaba. */}
+                  {oculto && !derecha && (
+                    <button
+                      type="button"
+                      onClick={() => setOculto(false)}
+                      aria-label="Mostrar menú"
+                      title="Mostrar menú"
+                      className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink lg:block"
+                    >
+                      <PanelLeftOpen size={20} />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <div className="min-w-0 flex-1">{columna ? null : pestanas}</div>
+
+              <div className="mb-0.5 flex shrink-0 items-center gap-2">
+                {lateral && oculto && derecha && (
                   <button
                     type="button"
                     onClick={() => setOculto(false)}
@@ -159,44 +177,23 @@ export function DashboardLayout({
                     title="Mostrar menú"
                     className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink lg:block"
                   >
-                    <PanelLeftOpen size={20} />
+                    <PanelRightOpen size={20} />
                   </button>
                 )}
+                {/* Buscar una pantalla por su nombre: Ctrl+K desde cualquier lado. */}
+                <BuscadorVistas onIr={onSelect} />
+                <MenuCuenta
+                  nombre={userName}
+                  email={userEmail}
+                  foto={userFoto}
+                  onPerfil={onPerfil}
+                  onLogout={onLogout}
+                  preferencias={preferencias}
+                />
+                <CampanaAlertas onNavigate={onSelect} />
               </div>
-            )}
-
-            <div className="min-w-0 flex-1">{pestanas}</div>
-
-            <div className="mb-0.5 flex shrink-0 items-center gap-2">
-              {lateral && oculto && derecha && (
-                <button
-                  type="button"
-                  onClick={() => setOculto(false)}
-                  aria-label="Mostrar menú"
-                  title="Mostrar menú"
-                  className="hidden cursor-pointer rounded-lg p-1 text-ink-muted transition-colors hover:bg-surface hover:text-ink lg:block"
-                >
-                  <PanelRightOpen size={20} />
-                </button>
-              )}
-              {/* Buscar una pantalla por su nombre: Ctrl+K desde cualquier lado. */}
-              <BuscadorVistas onIr={onSelect} />
-              <MenuCuenta
-                nombre={userName}
-                email={userEmail}
-                foto={userFoto}
-                onPerfil={onPerfil}
-                onLogout={onLogout}
-                formato={formato}
-                onFormato={onFormato}
-                lado={lado}
-                onLado={onLado}
-              />
-              <CampanaAlertas onNavigate={onSelect} />
             </div>
-          </div>
-
-        </header>
+          </header>
         )}
 
         {/*
@@ -204,7 +201,15 @@ export function DashboardLayout({
           tablas que llenan la pantalla bajan su paginación al costado de la barra cuando entra (lo miden ellas, ver
           SysDataTable): ahí no se pierde ese alto.
         */}
-        <main className={cn('flex-1 px-4 pt-4 sm:px-6', barra ? 'pb-24' : 'pb-4 sm:pb-6')}>
+        <main
+          className={cn(
+            'flex-1 px-4 pt-4 sm:px-6',
+            // Si la barra se esconde sola no hace falta dejarle su alto (en pantallas táctiles no se esconde).
+            barra && (!ocultarBarra || celular) ? 'pb-24' : 'pb-4 sm:pb-6',
+            // La columna de pestañas va fija a un costado: si se queda a la vista, el contenido le deja su ancho.
+            columna && !ocultarPestanas && (posPestanas === 'derecha' ? 'md:pr-[14rem]' : 'md:pl-[14rem]'),
+          )}
+        >
           <CabeceraGlobalContext.Provider value={cabecera}>{children}</CabeceraGlobalContext.Provider>
         </main>
       </div>

@@ -8,15 +8,9 @@ import {
   ChevronDown,
   LockKeyhole,
   LogOut,
-  Monitor,
-  Moon,
   PackageCheck,
-  PanelBottom,
-  PanelLeft,
-  PanelRight,
-  PanelTop,
   PackageX,
-  Sun,
+  SlidersHorizontal,
   UserRound,
 } from 'lucide-react'
 import { cn } from '../ui'
@@ -25,9 +19,8 @@ import type { AlertaResponse } from '../../lib/alertasApi'
 import { alertasLeidas, marcarLeida, marcarTodasLeidas } from '../../lib/alertasLeidas'
 import { useRealtime } from '../../lib/realtime'
 import { resolveNav } from './navigation'
-import type { FormatoNavegacion, LadoNavegacion } from './formatoNavegacion'
-import { useTema } from '../../lib/tema'
-import type { Tema } from '../../lib/tema'
+import type { PreferenciasNavegacion } from './formatoNavegacion'
+import { Preferencias } from './Preferencias'
 import { urlImagen } from '../../features/tms/flotaApi'
 
 /** Como se lee la accion pedida, sin la pantalla al lado. */
@@ -77,9 +70,12 @@ export function CampanaAlertas({ onNavigate }: { onNavigate: (id: string) => voi
   const contenedorRef = useRef<HTMLDivElement>(null)
 
   const cargar = useCallback(() => {
-    void alertaApi.getAll().then(setAlertas).catch(() => {
-      // Sin alertas la app sigue funcionando: solo no avisa.
-    })
+    void alertaApi
+      .getAll()
+      .then(setAlertas)
+      .catch(() => {
+        // Sin alertas la app sigue funcionando: solo no avisa.
+      })
   }, [])
 
   useEffect(() => {
@@ -272,39 +268,18 @@ export interface MenuCuentaProps {
   foto: string | null
   onPerfil: () => void
   onLogout: () => void
-  /** Cómo navega esta persona: menú lateral o barra de abajo. Sin esto no se ofrece elegir. */
-  formato?: FormatoNavegacion
-  onFormato?: (formato: FormatoNavegacion) => void
-  /** De qué lado va el menú lateral. */
-  lado?: LadoNavegacion
-  onLado?: (lado: LadoNavegacion) => void
+  /** Tema, navegación y pestañas. Sin esto no se ofrece la ventana de Preferencias. */
+  preferencias?: PreferenciasNavegacion
 }
 
-const FORMATOS: { id: FormatoNavegacion; etiqueta: string; icono: typeof PanelLeft }[] = [
-  { id: 'lateral', etiqueta: 'Menú lateral', icono: PanelLeft },
-  { id: 'barra', etiqueta: 'Barra inferior', icono: PanelBottom },
-  { id: 'superior', etiqueta: 'Barra superior', icono: PanelTop },
-]
-
-const TEMAS: { id: Tema; etiqueta: string; icono: typeof PanelLeft }[] = [
-  { id: 'claro', etiqueta: 'Claro', icono: Sun },
-  { id: 'oscuro', etiqueta: 'Oscuro', icono: Moon },
-  { id: 'sistema', etiqueta: 'Sistema', icono: Monitor },
-]
-
-const LADOS: { id: LadoNavegacion; etiqueta: string; icono: typeof PanelLeft }[] = [
-  { id: 'izquierda', etiqueta: 'Izquierda', icono: PanelLeft },
-  { id: 'derecha', etiqueta: 'Derecha', icono: PanelRight },
-]
-
 /**
- * La cuenta del usuario: una pastilla blanca con la foto, el nombre y el
- * correo. Al tocarla se abre Mi perfil y Cerrar sesión. En el celular solo va
+ * La cuenta del usuario: una pastilla con la foto, el nombre y el
+ * correo. Al tocarla se abre Mi perfil, Preferencias y Cerrar sesión. En el celular solo va
  * la foto: el nombre no entra junto al título.
  */
-export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, onFormato, lado, onLado }: MenuCuentaProps) {
+export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, preferencias }: MenuCuentaProps) {
   const [abierto, setAbierto] = useState(false)
-  const [tema, setTema] = useTema()
+  const [verPreferencias, setVerPreferencias] = useState(false)
   const contenedorRef = useRef<HTMLDivElement>(null)
   const cerrar = useCallback(() => setAbierto(false), [])
   useCerrarAlTocarFuera(abierto, contenedorRef, cerrar)
@@ -351,77 +326,17 @@ export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, o
             <UserRound size={16} className="text-ink-soft" />
             Mi perfil
           </button>
-          {formato && onFormato && (
-            <div className="border-y border-line py-1">
-              <p className="px-4 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-soft uppercase">Navegación</p>
-              {FORMATOS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={formato === f.id}
-                  onClick={() => elegir(() => onFormato(f.id))}
-                  className={cn(
-                    'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-alt',
-                    formato === f.id ? 'font-semibold text-[rgb(var(--sys-ink-rgb))]' : 'text-ink',
-                  )}
-                >
-                  <f.icono size={16} className={formato === f.id ? 'text-[rgb(var(--sys-rgb))]' : 'text-ink-soft'} />
-                  <span className="flex-1">{f.etiqueta}</span>
-                  {formato === f.id && <Check size={15} className="text-[rgb(var(--sys-rgb))]" />}
-                </button>
-              ))}
-
-              {formato === 'lateral' && lado && onLado && (
-                <div className="mt-1 border-t border-line pt-1">
-                  <p className="px-4 pt-1 pb-1 text-[11px] font-semibold tracking-wide text-ink-soft uppercase">
-                    Lado del menú
-                  </p>
-                  <div className="flex gap-1 px-3 pb-1">
-                    {LADOS.map((l) => (
-                      <button
-                        key={l.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={lado === l.id}
-                        onClick={() => elegir(() => onLado(l.id))}
-                        className={cn(
-                          'flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border px-2 py-1.5 text-xs font-medium transition-colors',
-                          lado === l.id
-                            ? 'border-[rgb(var(--sys-rgb)/0.35)] bg-[rgb(var(--sys-rgb)/0.1)] text-[rgb(var(--sys-ink-rgb))]'
-                            : 'border-line text-ink-muted hover:bg-surface-alt hover:text-ink',
-                        )}
-                      >
-                        <l.icono size={14} />
-                        {l.etiqueta}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+          {/* Tema, navegación y pestañas: en una ventana aparte, con todo a la vista. */}
+          {preferencias && (
+            <button
+              type="button"
+              onClick={() => elegir(() => setVerPreferencias(true))}
+              className="flex w-full cursor-pointer items-center gap-2 border-y border-line px-4 py-2.5 text-left text-sm text-ink hover:bg-surface-alt"
+            >
+              <SlidersHorizontal size={16} className="text-ink-soft" />
+              Preferencias
+            </button>
           )}
-          {/* Claro, oscuro o lo que tenga el equipo: se recuerda en este navegador. */}
-          <div className="border-b border-line py-1">
-            <p className="px-4 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-ink-soft uppercase">Tema</p>
-            {TEMAS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="menuitemradio"
-                aria-checked={tema === t.id}
-                onClick={() => setTema(t.id)}
-                className={cn(
-                  'flex w-full cursor-pointer items-center gap-2 px-4 py-2 text-left text-sm hover:bg-surface-alt',
-                  tema === t.id ? 'font-semibold text-[rgb(var(--sys-ink-rgb))]' : 'text-ink',
-                )}
-              >
-                <t.icono size={16} className={tema === t.id ? 'text-[rgb(var(--sys-rgb))]' : 'text-ink-soft'} />
-                <span className="flex-1">{t.etiqueta}</span>
-                {tema === t.id && <Check size={15} className="text-[rgb(var(--sys-rgb))]" />}
-              </button>
-            ))}
-          </div>
           <button
             type="button"
             onClick={() => elegir(onLogout)}
@@ -431,6 +346,10 @@ export function MenuCuenta({ nombre, email, foto, onPerfil, onLogout, formato, o
             Cerrar sesión
           </button>
         </div>
+      )}
+
+      {preferencias && (
+        <Preferencias open={verPreferencias} onClose={() => setVerPreferencias(false)} preferencias={preferencias} />
       )}
     </div>
   )

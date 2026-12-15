@@ -2,11 +2,23 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { Home, LayoutDashboard, ShieldOff, UserRound } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { DashboardLayout, navIdFromPath, navPath, puedeAbrir, resolveNav, useFormatoNavegacion, useLadoNavegacion } from './components/layout'
+import {
+  DashboardLayout,
+  navIdFromPath,
+  navPath,
+  puedeAbrir,
+  resolveNav,
+  useAutoOcultar,
+  useEsCelular,
+  useFormatoNavegacion,
+  useLadoNavegacion,
+  usePosicionPestanas,
+} from './components/layout'
+import type { PreferenciasNavegacion } from './components/layout'
 import { AccesoRapidoContexto } from './components/layout/AccesoRapidoContexto'
 import { pulsarAccesoRapido } from './components/layout/accesosRapidos'
 import type { AccesoRapido } from './components/layout/accesosRapidos'
-import { BarraPestanas, ContenidoPestanas, usePestanasTrabajo } from './components/pestanas'
+import { BarraPestanas, ColumnaPestanas, ContenidoPestanas, usePestanasTrabajo } from './components/pestanas'
 import type { OpcionMenu, PestanaTrabajo } from './components/pestanas'
 import { LoginPage } from './features/auth/LoginPage'
 import type { UsuarioResponse } from './features/auth/authApi'
@@ -118,9 +130,7 @@ const VIEWS: Record<string, ComponentType> = {
 }
 
 function App() {
-  const [usuario, setUsuario] = useState<UsuarioResponse | null>(() =>
-    getUsuario<UsuarioResponse>(),
-  )
+  const [usuario, setUsuario] = useState<UsuarioResponse | null>(() => getUsuario<UsuarioResponse>())
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -221,6 +231,24 @@ function Panel({ usuario, onSalir }: { usuario: UsuarioResponse; onSalir: () => 
   })
   const [formato, setFormato] = useFormatoNavegacion(`distribuidora.navegacion.${usuario.id}`)
   const [lado, setLado] = useLadoNavegacion(`distribuidora.lado.${usuario.id}`)
+  const [posPestanas, setPosPestanas] = usePosicionPestanas(`distribuidora.pestanas-posicion.${usuario.id}`)
+  const [ocultarBarra, setOcultarBarra] = useAutoOcultar(`distribuidora.ocultar-barra.${usuario.id}`)
+  const [ocultarPestanas, setOcultarPestanas] = useAutoOcultar(`distribuidora.ocultar-pestanas.${usuario.id}`, true)
+  const preferencias: PreferenciasNavegacion = {
+    formato,
+    onFormato: setFormato,
+    lado,
+    onLado: setLado,
+    ocultarBarra,
+    onOcultarBarra: setOcultarBarra,
+    posPestanas,
+    onPosPestanas: setPosPestanas,
+    ocultarPestanas,
+    onOcultarPestanas: setOcultarPestanas,
+  }
+  // Con la barra de abajo (fuera del celular) las pestañas pueden ir en una columna a un costado.
+  const celular = useEsCelular()
+  const columna = formato === 'barra' && !celular && posPestanas !== 'arriba'
 
   // Entrar a una vista desde el menú abre su pestaña (o enfoca la que ya la tiene). Con el máximo alcanzado no cabe
   // otra: la vista reemplaza a la de la pestaña activa.
@@ -267,7 +295,7 @@ function Panel({ usuario, onSalir }: { usuario: UsuarioResponse; onSalir: () => 
       { etiqueta: 'Cerrar pestaña', onElegir: () => pestanas.cerrar(clave), desactivada: !cerrable },
       { etiqueta: 'Cerrar las demás', onElegir: () => pestanas.cerrarOtras(clave), desactivada: !cerrable },
       {
-        etiqueta: 'Cerrar las de la derecha',
+        etiqueta: columna ? 'Cerrar las de abajo' : 'Cerrar las de la derecha',
         onElegir: () => pestanas.cerrarDerecha(clave),
         desactivada: en === pestanas.claves.length - 1,
       },
@@ -276,45 +304,56 @@ function Panel({ usuario, onSalir }: { usuario: UsuarioResponse; onSalir: () => 
 
   return (
     <AccesoRapidoContexto.Provider value={usarAcceso}>
-    <DashboardLayout
-      active={pestanas.activa}
-      onSelect={abrir}
-      userName={usuario.nombre}
-      userEmail={usuario.email}
-      userFoto={usuario.foto}
-      onPerfil={() => abrir(PERFIL)}
-      onLogout={onSalir}
-      formato={formato}
-      onFormato={setFormato}
-      lado={lado}
-      onLado={setLado}
-      pestanas={
-        <BarraPestanas
-          pestanas={lista}
+      <DashboardLayout
+        active={pestanas.activa}
+        onSelect={abrir}
+        userName={usuario.nombre}
+        userEmail={usuario.email}
+        userFoto={usuario.foto}
+        onPerfil={() => abrir(PERFIL)}
+        onLogout={onSalir}
+        preferencias={preferencias}
+        columnaPestanas={
+          columna ? (
+            <ColumnaPestanas
+              pestanas={lista}
+              activa={pestanas.activa}
+              onElegir={(clave) => navigate(rutaDeClave(clave), { replace: true })}
+              onCerrar={pestanas.cerrar}
+              onMover={pestanas.mover}
+              opcionesDe={opcionesDe}
+              lado={posPestanas}
+              autoOcultar={ocultarPestanas}
+            />
+          ) : undefined
+        }
+        pestanas={
+          <BarraPestanas
+            pestanas={lista}
+            activa={pestanas.activa}
+            onElegir={(clave) => navigate(rutaDeClave(clave), { replace: true })}
+            onCerrar={pestanas.cerrar}
+            onMover={pestanas.mover}
+            opcionesDe={opcionesDe}
+          />
+        }
+      >
+        <ContenidoPestanas
+          claves={pestanas.claves}
           activa={pestanas.activa}
-          onElegir={(clave) => navigate(rutaDeClave(clave), { replace: true })}
-          onCerrar={pestanas.cerrar}
-          onMover={pestanas.mover}
-          opcionesDe={opcionesDe}
+          cargando={<Cargando />}
+          enFondo={enFondo}
+          sysDe={(clave) => resolveNav(clave).group?.sys ?? 'brand'}
+          pintar={(clave) => (clave === '' ? <Inicio /> : clave === PERFIL ? <MiPerfilPage /> : <Vista id={clave} />)}
         />
-      }
-    >
-      <ContenidoPestanas
-        claves={pestanas.claves}
-        activa={pestanas.activa}
-        cargando={<Cargando />}
-        enFondo={enFondo}
-        sysDe={(clave) => resolveNav(clave).group?.sys ?? 'brand'}
-        pintar={(clave) => (clave === '' ? <Inicio /> : clave === PERFIL ? <MiPerfilPage /> : <Vista id={clave} />)}
-      />
 
-      {/*
+        {/*
         Se monta una vez, fuera de las vistas: cualquier 403 del filtro de
         permisos lo abre, venga de donde venga, sin que cada pantalla tenga que
         acordarse de manejarlo.
       */}
-      <SolicitudPermisoModal />
-    </DashboardLayout>
+        <SolicitudPermisoModal />
+      </DashboardLayout>
     </AccesoRapidoContexto.Provider>
   )
 }
@@ -388,9 +427,7 @@ function SinAcceso({ submodulo }: { submodulo?: string }) {
 
       {submodulo &&
         (pedido ? (
-          <p className="mt-2 text-sm font-medium text-emerald-700">
-            Listo, un administrador lo verá en su bandeja.
-          </p>
+          <p className="mt-2 text-sm font-medium text-emerald-700">Listo, un administrador lo verá en su bandeja.</p>
         ) : (
           <Button className="mt-3" loading={enviando} onClick={() => void pedir()}>
             Pedir acceso

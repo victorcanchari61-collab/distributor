@@ -1,5 +1,6 @@
 export { BarraPestanas } from './BarraPestanas'
 export type { PestanaTrabajo } from './BarraPestanas'
+export { ColumnaPestanas } from './ColumnaPestanas'
 export { ContenidoPestanas } from './ContenidoPestanas'
 export { MenuContextual } from './MenuContextual'
 export type { OpcionMenu } from './MenuContextual'
