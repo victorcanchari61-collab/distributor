@@ -4,11 +4,12 @@
 #
 # Lo corre GitHub Actions por SSH en cada push (.github/workflows/desplegar.yml), y también se
 # puede correr a mano: `bash /var/www/distributor/desplegar.sh`. Con TODO=1 rehace todo aunque
-# no haya cambios (por ejemplo, después de tocar appsettings.Production.json).
+# no haya cambios (por ejemplo, después de tocar titanicgo/.env).
 #
-# Solo hace lo que el push necesita: si cambió el backend, migra, publica y reinicia; si cambió
-# la web, la vuelve a compilar. Si algo falla se detiene ahí, y el servicio sigue con la versión
-# que ya tenía.
+# Si cambió titanicgo/: compila la web y el binario, migra, cambia el binario y reinicia. Si algo
+# falla antes del cambio se detiene ahí, y el servicio sigue con la versión que ya tenía.
+#
+# La primera vez en el VPS hay pasos a mano (Go, .env, systemd, Nginx): titanicgo/deploy/README.md.
 
 set -euo pipefail
 
@@ -17,9 +18,9 @@ set -euo pipefail
 main() {
 
 RAIZ=/var/www/distributor
-export PATH="$PATH:$HOME/.dotnet/tools"
-export DOTNET_CLI_TELEMETRY_OPTOUT=1
-export DOTNET_NOLOGO=1
+APP="$RAIZ/titanicgo"
+export PATH="$PATH:/usr/local/go/bin"
+export GOTOOLCHAIN=auto
 
 cd "$RAIZ"
 
@@ -34,42 +35,50 @@ cambio() {
   git diff --name-only "$antes" "$despues" | grep -q "^$1"
 }
 
-if cambio "Backend/"; then
-  echo "== Backend: migraciones, publicación y reinicio"
-  cd "$RAIZ/Backend/Backend"
-  dotnet restore --verbosity quiet
-  ASPNETCORE_ENVIRONMENT=Production dotnet ef database update
-  dotnet publish -c Release -o "$RAIZ/publish" --no-restore --verbosity quiet
-  systemctl restart distributor-backend
-
-  # Que de verdad haya levantado: 401 es lo esperado sin sesión.
-  for _ in $(seq 1 30); do
-    codigo=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5220/api/producto || true)
-    [ "$codigo" = "401" ] && break
-    sleep 2
-  done
-  if [ "$codigo" != "401" ]; then
-    echo "El backend no respondió (código $codigo). Últimas líneas del servicio:"
-    journalctl -u distributor-backend -n 30 --no-pager
-    exit 1
-  fi
-  echo "Backend arriba."
-else
-  echo "== Backend sin cambios"
+if ! cambio "titanicgo/"; then
+  echo "== Sin cambios en titanicgo"
+  echo "Despliegue terminado: ${despues:0:7}"
+  return
 fi
 
-if cambio "Frontend/"; then
-  echo "== Web: compilación"
-  cd "$RAIZ/Frontend"
-  pnpm install --frozen-lockfile --reporter=silent
-  pnpm build
-  # Copias comprimidas (.gz) de lo que ya se compiló: con `gzip_static on` Nginx las entrega tal cual, sin gastar
-  # procesador comprimiendo el mismo JS en cada visita. Si Nginx no lo tiene activo, los .gz simplemente no se usan.
-  find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' -o -name '*.html' \) -exec gzip -kf -9 {} +
-  echo "Web compilada."
-else
-  echo "== Web sin cambios"
+cd "$APP"
+
+if [ ! -f .env ] || ! command -v go >/dev/null; then
+  echo "Falta preparar el VPS para Go (titanicgo/.env o Go): sigue titanicgo/deploy/README.md."
+  echo "No se tocó nada: lo que estaba sirviendo sigue igual."
+  exit 1
 fi
+
+echo "== Web: compilación"
+npm ci --no-audit --no-fund --loglevel=error
+npm run build
+rm -f public/hot
+# Copias comprimidas (.gz): con `gzip_static on` Nginx las entrega tal cual.
+find public/build -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' \) -exec gzip -kf -9 {} +
+
+echo "== Servidor: compilación"
+go build -trimpath -o app.nuevo .
+
+echo "== Migraciones"
+./app.nuevo migrate --force
+
+echo "== Cambio de binario y reinicio"
+mv -f app.nuevo app
+systemctl restart distributor-go
+
+# Que de verdad haya levantado: 401 es lo esperado sin sesión.
+codigo=000
+for _ in $(seq 1 30); do
+  codigo=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8020/api/producto || true)
+  [ "$codigo" = "401" ] && break
+  sleep 2
+done
+if [ "$codigo" != "401" ]; then
+  echo "El servidor no respondió (código $codigo). Últimas líneas del servicio:"
+  journalctl -u distributor-go -n 30 --no-pager
+  exit 1
+fi
+echo "Servidor arriba."
 
 echo "Despliegue terminado: ${despues:0:7}"
 }

@@ -1,0 +1,15 @@
+[Unit]
+Description=Distributor (titanicgo) en 127.0.0.1:8020
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+WorkingDirectory=/var/www/distributor/titanicgo
+ExecStart=/var/www/distributor/titanicgo/app serve --host 127.0.0.1 --port 8020
+Restart=always
+RestartSec=3
+User=root
+Environment=APP_ENV=production
+
+[Install]
+WantedBy=multi-user.target

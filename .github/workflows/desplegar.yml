@@ -1,5 +1,5 @@
-# En cada push a main, entra al VPS por SSH y corre desplegar.sh: baja el código, migra, publica
-# el backend y compila la web, solo lo que cambió. También se puede lanzar a mano desde la pestaña
+# En cada push a main, entra al VPS por SSH y corre desplegar.sh: baja el código y, si cambió titanicgo,
+# compila la web y el servidor Go, migra y reinicia. También se puede lanzar a mano desde la pestaña
 # Actions de GitHub (botón "Run workflow").
 #
 # Necesita dos secretos del repositorio (Settings → Secrets and variables → Actions):

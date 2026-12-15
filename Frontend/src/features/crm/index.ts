@@ -1,5 +1,0 @@
-export { SeguimientoPage } from './SeguimientoPage'
-export { CaidaPage } from './CaidaPage'
-export { VendedoresCaidaPage } from './VendedoresCaidaPage'
-export { CategoriaBadge } from './CategoriaBadge'
-export { crmApi } from './crmApi'
