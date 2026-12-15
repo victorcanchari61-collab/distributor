@@ -21,6 +21,11 @@ export interface CabeceraGlobal {
    * se pierda la campana ni el salir.
    */
   registrar?: () => () => void
+  /**
+   * Como `registrar`, pero sabiendo de qué pestaña es la cabecera: con las pestañas en la columna, el layout esconde su
+   * franja de arriba solo si la vista a la vista ya lleva la cuenta en su cabecera. Lo usa ContenidoPestanas.
+   */
+  registrarEn?: (clave: string) => () => void
 }
 
 export const CabeceraGlobalContext = createContext<CabeceraGlobal>({})

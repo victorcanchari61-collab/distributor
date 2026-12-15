@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Menu, PanelLeftOpen, PanelRightOpen } from 'lucide-react'
 import { CabeceraGlobalContext, cn } from '../ui'
@@ -31,7 +31,7 @@ export interface DashboardLayoutProps {
   children: ReactNode
 }
 
-// Las cabeceras de las vistas ya no llevan la cuenta ni la campana: están en la franja de arriba, junto a las pestañas.
+// Con las pestañas arriba, las cabeceras de las vistas no llevan la cuenta ni la campana: van en la franja, junto a ellas.
 const SIN_CABECERA_GLOBAL: CabeceraGlobal = {}
 
 /**
@@ -70,7 +70,39 @@ export function DashboardLayout({
   const columna = barra && !celular && Boolean(columnaPestanas)
 
   const { sys } = resolveNav(active)
-  const cabecera = useMemo(() => SIN_CABECERA_GLOBAL, [])
+  // Qué pestañas tienen cabecera propia (PageHeader). Con la columna, la cuenta sube a esa cabecera, como en la fila del
+  // título; la franja de arriba solo aparece si la vista a la vista no tiene cabecera (Inicio, una en construcción).
+  const [conCabecera, setConCabecera] = useState<ReadonlyMap<string, number>>(new Map())
+  const registrarEn = useCallback((clave: string) => {
+    const sumar = (n: number) =>
+      setConCabecera((m) => {
+        const siguiente = new Map(m)
+        const total = (m.get(clave) ?? 0) + n
+        if (total > 0) siguiente.set(clave, total)
+        else siguiente.delete(clave)
+        return siguiente
+      })
+    sumar(1)
+    return () => sumar(-1)
+  }, [])
+  const cuentaEnCabecera = columna && conCabecera.has(active)
+
+  const cuenta = (
+    <>
+      {/* Buscar una pantalla por su nombre: Ctrl+K desde cualquier lado. */}
+      <BuscadorVistas onIr={onSelect} />
+      <MenuCuenta
+        nombre={userName}
+        email={userEmail}
+        foto={userFoto}
+        onPerfil={onPerfil}
+        onLogout={onLogout}
+        preferencias={preferencias}
+      />
+      <CampanaAlertas onNavigate={onSelect} />
+    </>
+  )
+  const cabecera: CabeceraGlobal = columna ? { derecha: cuenta, registrarEn } : SIN_CABECERA_GLOBAL
 
   return (
     <div data-sys={sys} className="min-h-screen bg-surface-alt">
@@ -132,7 +164,7 @@ export function DashboardLayout({
             </div>
             <div className="bg-slate-200/80 pt-1 pr-3 pl-1 backdrop-blur sm:pr-5">{pestanas}</div>
           </header>
-        ) : (
+        ) : cuentaEnCabecera ? null : (
           /* La franja de arriba: las pestañas abiertas a la izquierda; la cuenta y la campana a la derecha. */
           <header
             className={cn(
@@ -180,17 +212,7 @@ export function DashboardLayout({
                     <PanelRightOpen size={20} />
                   </button>
                 )}
-                {/* Buscar una pantalla por su nombre: Ctrl+K desde cualquier lado. */}
-                <BuscadorVistas onIr={onSelect} />
-                <MenuCuenta
-                  nombre={userName}
-                  email={userEmail}
-                  foto={userFoto}
-                  onPerfil={onPerfil}
-                  onLogout={onLogout}
-                  preferencias={preferencias}
-                />
-                <CampanaAlertas onNavigate={onSelect} />
+                {cuenta}
               </div>
             </div>
           </header>

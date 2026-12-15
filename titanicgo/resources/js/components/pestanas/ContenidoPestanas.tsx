@@ -1,6 +1,8 @@
-import { Component, Suspense } from 'react'
+import { Component, Suspense, useContext, useMemo } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { TriangleAlert } from 'lucide-react'
+import { CabeceraGlobalContext } from '../ui/cabeceraGlobal'
+import type { CabeceraGlobal } from '../ui/cabeceraGlobal'
 import { SysVistaContext } from '../ui/sysVista'
 import { idPanel, idPestana } from './estadoPestanas'
 
@@ -26,6 +28,29 @@ class ErrorDePestana extends Component<{ children: ReactNode }, { error: boolean
       </div>
     )
   }
+}
+
+/**
+ * La cabecera de una pestaña: la cuenta y la campana solo van en la que está a la vista (las ocultas no piden alertas
+ * por su lado), y al registrarse dice de qué pestaña es.
+ */
+function CabeceraDePestana({ clave, activa, children }: { clave: string; activa: boolean; children: ReactNode }) {
+  const { izquierda, derecha, registrar, registrarEn } = useContext(CabeceraGlobalContext)
+  // Aparte del resto: la cuenta cambia en cada render del layout, y si el registro cambiara con ella la cabecera se
+  // volvería a registrar sin fin.
+  const registrarAqui = useMemo(
+    () => (registrarEn ? () => registrarEn(clave) : registrar),
+    [registrarEn, registrar, clave],
+  )
+  const valor = useMemo<CabeceraGlobal>(
+    () => ({
+      izquierda: activa ? izquierda : undefined,
+      derecha: activa ? derecha : undefined,
+      registrar: registrarAqui,
+    }),
+    [activa, izquierda, derecha, registrarAqui],
+  )
+  return <CabeceraGlobalContext.Provider value={valor}>{children}</CabeceraGlobalContext.Provider>
 }
 
 /**
@@ -67,9 +92,11 @@ export function ContenidoPestanas({
           hidden={clave !== activa}
         >
           <SysVistaContext.Provider value={sysDe?.(clave)}>
-            <ErrorDePestana>
-              <Suspense fallback={cargando}>{pintar(clave)}</Suspense>
-            </ErrorDePestana>
+            <CabeceraDePestana clave={clave} activa={clave === activa}>
+              <ErrorDePestana>
+                <Suspense fallback={cargando}>{pintar(clave)}</Suspense>
+              </ErrorDePestana>
+            </CabeceraDePestana>
           </SysVistaContext.Provider>
         </div>
       ))}
